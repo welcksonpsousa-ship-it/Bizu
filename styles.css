@@ -1044,3 +1044,8 @@ body.leitor-aberto{overflow:hidden}
 .expl-box .expl-tx p:last-child{margin-bottom:0}
 .expl-aviso{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--border)}
 .expl-erro{border-color:var(--accent-line);background:var(--accent-soft)}
+
+/* Flashcards: revisão espaçada (Leitner) */
+.fc-leitner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fc-sessao{max-width:640px}
+.fc-sessao .fcback{display:block}

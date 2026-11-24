@@ -546,8 +546,9 @@ async function renderMaterial(tipo) {
     }
     if (jur) itens = ordenarJuridico(itens);
     if (tipo === 'flashcard') {
-      box.innerHTML = avisoSub + `<div class="res-grid" id="fcGrid">${itens.map((f) => `<div class="fccard" tabindex="0"><span class="badge">${esc(S.ass[f.assunto_id]?.nome || '')}</span><div class="fcfront">${esc(f.conteudo.pergunta || f.titulo)}</div><div class="fcback">${esc(f.conteudo.resposta || '')}</div></div>`).join('')}</div>`;
+      box.innerHTML = `<div class="card fc-leitner mb2"><div><div class="card-title">Revisão espaçada (caixas de Leitner)</div><div class="muted small" id="fcResumo">Carregando...</div></div><button type="button" class="btn-blue btn-sm" id="btnFcRevisar" disabled>Revisar agora</button></div>` + avisoSub + `<div class="res-grid" id="fcGrid">${itens.map((f) => `<div class="fccard" tabindex="0"><span class="badge">${esc(S.ass[f.assunto_id]?.nome || '')}</span><div class="fcfront">${esc(f.conteudo.pergunta || f.titulo)}</div><div class="fcback">${esc(f.conteudo.resposta || '')}</div></div>`).join('')}</div>`;
       $$('#fcGrid .fccard').forEach((c) => c.addEventListener('click', () => c.classList.toggle('flip')));
+      fcLeitnerBarra(seq);
       return;
     }
     const aberto = !!$('matlAss').value;
@@ -560,6 +561,48 @@ async function renderMaterial(tipo) {
   } catch (e) { if (seq === S.matSeq) box.innerHTML = emp(e.message); }
 }
 
+
+/* ---------------- FLASHCARDS: revisão espaçada (caixas de Leitner) ---------------- */
+// Caixa 1 a 5; o cartão volta em 1, 3, 7, 14 e 30 dias. "Lembrei" sobe uma caixa; "Não lembrei" volta para a 1.
+const fcQS = () => { const sd = $(CASCATAS[1].d); return sd && sd.value ? filtroQS({ ...CASCATAS[1], s: null }) : cq(); };
+async function fcLeitnerBarra(seq) {
+  const resumo = $('fcResumo'), btn = $('btnFcRevisar'); if (!resumo || !btn) return;
+  try {
+    const d = await api('/flash/hoje?' + fcQS());
+    if (seq !== S.matSeq || !$('fcResumo')) return;
+    const caixas = (d.por_caixa || []).map((n, i) => `Caixa ${i + 1}: ${n}`).join(' · ');
+    resumo.innerHTML = `${d.devidos} para revisar hoje · ${d.novos} ainda não vistos · ${d.total} no total<br><span class="small">${esc(caixas)}</span>`;
+    btn.disabled = !d.sessao.length;
+    btn.textContent = d.sessao.length ? 'Revisar agora (' + d.sessao.length + ')' : 'Nada para revisar hoje';
+    btn.onclick = () => fcSessao(d);
+  } catch (e) { resumo.textContent = e.message; }
+}
+function fcSessao(d) {
+  const box = $('matlLista'); const fila = d.sessao.slice(); const total = fila.length; let feitos = 0, lembrei = 0, atual = 0;
+  const mostrar = () => {
+    if (!fila.length) {
+      box.innerHTML = `<div class="card fc-fim"><div class="card-title">Sessão concluída</div><p>${total} cartão(ões) revisado(s): <strong>${lembrei}</strong> lembrado(s) e <strong>${total - lembrei}</strong> para rever em breve.</p><button type="button" class="btn-blue btn-sm" id="btnFcVoltar">Voltar aos flashcards</button></div>`;
+      $('btnFcVoltar').onclick = () => renderMaterial('flashcard'); return;
+    }
+    const c = fila[0]; const a = S.ass[c.assunto_id];
+    box.innerHTML = `<div class="card fc-sessao"><div class="muted small">Cartão ${feitos + 1} de ${total}${c.caixa ? ' · Caixa ' + c.caixa : ' · Novo'}${a ? ' · ' + esc(a.nome) : ''}</div>
+      <div class="fcfront mt2">${esc(c.pergunta)}</div>
+      <div class="fcback" id="fcResp" style="display:none">${esc(c.resposta)}</div>
+      <div class="flex gap2 wrap mt2"><button type="button" class="btn-blue" id="btnFcMostrar">Mostrar resposta</button>
+        <button type="button" class="btn-blue hidden" id="btnFcSim">Lembrei</button><button type="button" class="btn-ghost hidden" id="btnFcNao">Não lembrei</button>
+        <button type="button" class="btn-ghost btn-sm" id="btnFcSair">Sair</button></div><div class="muted small mt1" id="fcMsg" role="status"></div></div>`;
+    $('btnFcMostrar').onclick = () => { $('fcResp').style.display = 'block'; $('btnFcMostrar').classList.add('hidden'); $('btnFcSim').classList.remove('hidden'); $('btnFcNao').classList.remove('hidden'); };
+    $('btnFcSair').onclick = () => renderMaterial('flashcard');
+    const marcar = async (ok) => {
+      $('btnFcSim').disabled = $('btnFcNao').disabled = true;
+      try { await api('/flash/marcar', { body: { material_id: c.id, lembrei: ok } }); }
+      catch (e) { $('fcMsg').textContent = e.message; $('btnFcSim').disabled = $('btnFcNao').disabled = false; return; }
+      fila.shift(); feitos++; if (ok) lembrei++; mostrar();
+    };
+    $('btnFcSim').onclick = () => marcar(true); $('btnFcNao').onclick = () => marcar(false);
+  };
+  mostrar();
+}
 
 /* Matérias jurídicas (Lei Seca e Jurisprudência mostram só estas). */
 const TIPOS_JURIDICOS = ['lei_seca', 'jurisprudencia'];
@@ -1391,7 +1434,7 @@ $('btnContaSenha').addEventListener('click', async () => {
 $$('#admTabs .tab').forEach((t) => t.addEventListener('click', () => {
   $$('#admTabs .tab').forEach((x) => x.classList.toggle('on', x === t));
   $$('#v-admin [data-ap]').forEach((p) => p.classList.toggle('hidden', p.dataset.ap !== t.dataset.at));
-  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback })[t.dataset.at]();
+  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback, lixeira: renderAdmLixeira })[t.dataset.at]();
 }));
 async function renderAdmNoticias() {
   const box = $('admNoticias'); box.innerHTML = ld();
@@ -1420,6 +1463,23 @@ async function renderAdmNoticias() {
   } catch (e) { box.innerHTML = emp(e.message); }
 }
 const FB_TIPO = { erro: 'Erro no site', conteudo: 'Erro em questão ou material', sugestao: 'Sugestão', outro: 'Outro' };
+const LX_NOME = { cx_materiais: 'Material', cx_questoes: 'Questão', cx_questoes_comentarios: 'Comentário', cx_simulados_drive: 'Simulado', cx_videos: 'Vídeo', cx_noticias: 'Notícia', cx_redacao_temas: 'Tema de redação' };
+async function renderAdmLixeira() {
+  const box = $('admLixeira'); box.innerHTML = ld();
+  try {
+    const filtro = box.dataset.tabela || '';
+    const itens = (await api('/admin/lixeira' + (filtro ? '?tabela=' + encodeURIComponent(filtro) : ''))).itens;
+    box.innerHTML = `<div class="card mb2"><div class="card-title">Lixeira</div><p class="muted small">Tudo o que for apagado do conteúdo fica guardado aqui e pode ser restaurado. Mostra os 200 mais recentes.</p>
+      <div class="fgroup" style="max-width:260px"><label for="lxTab">Tipo</label><select id="lxTab"><option value="">Todos</option>${Object.keys(LX_NOME).map((k) => `<option value="${k}"${k === filtro ? ' selected' : ''}>${LX_NOME[k]}</option>`).join('')}</select></div><div class="muted small" id="lxMsg" role="status"></div></div>` +
+      (itens.length ? `<div class="card tbl-wrap"><table class="tbl"><thead><tr><th>Apagado em</th><th>Tipo</th><th>Conteúdo</th><th></th></tr></thead><tbody>${itens.map((i) => `<tr><td>${esc(new Date(i.apagado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }))}</td><td>${esc(LX_NOME[i.tabela] || i.tabela)}${i.tipo ? `<div class="muted small">${esc(i.tipo)}</div>` : ''}</td><td style="min-width:240px">${esc(i.resumo)}</td><td><button type="button" class="btn-ghost btn-sm" data-lx="${i.id}">Restaurar</button></td></tr>`).join('')}</tbody></table></div>` : emp('A lixeira está vazia.'));
+    $('lxTab').addEventListener('change', (e) => { box.dataset.tabela = e.target.value; renderAdmLixeira(); });
+    $$('#admLixeira [data-lx]').forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await api('/admin/lixeira/restaurar', { body: { id: Number(b.dataset.lx) } }); renderAdmLixeira(); }
+      catch (e) { b.disabled = false; $('lxMsg').textContent = e.message; }
+    }));
+  } catch (e) { box.innerHTML = emp(e.message); }
+}
 async function renderAdmFeedback() {
   const box = $('admFeedback'); box.innerHTML = ld();
   try {
