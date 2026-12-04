@@ -4,7 +4,7 @@
 // - Limite diário por aluno e orçamento diário opcional; todo uso é registrado em cx_ia_uso.
 //
 // Configuração (segredos da Edge Function):
-//   ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY   → ativam cada provedor (basta um)
+//   GEMINI_API_KEY, GROQ_API_KEY (os dois grátis), ANTHROPIC_API_KEY, OPENAI_API_KEY (pagos)   → ativam cada provedor (basta um)
 //   IA_CHATX   = "anthropic:claude-haiku-5-5,openai:gpt-4o-mini"   (opcional; ordem de preferência)
 //   IA_REDACAO = "anthropic:claude-sonnet-5-5,openai:gpt-4o"       (opcional)
 //   IA_LIMITE_CHATX (padrão 10/dia), IA_LIMITE_REDACAO (padrão 1/semana), IA_LIMITE_EXPLICAR (padrão 5/dia)  → por aluno (horário de Brasília)
@@ -13,26 +13,28 @@
 //   IA_ORCAMENTO_DIA_USD = 5   → para todas as chamadas do dia quando o custo estimado atingir o valor (opcional)
 
 export type Funcao = 'chatx' | 'redacao' | 'transcricao' | 'explicar';
-type Provedor = 'anthropic' | 'openai' | 'gemini';
+type Provedor = 'anthropic' | 'openai' | 'gemini' | 'groq';
 
-const CHAVE: Record<Provedor, string> = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', gemini: 'GEMINI_API_KEY' };
+const CHAVE: Record<Provedor, string> = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY' };
 // Modelos padrão: rápido e barato para conversa; mais capaz para corrigir redação.
 const PADRAO: Record<Funcao, [Provedor, string][]> = {
+  // Tudo grátis por padrão: Gemini Flash-Lite primeiro e, se ele falhar ou atingir o limite do dia, o Groq (também grátis, sem cartão).
+  // Os modelos pagos (Claude, OpenAI) ficam no fim e só são usados se você colocar a chave deles.
   // Gemini primeiro (tem plano grátis). Em nov/2026 o plano grátis respondia só no "Flash-Lite": os Flash (latest, 3.8, 3.6)
   // davam "alta demanda" (503). Por isso o Lite vai primeiro (respostas em ~3 s) e os Flash ficam de reserva.
   // Nome inexistente responde 404 em ~0,1 s e o próximo é tentado. (O 2.5 Flash foi aposentado pelo Google.)
-  chatx: [['gemini', 'gemini-flash-lite-latest'], ['gemini', 'gemini-flash-latest'], ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'], ['anthropic', 'claude-haiku-5-5'], ['openai', 'gpt-4o-mini']],
+  chatx: [['gemini', 'gemini-flash-lite-latest'], ['groq', 'llama-3.3-70b-versatile'], ['groq', 'llama-3.1-8b-instant'], ['gemini', 'gemini-flash-latest'], ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'], ['anthropic', 'claude-haiku-5-5'], ['openai', 'gpt-4o-mini']],
   // Redação: Gemini Flash primeiro (cabe no plano grátis do Google); os outros só entram se ele falhar.
-  redacao: [['gemini', 'gemini-flash-lite-latest'], ['gemini', 'gemini-flash-latest'], ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'], ['anthropic', 'claude-sonnet-5-5'], ['openai', 'gpt-4o']],
+  redacao: [['gemini', 'gemini-flash-lite-latest'], ['groq', 'llama-3.3-70b-versatile'], ['groq', 'llama-3.1-8b-instant'], ['gemini', 'gemini-flash-latest'], ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'], ['anthropic', 'claude-sonnet-5-5'], ['openai', 'gpt-4o']],
   // "Explicar por que errei": explicação curta a partir dos dados da questão (comentário, lei, jurisprudência). Mesma ordem do Chat X.
-  explicar: [['gemini', 'gemini-flash-lite-latest'], ['gemini', 'gemini-flash-latest'], ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'], ['anthropic', 'claude-haiku-5-5'], ['openai', 'gpt-4o-mini']],
+  explicar: [['gemini', 'gemini-flash-lite-latest'], ['groq', 'llama-3.3-70b-versatile'], ['groq', 'llama-3.1-8b-instant'], ['gemini', 'gemini-flash-latest'], ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'], ['anthropic', 'claude-haiku-5-5'], ['openai', 'gpt-4o-mini']],
   // Transcrição de redação manuscrita (foto ou PDF escaneado): modelos com visão, do mais barato ao mais caro.
   transcricao: [['gemini', 'gemini-flash-lite-latest'], ['gemini', 'gemini-flash-latest'], ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'], ['anthropic', 'claude-haiku-5-5'], ['openai', 'gpt-4o-mini']],
 };
 // Chat X: por dia. Redação: por SEMANA (segunda a domingo, horário de Brasília).
 const LIMITE_PADRAO: Record<Funcao, number> = { chatx: 10, redacao: 1, transcricao: 5, explicar: 5 };
 const PERIODO: Record<Funcao, 'dia' | 'semana'> = { chatx: 'dia', redacao: 'semana', transcricao: 'semana', explicar: 'dia' };
-const NOME: Record<Provedor, string> = { anthropic: 'Anthropic (Claude)', openai: 'OpenAI', gemini: 'Google Gemini' };
+const NOME: Record<Provedor, string> = { anthropic: 'Anthropic (Claude)', openai: 'OpenAI', gemini: 'Google Gemini', groq: 'Groq (grátis)' };
 
 const env = (k: string) => (Deno.env.get(k) ?? '').trim();
 export const provedorAtivo = (p: Provedor) => !!env(CHAVE[p]);
@@ -92,9 +94,10 @@ async function chamar(p: Provedor, modelo: string, r: Pedido): Promise<Resposta>
     const j = await resp.json();
     return { texto: (j.content ?? []).map((c: any) => c.text ?? '').join('').trim(), tin: j.usage?.input_tokens, tout: j.usage?.output_tokens };
   }
-  if (p === 'openai') {
+  if (p === 'openai' || p === 'groq') {
     if ((r.anexos ?? []).some((a) => a.mime === 'application/pdf')) throw new Error('PDF não suportado neste provedor');
-    const resp = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', signal: sinal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+    if (p === 'groq' && r.anexos?.length) throw new Error('Imagem não suportada neste provedor');
+    const resp = await fetch(p === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions', { method: 'POST', signal: sinal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
       body: JSON.stringify({ model: modelo, max_completion_tokens: max, messages: [{ role: 'system', content: r.system }, ...comAnexos(r, (a) => ({ type: 'image_url', image_url: { url: `data:${a.mime};base64,${a.base64}` } }), (t) => ({ type: 'text', text: t }))], ...(r.json ? { response_format: { type: 'json_object' } } : {}) }) });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).replace(/\s+/g, ' ').slice(0, 400)}`);
     const j = await resp.json();

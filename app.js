@@ -1526,7 +1526,7 @@ async function renderAdmIA() {
   try {
     const r = await api('/admin/ia'); const st = r.status;
     box.innerHTML = `<div class="card mb2"><div class="card-title">Provedores</div>
-      <p class="muted small">As chaves ficam só nos segredos da função no Supabase (Edge Functions → Secrets): ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY. Nenhuma chave é enviada ao navegador.</p>
+      <p class="muted small">As chaves ficam só nos segredos da função no Supabase (Edge Functions → Secrets): GEMINI_API_KEY e GROQ_API_KEY (os dois grátis), ANTHROPIC_API_KEY e OPENAI_API_KEY (pagos, opcionais). Nenhuma chave é enviada ao navegador.</p>
       <div class="flex gap1" style="flex-wrap:wrap">${st.provedores.map((p) => `<span class="badge ${p.ativo ? 'bok' : ''}">${esc(p.nome)}: ${p.ativo ? 'ativo' : 'sem chave'}</span>`).join('')}</div></div>
       <div class="card mb2"><div class="card-title">Funções</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Função</th><th>Disponível</th><th>Modelos (ordem de uso)</th><th>Limite por aluno</th></tr></thead><tbody>${st.funcoes.map((f) => `<tr><td>${({ chatx: 'Chat X', redacao: 'Correção de redação', transcricao: 'Leitura de redação manuscrita', explicar: 'Explicar por que errei' })[f.funcao] || f.funcao}</td><td>${f.disponivel ? 'Sim' : 'Não'}</td><td>${esc(f.modelos.join(' → ') || '—')}</td><td>${f.limite_aluno} por ${f.periodo}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted small mt1">Orçamento diário: ${st.orcamento_dia_usd ? 'US$ ' + st.orcamento_dia_usd : 'não definido'} · preços para estimar custo: ${st.precos_configurados ? 'configurados' : 'não configurados (custo não é estimado)'}.</p></div>
