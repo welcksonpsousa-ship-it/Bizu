@@ -115,6 +115,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Potenciação e radiciação",
      "enunciado": "O valor da expressão 2³ + 3² − √49 é:",
      "opcoes": [
@@ -129,6 +130,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Frações e números decimais",
      "enunciado": "O resultado de 3/4 + 0,5 − 1/8 é:",
      "opcoes": [
@@ -143,6 +145,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Números inteiros: operações, propriedades, múltiplos e divisores",
      "enunciado": "Quantos divisores naturais possui o número 36?",
      "opcoes": [
@@ -157,6 +160,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Números racionais: operações e propriedades",
      "enunciado": "Um guarda municipal gasta 2/5 do seu salário com aluguel e 1/3 do que sobra com alimentação. Após esses gastos, restam-lhe R$ 1.600,00. O salário desse guarda é de:",
      "opcoes": [
@@ -171,6 +175,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Números reais",
      "enunciado": "Assinale a alternativa que apresenta um número irracional.",
      "opcoes": [
@@ -295,6 +300,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Mínimo múltiplo comum",
      "enunciado": "O mínimo múltiplo comum entre 12 e 18 é:",
      "opcoes": [
@@ -309,6 +315,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Máximo divisor comum",
      "enunciado": "O máximo divisor comum entre 48 e 60 é:",
      "opcoes": [
@@ -323,6 +330,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Mínimo múltiplo comum",
      "enunciado": "Três viaturas da guarda municipal saem da base às 8h, ao mesmo tempo, para rondas. A primeira retorna à base a cada 20 minutos, a segunda a cada 30 minutos e a terceira a cada 45 minutos. As três estarão juntas novamente na base, pela primeira vez, às:",
      "opcoes": [
@@ -337,6 +345,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Máximo divisor comum",
      "enunciado": "Duas cordas, uma de 72 m e outra de 120 m, serão cortadas em pedaços de mesmo comprimento, o maior possível, sem sobras. O número total de pedaços obtidos será:",
      "opcoes": [
@@ -351,6 +360,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Mínimo múltiplo comum",
      "enunciado": "O produto de dois números naturais é 540 e o máximo divisor comum entre eles é 6. O mínimo múltiplo comum desses números é:",
      "opcoes": [
@@ -475,6 +485,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Grandezas diretamente e inversamente proporcionais",
      "enunciado": "A razão entre 15 minutos e 2 horas, nessa ordem, é:",
      "opcoes": [
@@ -489,6 +500,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Grandezas diretamente e inversamente proporcionais",
      "enunciado": "Na proporção x/12 = 5/4, o valor de x é:",
      "opcoes": [
@@ -503,6 +515,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Divisão proporcional",
      "enunciado": "Uma verba de R$ 3.600,00 será dividida entre três postos em partes diretamente proporcionais a 2, 3 e 4. A maior parte será de:",
      "opcoes": [
@@ -517,6 +530,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Divisão proporcional",
      "enunciado": "O número 390 foi dividido em três partes inversamente proporcionais a 2, 3 e 4. A menor dessas partes é:",
      "opcoes": [
@@ -531,6 +545,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Grandezas diretamente e inversamente proporcionais",
      "enunciado": "As idades de dois guardas estão, hoje, na razão 3 para 4. Daqui a 5 anos, essa razão será de 4 para 5. A soma das idades atuais dos dois é:",
      "opcoes": [
@@ -655,6 +670,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Regra de três simples",
      "enunciado": "Se 3 kg de um produto custam R$ 24,00, então 7 kg desse mesmo produto custarão:",
      "opcoes": [
@@ -669,6 +685,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Regra de três simples",
      "enunciado": "Seis guardas fazem a ronda completa de um parque em 4 horas. Mantido o mesmo ritmo de trabalho, 8 guardas fariam essa mesma ronda em:",
      "opcoes": [
@@ -683,6 +700,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Regra de três composta",
      "enunciado": "Quatro pedreiros constroem 120 m de muro em 6 dias. Com o mesmo ritmo, 6 pedreiros construirão, em 10 dias, quantos metros de muro?",
      "opcoes": [
@@ -697,6 +715,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Regra de três simples",
      "enunciado": "Uma impressora imprime 20 páginas em 50 segundos. Mantendo o mesmo ritmo, em 1 minuto e 30 segundos ela imprimirá:",
      "opcoes": [
@@ -711,6 +730,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Regra de três composta",
      "enunciado": "Oito operários, trabalhando 6 horas por dia, fazem uma obra em 15 dias. Em quantos dias 10 operários, trabalhando 8 horas por dia, fariam a mesma obra, no mesmo ritmo?",
      "opcoes": [
@@ -835,6 +855,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma guarda municipal tem 240 integrantes, dos quais 15% trabalham no turno da noite. Quantos guardas trabalham à noite?",
      "opcoes": [
@@ -849,6 +870,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um produto custava R$ 80,00 e teve aumento de 25%. O novo preço é:",
      "opcoes": [
@@ -863,6 +885,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O preço de uma passagem sofreu dois aumentos sucessivos: primeiro de 10% e depois de 20%. O aumento total acumulado foi de:",
      "opcoes": [
@@ -877,6 +900,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma loja aumentou o preço de um artigo em 20% e, uma semana depois, deu desconto de 20% sobre o novo preço. Em relação ao preço original, o preço final:",
      "opcoes": [
@@ -891,6 +915,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Após um desconto de 15%, um guarda pagou R$ 170,00 por um par de coturnos. O preço antes do desconto era:",
      "opcoes": [
@@ -1014,6 +1039,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um capital de R$ 2.000,00 foi aplicado a juros simples, à taxa de 3% ao mês, durante 6 meses. Os juros obtidos foram de:",
      "opcoes": [
@@ -1028,6 +1054,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Qual o montante de uma aplicação de R$ 5.000,00, a juros simples de 2% ao mês, durante 6 meses?",
      "opcoes": [
@@ -1042,6 +1069,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um capital de R$ 1.200,00, aplicado a juros simples durante 6 meses, rendeu R$ 216,00 de juros. A taxa mensal dessa aplicação foi de:",
      "opcoes": [
@@ -1056,6 +1084,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em quanto tempo um capital aplicado a juros simples de 5% ao mês dobra de valor?",
      "opcoes": [
@@ -1070,6 +1099,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma pessoa aplicou R$ 3.000,00 a juros simples, à taxa de 24% ao ano, durante 8 meses. O montante ao final da aplicação foi de:",
      "opcoes": [
@@ -1192,6 +1222,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Equações do 1º grau",
      "enunciado": "A solução da equação 3x − 7 = 2x + 5 é:",
      "opcoes": [
@@ -1206,6 +1237,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Equações do 2º grau",
      "enunciado": "O produto das raízes da equação x² − 5x + 6 = 0 é:",
      "opcoes": [
@@ -1220,6 +1252,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Sistemas de equações do 1º grau",
      "enunciado": "Em uma turma de 30 guardas municipais, o número de homens supera o de mulheres em 6. O número de mulheres dessa turma é:",
      "opcoes": [
@@ -1234,6 +1267,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Equações do 1º grau",
      "enunciado": "Um número somado com a sua metade e com a sua terça parte resulta em 55. Esse número é:",
      "opcoes": [
@@ -1248,6 +1282,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Equações do 2º grau",
      "enunciado": "Um terreno retangular tem área de 96 m², e seu comprimento mede 4 m a mais que a largura. O perímetro desse terreno é:",
      "opcoes": [
@@ -1382,6 +1417,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Comprimento",
      "enunciado": "Um guarda percorreu 2,5 km a pé, depois 350 m de bicicleta e, por fim, 1.500 cm até a guarita. Ao todo, ele percorreu:",
      "opcoes": [
@@ -1396,6 +1432,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capacidade",
      "enunciado": "Uma caixa-d'água tem volume interno de 1,2 m³. Sua capacidade, em litros, é:",
      "opcoes": [
@@ -1410,6 +1447,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Tempo",
      "enunciado": "Um plantão começou às 19h45 e terminou às 7h20 do dia seguinte. A duração desse plantão foi de:",
      "opcoes": [
@@ -1424,6 +1462,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Superfície",
      "enunciado": "Uma área verde municipal mede 0,05 km². Essa área, em metros quadrados, corresponde a:",
      "opcoes": [
@@ -1438,6 +1477,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Aplicações práticas no cotidiano urbano",
      "enunciado": "Um caminhão-pipa com 12,5 m³ de água abastecerá reservatórios de 800 litros cada, enchendo um de cada vez completamente. Quantos reservatórios ficarão totalmente cheios e quantos litros sobrarão no caminhão?",
      "opcoes": [
@@ -1563,6 +1603,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Média aritmética simples",
      "enunciado": "Em cinco avaliações, um candidato obteve as notas 6, 7, 8, 9 e 10. A média aritmética simples dessas notas é:",
      "opcoes": [
@@ -1577,6 +1618,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Leitura e interpretação de tabelas e gráficos",
      "enunciado": "A tabela mostra o número de ocorrências atendidas por uma equipe da guarda municipal: janeiro – 12; fevereiro – 18; março – 15; abril – 9. O total de ocorrências no quadrimestre foi:",
      "opcoes": [
@@ -1591,6 +1633,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Leitura e interpretação de tabelas e gráficos",
      "enunciado": "Em uma pesquisa com 200 moradores, 50 disseram preferir o policiamento a pé. Em um gráfico de setores (pizza) que represente essa pesquisa, o setor correspondente a essa preferência terá ângulo central de:",
      "opcoes": [
@@ -1605,6 +1648,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Média aritmética simples",
      "enunciado": "Para ser aprovado em um curso de formação, um guarda precisa de média aritmética 7 em quatro provas. Nas três primeiras, ele tirou 6, 8 e 5. A nota mínima necessária na quarta prova é:",
      "opcoes": [
@@ -1619,6 +1663,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Média aritmética simples",
      "enunciado": "A média aritmética de 10 números é 12. Retirando-se desse conjunto o número 30, a média aritmética dos números restantes passa a ser:",
      "opcoes": [
@@ -1753,6 +1798,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Perímetro",
      "enunciado": "Uma quadra retangular mede 12 m de comprimento por 7 m de largura. O perímetro dessa quadra é:",
      "opcoes": [
@@ -1767,6 +1813,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Ângulos",
      "enunciado": "O complemento de um ângulo de 35° mede:",
      "opcoes": [
@@ -1781,6 +1828,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Teorema de Pitágoras",
      "enunciado": "Uma escada de 10 m está apoiada em um muro vertical, com o pé a 6 m da base do muro, sobre um chão plano. A altura, no muro, atingida pelo topo da escada é:",
      "opcoes": [
@@ -1795,6 +1843,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Teorema de Tales",
      "enunciado": "Três retas paralelas cortam duas transversais. Na primeira transversal, determinam segmentos de 4 cm e 6 cm; na segunda, os segmentos correspondentes medem 10 cm e x cm. O valor de x é:",
      "opcoes": [
@@ -1809,6 +1858,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Área",
      "enunciado": "Um triângulo retângulo tem hipotenusa de 13 cm e um dos catetos medindo 5 cm. A área desse triângulo é:",
      "opcoes": [
@@ -1934,6 +1984,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Arredondando 3,476 para a casa dos décimos, obtém-se:",
      "opcoes": [
@@ -1948,6 +1999,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O valor mais próximo do resultado de 49 × 21 é:",
      "opcoes": [
@@ -1962,6 +2014,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O número √50 está compreendido entre os números inteiros consecutivos:",
      "opcoes": [
@@ -1976,6 +2029,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um guarda comprou itens de R$ 19,90, R$ 29,95, R$ 9,99 e R$ 40,10. Arredondando cada valor para o real inteiro mais próximo antes de somar, a estimativa do gasto total é:",
      "opcoes": [
@@ -1990,6 +2044,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um município tem 1.487.320 habitantes. Arredondando esse número para a centena de milhar mais próxima, obtém-se:",
      "opcoes": [
@@ -2117,6 +2172,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Problemas envolvendo mais de uma operação",
      "enunciado": "Um guarda comprou 3 camisas a R$ 45,00 cada e 2 calças a R$ 80,00 cada. Pagou com R$ 300,00. Quanto recebeu de troco?",
      "opcoes": [
@@ -2131,6 +2187,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Problemas envolvendo mais de uma operação",
      "enunciado": "Foram distribuídos 240 cones igualmente entre 8 viaturas. Em uma operação, cada viatura utilizou 18 cones. Quantos cones sobraram em cada viatura?",
      "opcoes": [
@@ -2145,6 +2202,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Problemas envolvendo mais de uma operação",
      "enunciado": "Uma escola atendida pela ronda escolar tem 480 alunos. Desses, 3/8 estudam de manhã; do restante, 2/5 estudam à tarde, e os demais, à noite. Quantos alunos estudam à noite?",
      "opcoes": [
@@ -2159,6 +2217,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Problemas envolvendo mais de uma operação",
      "enunciado": "Em uma cidade, a corrida de táxi custa R$ 5,50 de bandeirada mais R$ 2,75 por quilômetro rodado. Se uma corrida custou R$ 38,50, quantos quilômetros foram percorridos?",
      "opcoes": [
@@ -2173,6 +2232,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Problemas envolvendo mais de uma operação",
      "enunciado": "Em um sítio há galinhas e coelhos, totalizando 20 cabeças e 56 pés. O número de coelhos é:",
      "opcoes": [
@@ -2305,6 +2365,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Assinale a alternativa que apresenta uma proposição lógica.",
      "opcoes": [
@@ -2319,6 +2380,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sabendo que a proposição p é verdadeira e a proposição q é falsa, assinale a única alternativa cujo valor lógico é verdadeiro.",
      "opcoes": [
@@ -2333,6 +2395,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A negação da proposição 'O guarda está de serviço e a viatura está na base' é:",
      "opcoes": [
@@ -2347,6 +2410,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma proposição logicamente equivalente a 'Se chove, então a rua fica molhada' é:",
      "opcoes": [
@@ -2361,6 +2425,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A negação da proposição 'Se o alarme toca, então o guarda verifica o prédio' é:",
      "opcoes": [
@@ -2486,6 +2551,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Conclusões válidas a partir de um conjunto de hipóteses",
      "enunciado": "Considere as premissas: 'Se Ana estuda, então Ana passa no concurso' e 'Ana estuda'. Uma conclusão válida é:",
      "opcoes": [
@@ -2500,6 +2566,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Conclusões válidas a partir de um conjunto de hipóteses",
      "enunciado": "Sabe-se que 'Todo guarda municipal é servidor público' e que 'João é guarda municipal'. Conclui-se corretamente que:",
      "opcoes": [
@@ -2514,6 +2581,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Conclusões válidas a partir de um conjunto de hipóteses",
      "enunciado": "Premissas: 'Se há evento no centro, então a praça fica fechada' e 'A praça não está fechada'. Uma conclusão válida é:",
      "opcoes": [
@@ -2528,6 +2596,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Conclusões válidas a partir de um conjunto de hipóteses",
      "enunciado": "Sabe-se que 'Ou Pedro está na base, ou Pedro está na ronda' (e não nas duas situações) e que 'Pedro não está na ronda'. Então:",
      "opcoes": [
@@ -2542,6 +2611,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Conclusões válidas a partir de um conjunto de hipóteses",
      "enunciado": "Considere verdadeiras as premissas: I. Se Carlos viaja, então Beatriz fica na cidade. II. Se Beatriz fica na cidade, então Diego não trabalha. III. Diego trabalha. Com base nelas, é correto concluir que:",
      "opcoes": [
@@ -2660,6 +2730,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Considere verdadeiras as afirmações: 'Todos os guardas são concursados' e 'Nenhum concursado é estagiário'. Pode-se concluir que:",
      "opcoes": [
@@ -2674,6 +2745,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um grupo de 40 guardas, 25 gostam de futebol, 20 gostam de vôlei e 10 gostam dos dois esportes. Quantos não gostam de nenhum desses esportes?",
      "opcoes": [
@@ -2688,6 +2760,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em uma equipe, 18 pessoas falam inglês, 12 falam espanhol, 7 falam as duas línguas e 5 não falam nenhuma delas. Quantas pessoas há na equipe?",
      "opcoes": [
@@ -2702,6 +2775,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sabe-se que 'Algum policial é músico' e que 'Todo músico é atento'. Com base nessas informações, é necessariamente verdadeiro que:",
      "opcoes": [
@@ -2716,6 +2790,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Numa pesquisa com 100 moradores sobre serviços municipais, 50 usam o serviço A, 40 usam o B e 30 usam o C. Além disso, 15 usam A e B, 10 usam A e C, 8 usam B e C, e 5 usam os três serviços. Quantos moradores usam SOMENTE o serviço A?",
      "opcoes": [
@@ -2838,6 +2913,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Sequências numéricas",
      "enunciado": "Na sequência 3, 7, 11, 15, ..., o próximo termo é:",
      "opcoes": [
@@ -2852,6 +2928,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Sequências numéricas",
      "enunciado": "Na sequência 2, 6, 18, 54, ..., o próximo termo é:",
      "opcoes": [
@@ -2866,6 +2943,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Identificação de padrões numéricos e lógicos",
      "enunciado": "Observe a sequência: 2, 3, 5, 8, 12, 17, ... O próximo termo é:",
      "opcoes": [
@@ -2880,6 +2958,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Identificação de padrões numéricos e lógicos",
      "enunciado": "Considerando o alfabeto de 26 letras (incluindo K, W e Y), a sequência A, C, F, J, O, ... segue um padrão. A próxima letra é:",
      "opcoes": [
@@ -2894,6 +2973,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Raciocínio sequencial",
      "enunciado": "Uma faixa decorativa repete as figuras sempre na ordem: triângulo, quadrado, círculo, quadrado, triângulo, quadrado, círculo, quadrado, ... Entre as 50 primeiras figuras, quantos círculos aparecem?",
      "opcoes": [
@@ -3018,6 +3098,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Organização, ordenação, associação e exclusão de possibilidades",
      "enunciado": "Ana é mais alta que Bia, e Bia é mais alta que Carla. Com base nessas informações, é correto afirmar que:",
      "opcoes": [
@@ -3032,6 +3113,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Organização, ordenação, associação e exclusão de possibilidades",
      "enunciado": "Três guardas – Rui, Léo e Tom – estão, cada um, em um posto diferente: praça, escola e hospital. Rui não está na praça nem na escola; Léo não está na escola. Tom está:",
      "opcoes": [
@@ -3046,6 +3128,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Organização, ordenação, associação e exclusão de possibilidades",
      "enunciado": "Cinco pessoas – Paulo, Rita, Sara, Tiago e Vera – estão em uma fila. Sara é a primeira e Vera é a última. Tiago está imediatamente atrás de Rita, e Paulo não é o segundo da fila. Quem ocupa a terceira posição?",
      "opcoes": [
@@ -3060,6 +3143,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Análise de informações e condições",
      "enunciado": "Um vidro da guarita foi quebrado por apenas um entre três jovens. A disse: 'Foi B'. B disse: 'Não fui eu'. C disse: 'Não fui eu'. Sabendo que apenas um deles disse a verdade, quem quebrou o vidro?",
      "opcoes": [
@@ -3074,6 +3158,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Análise de informações e condições",
      "enunciado": "Três agentes – Alves, Borges e Costa – usam, cada um, uma viatura de cor diferente (branca, azul ou prata) e trabalham em turnos diferentes (manhã, tarde ou noite). Sabe-se que: Alves trabalha à noite; a viatura azul é usada no turno da manhã; Borges não usa a viatura prata; Costa não trabalha à tarde. É correto afirmar que:",
      "opcoes": [
@@ -3208,6 +3293,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um guarda está de frente para o Norte. Ele gira 90° para a sua direita. Para que direção ele passa a olhar?",
      "opcoes": [
@@ -3222,6 +3308,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Hoje é quarta-feira. Que dia da semana será daqui a 10 dias?",
      "opcoes": [
@@ -3236,6 +3323,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Saindo da base, um guarda caminha 3 quarteirões para o Norte, depois 4 quarteirões para o Leste e, em seguida, 3 quarteirões para o Sul. Em relação à base, ele se encontra:",
      "opcoes": [
@@ -3250,6 +3338,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Se anteontem foi sexta-feira, depois de amanhã será:",
      "opcoes": [
@@ -3264,6 +3353,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em certo ano, o dia 1º de março caiu em uma segunda-feira. Em que dia da semana caiu o dia 1º de maio desse mesmo ano?",
      "opcoes": [
@@ -3387,6 +3477,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Qual dos animais a seguir NÃO pertence ao mesmo grupo dos demais?",
      "opcoes": [
@@ -3401,6 +3492,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Qual número NÃO segue a mesma característica dos demais?",
      "opcoes": [
@@ -3415,6 +3507,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Médico está para hospital assim como professor está para:",
      "opcoes": [
@@ -3429,6 +3522,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um grupo de números, apenas um não compartilha a característica comum aos outros. Esse número é:",
      "opcoes": [
@@ -3443,6 +3537,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Considere o alfabeto de 26 letras. Os pares de letras abaixo foram formados segundo uma mesma regra, exceto um. Qual par NÃO segue a regra?",
      "opcoes": [
@@ -3567,6 +3662,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Raciocínio proporcional em contextos práticos",
      "enunciado": "Uma receita usa 4 ovos para fazer 12 bolinhos. Mantendo a proporção, quantos ovos são necessários para fazer 30 bolinhos?",
      "opcoes": [
@@ -3581,6 +3677,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Organização e comparação de dados numéricos",
      "enunciado": "Um mercado vende o mesmo produto em cinco embalagens. Qual delas tem o menor preço por quilograma?",
      "opcoes": [
@@ -3595,6 +3692,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Organização e comparação de dados numéricos",
      "enunciado": "Em um mês, a Base A atendeu 120 ocorrências com 4 guardas; a Base B, 150 ocorrências com 6 guardas; e a Base C, 112 ocorrências com 4 guardas. Considerando o número de ocorrências por guarda, a base com maior média foi:",
      "opcoes": [
@@ -3609,6 +3707,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Raciocínio proporcional em contextos práticos",
      "enunciado": "Em um mapa na escala 1 : 50.000, a distância entre duas bases é de 4 cm. A distância real entre elas é de:",
      "opcoes": [
@@ -3623,6 +3722,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Organização e comparação de dados numéricos",
      "enunciado": "O carro A percorreu 360 km consumindo 30 litros de combustível; o carro B percorreu 420 km consumindo 40 litros. Numa viagem de 840 km, com o litro a R$ 6,00, quanto o carro mais econômico gastaria a menos que o outro?",
      "opcoes": [

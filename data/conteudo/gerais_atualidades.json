@@ -124,6 +124,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Primeira Guerra Mundial",
      "enunciado": "O evento considerado o estopim imediato da Primeira Guerra Mundial foi",
      "opcoes": [
@@ -138,6 +139,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Primeira Guerra Mundial",
      "enunciado": "Entre as determinações do Tratado de Versalhes (1919) impostas à Alemanha, está",
      "opcoes": [
@@ -152,6 +154,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "O nazifascismo e a Segunda Guerra Mundial",
      "enunciado": "São características comuns ao fascismo italiano e ao nazismo alemão:",
      "opcoes": [
@@ -166,6 +169,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A Guerra Fria",
      "enunciado": "Sobre a Guerra Fria, é correto afirmar que",
      "opcoes": [
@@ -180,6 +184,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Globalização e as políticas neoliberais",
      "enunciado": "As políticas adotadas por Margaret Thatcher e Ronald Reagan nos anos 1980, depois difundidas na América Latina nos anos 1990, caracterizavam-se por",
      "opcoes": [
@@ -321,6 +326,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "A Revolução de 1930 e a Era Vargas",
      "enunciado": "A Consolidação das Leis do Trabalho (CLT) foi instituída durante",
      "opcoes": [
@@ -335,6 +341,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A abertura política e a redemocratização do Brasil",
      "enunciado": "A campanha das Diretas Já (1983-1984) tinha como principal objetivo",
      "opcoes": [
@@ -349,6 +356,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "As Constituições Republicanas",
      "enunciado": "Assinale a alternativa que associa corretamente a Constituição à sua característica.",
      "opcoes": [
@@ -363,6 +371,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A estrutura política e os movimentos sociais no período militar",
      "enunciado": "O Ato Institucional nº 5 (AI-5), de 1968, é lembrado por ter",
      "opcoes": [
@@ -377,6 +386,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A Revolução de 1930 e a Era Vargas",
      "enunciado": "A respeito do período 1930-1937, é correto afirmar que",
      "opcoes": [
@@ -517,6 +527,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Os principais problemas ambientais",
      "enunciado": "A destruição da camada de ozônio está associada principalmente à emissão de",
      "opcoes": [
@@ -531,6 +542,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A nova ordem mundial, o espaço geopolítico e a globalização",
      "enunciado": "O Mercosul, criado em 1991 pelo Tratado de Assunção, teve como membros fundadores",
      "opcoes": [
@@ -545,6 +557,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A nova ordem mundial, o espaço geopolítico e a globalização",
      "enunciado": "Com o fim da União Soviética, em 1991, a ordem geopolítica mundial passou a ser caracterizada",
      "opcoes": [
@@ -559,6 +572,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Os principais problemas ambientais",
      "enunciado": "Sobre acordos internacionais ambientais, assinale a alternativa correta.",
      "opcoes": [
@@ -573,6 +587,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A nova ordem mundial, o espaço geopolítico e a globalização",
      "enunciado": "Um bloco em que há livre circulação de mercadorias entre os membros e adoção de uma tarifa externa comum para produtos de fora do bloco, sem ainda haver moeda única, corresponde a",
      "opcoes": [
@@ -712,6 +727,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "A natureza brasileira: relevo, hidrografia, clima e vegetação",
      "enunciado": "O único bioma que ocorre exclusivamente em território brasileiro é",
      "opcoes": [
@@ -726,6 +742,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A natureza brasileira: relevo, hidrografia, clima e vegetação",
      "enunciado": "O clima marcado por chuvas escassas e irregulares, com longos períodos de estiagem, predomina",
      "opcoes": [
@@ -740,6 +757,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A população: crescimento, distribuição, estrutura e movimentos",
      "enunciado": "Uma tendência demográfica atual do Brasil é",
      "opcoes": [
@@ -754,6 +772,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "As atividades econômicas: industrialização e urbanização, fontes de energia e agropecuária",
      "enunciado": "Sobre as fontes de energia no Brasil, é correto afirmar que",
      "opcoes": [
@@ -768,6 +787,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "A natureza brasileira: relevo, hidrografia, clima e vegetação",
      "enunciado": "Considere as afirmações sobre a hidrografia brasileira.\nI. Predominam rios de planalto, o que favorece a geração de energia elétrica.\nII. O rio Tietê deságua diretamente no Oceano Atlântico, próximo a Santos.\nIII. A bacia do Paraná concentra o maior aproveitamento hidrelétrico do país.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -907,6 +927,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais, nacionais e internacionais, dos 6 meses anteriores à publicação do edital",
      "enunciado": "O Pix, sistema de pagamentos instantâneos amplamente usado no Brasil, foi criado e é gerido pelo(a)",
      "opcoes": [
@@ -921,6 +942,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais, nacionais e internacionais, dos 6 meses anteriores à publicação do edital",
      "enunciado": "A Lei Geral de Proteção de Dados (LGPD) tem como objeto principal",
      "opcoes": [
@@ -935,6 +957,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais, nacionais e internacionais, dos 6 meses anteriores à publicação do edital",
      "enunciado": "Em 2025, o Brasil sediou a 30ª Conferência das Partes da Convenção-Quadro da ONU sobre Mudança do Clima (COP30). A cidade-sede foi",
      "opcoes": [
@@ -949,6 +972,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais, nacionais e internacionais, dos 6 meses anteriores à publicação do edital",
      "enunciado": "Quando o Comitê de Política Monetária (Copom) eleva a taxa Selic, o efeito esperado é",
      "opcoes": [
@@ -963,6 +987,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais, nacionais e internacionais, dos 6 meses anteriores à publicação do edital",
      "enunciado": "A reforma tributária sobre o consumo, aprovada pela Emenda Constitucional nº 132/2023, adotou um modelo de IVA dual, composto por",
      "opcoes": [
@@ -1088,6 +1113,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais divulgados na mídia local e/ou nacional (recorte temporal definido no edital)",
      "enunciado": "Nas eleições municipais, o eleitor escolhe",
      "opcoes": [
@@ -1102,6 +1128,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais divulgados na mídia local e/ou nacional (recorte temporal definido no edital)",
      "enunciado": "Notícias sobre segurança pública costumam citar o Sistema Único de Segurança Pública (SUSP), que busca integrar a atuação da União, dos estados e dos municípios. O SUSP foi criado pela",
      "opcoes": [
@@ -1116,6 +1143,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais divulgados na mídia local e/ou nacional (recorte temporal definido no edital)",
      "enunciado": "A norma que estabelece o Estatuto Geral das Guardas Municipais é a",
      "opcoes": [
@@ -1130,6 +1158,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais divulgados na mídia local e/ou nacional (recorte temporal definido no edital)",
      "enunciado": "Uma reportagem trata da reorganização das linhas de ônibus que circulam apenas dentro de uma cidade. Pela Constituição, a organização desse serviço é, em regra, competência",
      "opcoes": [
@@ -1144,6 +1173,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fatos políticos, econômicos, sociais e culturais divulgados na mídia local e/ou nacional (recorte temporal definido no edital)",
      "enunciado": "Uma notícia informa: a Câmara Municipal aprovou um projeto que altera regras de uso do solo, e o prefeito sancionou o texto, que foi publicado como lei. Analisando o fato, é correto concluir que",
      "opcoes": [
@@ -1288,6 +1318,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Fundação e desenvolvimento",
      "enunciado": "A cidade de São Paulo foi fundada em 25 de janeiro de 1554 por",
      "opcoes": [
@@ -1302,6 +1333,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Aspectos artísticos, culturais e turísticos",
      "enunciado": "A Semana de Arte Moderna de 1922, marco do modernismo brasileiro, foi realizada em São Paulo no(a)",
      "opcoes": [
@@ -1316,6 +1348,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Aspectos humanos e econômicos: crescimento da população, ciclos econômicos, industrialização, expansão urbana e formação da metrópole",
      "enunciado": "No final do século XIX e início do século XX, o crescimento da cidade de São Paulo esteve ligado principalmente",
      "opcoes": [
@@ -1330,6 +1363,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Questões ambientais",
      "enunciado": "As represas Billings e Guarapiranga, localizadas na zona sul da cidade de São Paulo, são importantes principalmente por",
      "opcoes": [
@@ -1344,6 +1378,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Aspectos físicos: relevo, hidrografia, clima e vegetação",
      "enunciado": "Considere as afirmações sobre a geografia física da cidade de São Paulo.\nI. A cidade está situada em área de planalto.\nII. O rio Tietê corre em direção ao interior do estado.\nIII. A vegetação original predominante era a Caatinga.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1478,6 +1513,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O prefeito e os vereadores são escolhidos",
      "opcoes": [
@@ -1492,6 +1528,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Principais regiões, distritos e subprefeituras",
      "enunciado": "Atualmente, o número de subprefeituras da cidade de São Paulo é",
      "opcoes": [
@@ -1506,6 +1543,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Constituição Federal, a Lei Orgânica do município deve ser",
      "opcoes": [
@@ -1520,6 +1558,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "São tributos de competência municipal:",
      "opcoes": [
@@ -1534,6 +1573,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Principais regiões, distritos e subprefeituras",
      "enunciado": "Sobre a divisão administrativa da cidade de São Paulo, é correto afirmar que",
      "opcoes": [
@@ -1675,6 +1715,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Centro e periferias",
      "enunciado": "O deslocamento diário de trabalhadores que moram na periferia ou em cidades vizinhas e trabalham nas áreas centrais, retornando no fim do dia, é chamado de",
      "opcoes": [
@@ -1689,6 +1730,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Uso do solo",
      "enunciado": "Segundo a Constituição Federal, o plano diretor é obrigatório para cidades com mais de",
      "opcoes": [
@@ -1703,6 +1745,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Mobilidade urbana",
      "enunciado": "A Política Nacional de Mobilidade Urbana (Lei 12.587/2012) estabelece como diretriz",
      "opcoes": [
@@ -1717,6 +1760,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Uso do solo",
      "enunciado": "No planejamento urbano, as áreas demarcadas pela lei municipal para destinação prioritária à moradia de população de baixa renda são as",
      "opcoes": [
@@ -1731,6 +1775,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Uso do solo",
      "enunciado": "Um imóvel urbano permanece vazio e sem uso por muitos anos em área com infraestrutura, descumprindo sua função social. Pela Constituição, o município, mediante lei específica e em área incluída no plano diretor, pode aplicar ao proprietário, sucessivamente,",
      "opcoes": [

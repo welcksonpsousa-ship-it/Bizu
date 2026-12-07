@@ -123,6 +123,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Dos crimes e das penas (arts. 12 a 21)",
      "enunciado": "João guarda em sua casa um revólver de uso permitido que herdou do pai, sem nunca ter providenciado o registro. Em tese, a conduta de João configura",
      "opcoes": [
@@ -137,6 +138,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Do porte (arts. 6º a 11)",
      "enunciado": "Sobre o porte de arma de fogo pelos integrantes das guardas municipais, é correto afirmar que",
      "opcoes": [
@@ -151,6 +153,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dos crimes e das penas (arts. 12 a 21)",
      "enunciado": "Um pai deixa sua pistola registrada destravada sobre a mesa da sala. O filho de 15 anos pega a arma e a leva para a escola. Quanto ao pai, em tese, houve",
      "opcoes": [
@@ -165,6 +168,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Do porte (arts. 6º a 11)",
      "enunciado": "Guarda municipal aborda cidadão que possui autorização de porte de arma de uso permitido e constata que ele está visivelmente embriagado, portando a arma. Segundo o Estatuto do Desarmamento,",
      "opcoes": [
@@ -179,6 +183,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dos crimes e das penas (arts. 12 a 21)",
      "enunciado": "Durante patrulhamento, é encontrado com um indivíduo, em via pública, um revólver de calibre de uso permitido cuja numeração de série foi raspada. A conduta, em tese, se enquadra",
      "opcoes": [
@@ -316,6 +321,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Para que a conduta de um agente público configure crime de abuso de autoridade, a Lei nº 13.869/2019 exige, além do dolo, que ele atue",
      "opcoes": [
@@ -330,6 +336,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Os crimes de abuso de autoridade previstos na Lei nº 13.869/2019 são de ação penal",
      "opcoes": [
@@ -344,6 +351,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um servidor é condenado, pela primeira vez, por crime de abuso de autoridade. Quanto à perda do cargo, é correto afirmar que",
      "opcoes": [
@@ -358,6 +366,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um agente público interpretou determinada lei de maneira diferente da adotada posteriormente pelo tribunal, sem qualquer intenção de prejudicar alguém. Segundo a Lei nº 13.869/2019, essa conduta",
      "opcoes": [
@@ -372,6 +381,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De posse de um mandado judicial de busca domiciliar, agentes decidem cumpri-lo às 22h30, sem que haja flagrante delito, desastre ou necessidade de socorro. À luz da Lei nº 13.869/2019, a conduta",
      "opcoes": [
@@ -509,6 +519,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Crimes e penas (arts. 27 a 47)",
      "enunciado": "Segundo a Lei nº 11.343/2006, quem traz consigo droga para consumo pessoal está sujeito a",
      "opcoes": [
@@ -523,6 +534,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes e penas (arts. 27 a 47)",
      "enunciado": "O crime de associação para o tráfico, previsto na Lei de Drogas, exige a associação de, no mínimo,",
      "opcoes": [
@@ -537,6 +549,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes e penas (arts. 27 a 47)",
      "enunciado": "Para que se configure a figura do uso compartilhado, punida de forma mais branda que o tráfico, a lei exige que o agente ofereça droga",
      "opcoes": [
@@ -551,6 +564,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes e penas (arts. 27 a 47)",
      "enunciado": "A causa de redução de pena conhecida como tráfico privilegiado exige que o agente",
      "opcoes": [
@@ -565,6 +579,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes e penas (arts. 27 a 47)",
      "enunciado": "Guardas municipais flagram uma pessoa consumindo cocaína em uma praça, com pequena quantidade no bolso, sem indícios de comércio. De acordo com a Lei de Drogas, a providência correta é",
      "opcoes": [
@@ -703,6 +718,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre a responsabilidade penal por crimes ambientais, assinale a alternativa correta.",
      "opcoes": [
@@ -717,6 +733,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um artista pinta um grafite em muro particular, com autorização do proprietário, com o objetivo de valorizar o imóvel por meio de manifestação artística. Segundo a Lei de Crimes Ambientais, a conduta",
      "opcoes": [
@@ -731,6 +748,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma pessoa é condenada por crime ambiental doloso a 3 anos de detenção. Segundo a Lei nº 9.605/1998, essa pena",
      "opcoes": [
@@ -745,6 +763,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Lei de Crimes Ambientais, NÃO é crime o abate de animal quando realizado",
      "opcoes": [
@@ -759,6 +778,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre os maus-tratos a animais na Lei nº 9.605/1998, é correto afirmar:",
      "opcoes": [
@@ -895,6 +915,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Constituição Federal, a prática do racismo constitui crime",
      "opcoes": [
@@ -909,6 +930,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Após a Lei nº 14.532/2023, o crime de injúria em razão de raça, cor, etnia ou procedência nacional",
      "opcoes": [
@@ -923,6 +945,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O gerente de uma loja impede a entrada de um cliente, afirmando que 'pessoas da cor dele' não são bem-vindas no estabelecimento. Em tese, a conduta configura",
      "opcoes": [
@@ -937,6 +960,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um bar, um cliente insatisfeito xinga o garçom com ofensas referentes à cor da pele dele. Em tese, a conduta configura",
      "opcoes": [
@@ -951,6 +975,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma pessoa ofende a vizinha com xingamentos referentes à religião dela. Considerando as alterações da Lei nº 14.532/2023, a conduta, em tese,",
      "opcoes": [
@@ -1079,6 +1104,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Disposições preliminares (arts. 1º a 6º)",
      "enunciado": "Para os efeitos do Estatuto da Criança e do Adolescente, considera-se criança a pessoa",
      "opcoes": [
@@ -1093,6 +1119,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Do Conselho Tutelar (arts. 131 a 137)",
      "enunciado": "O Conselho Tutelar, segundo o ECA, é órgão",
      "opcoes": [
@@ -1107,6 +1134,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Da prática de ato infracional (arts. 103 a 109)",
      "enunciado": "Uma criança de 10 anos subtrai um celular em uma praça. De acordo com o ECA, a ela poderão ser aplicadas",
      "opcoes": [
@@ -1121,6 +1149,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Da prática de ato infracional (arts. 103 a 109)",
      "enunciado": "A internação de adolescente antes da sentença, segundo o ECA,",
      "opcoes": [
@@ -1135,6 +1164,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dos crimes (arts. 225 a 244-B)",
      "enunciado": "Durante ronda, um guarda municipal apreende um adolescente sem que haja flagrante de ato infracional e sem ordem escrita da autoridade judiciária, apenas por considerá-lo suspeito. Segundo o ECA, a conduta",
      "opcoes": [
@@ -1263,6 +1293,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Disposições preliminares (arts. 1º a 7º)",
      "enunciado": "O Estatuto da Pessoa Idosa destina-se a regular os direitos assegurados às pessoas com idade igual ou superior a",
      "opcoes": [
@@ -1277,6 +1308,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Disposições preliminares (arts. 1º a 7º)",
      "enunciado": "Entre as pessoas idosas, o Estatuto assegura prioridade especial às",
      "opcoes": [
@@ -1291,6 +1323,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dos crimes em espécie (arts. 95 a 108)",
      "enunciado": "Um filho passa a usar, para despesas próprias, a aposentadoria de sua mãe idosa, dando-lhe destinação diversa. Considerando o Estatuto da Pessoa Idosa, é correto afirmar que",
      "opcoes": [
@@ -1305,6 +1338,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dos crimes em espécie (arts. 95 a 108)",
      "enunciado": "O dono de um mercado retém o cartão magnético do benefício previdenciário de um cliente idoso para garantir o pagamento de compras fiadas. Essa conduta",
      "opcoes": [
@@ -1319,6 +1353,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dos crimes em espécie (arts. 95 a 108)",
      "enunciado": "Uma pessoa responde por crime previsto no Estatuto da Pessoa Idosa cuja pena máxima é de 1 ano. Segundo o art. 94 do Estatuto, com a redação dada pela Lei nº 15.163/2025, a Lei dos Juizados Especiais Criminais (Lei nº 9.099/1995)",
      "opcoes": [
@@ -1447,6 +1482,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Violência doméstica e familiar contra a mulher (arts. 1º a 8º)",
      "enunciado": "Um homem esconde os documentos pessoais e o cartão bancário da companheira para impedi-la de sair de casa e trabalhar. Segundo a Lei Maria da Penha, trata-se, entre outras, de violência",
      "opcoes": [
@@ -1461,6 +1497,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Violência doméstica e familiar contra a mulher (arts. 1º a 8º)",
      "enunciado": "Para a configuração de violência doméstica e familiar em relação íntima de afeto, a Lei Maria da Penha",
      "opcoes": [
@@ -1475,6 +1512,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Violência doméstica e familiar contra a mulher (arts. 1º a 8º)",
      "enunciado": "Ofender publicamente a honra da ex-companheira, chamando-a de ladra e divulgando mentiras sobre ela, caracteriza, nos termos da Lei Maria da Penha, violência",
      "opcoes": [
@@ -1489,6 +1527,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Violência doméstica e familiar contra a mulher (arts. 1º a 8º)",
      "enunciado": "Sobre a aplicação da Lei Maria da Penha, é correto afirmar que",
      "opcoes": [
@@ -1503,6 +1542,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Violência doméstica e familiar contra a mulher (arts. 1º a 8º)",
      "enunciado": "Considerando os arts. 1º a 8º da Lei nº 11.340/2006, assinale a alternativa correta.",
      "opcoes": [
@@ -1641,6 +1681,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo o Estatuto da Pessoa com Deficiência, considera-se pessoa com deficiência aquela que tem impedimento",
      "opcoes": [
@@ -1655,6 +1696,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Atitudes ou comportamentos que impedem ou prejudicam a participação social da pessoa com deficiência em igualdade de condições são denominados, pela Lei nº 13.146/2015, barreiras",
      "opcoes": [
@@ -1669,6 +1711,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com o Estatuto da Pessoa com Deficiência, a deficiência",
      "opcoes": [
@@ -1683,6 +1726,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Praticar, induzir ou incitar discriminação de pessoa em razão de sua deficiência, segundo a Lei nº 13.146/2015,",
      "opcoes": [
@@ -1697,6 +1741,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma pessoa publica, em jornal de grande circulação, texto incitando a discriminação contra pessoas com deficiência. Segundo a Lei nº 13.146/2015, a pena prevista é de",
      "opcoes": [
@@ -1835,6 +1880,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A Declaração Universal dos Direitos Humanos foi adotada e proclamada",
      "opcoes": [
@@ -1849,6 +1895,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo o art. 1º da Declaração Universal dos Direitos Humanos,",
      "opcoes": [
@@ -1863,6 +1910,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Quanto à natureza jurídica da Declaração Universal dos Direitos Humanos, é correto afirmar que",
      "opcoes": [
@@ -1877,6 +1925,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A chamada Carta Internacional dos Direitos Humanos é composta pela Declaração Universal e",
      "opcoes": [
@@ -1891,6 +1940,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Declaração Universal dos Direitos Humanos, assinale a alternativa correta.",
      "opcoes": [
@@ -2019,6 +2069,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Dignidade da pessoa humana",
      "enunciado": "Segundo a Constituição Federal, a dignidade da pessoa humana é",
      "opcoes": [
@@ -2033,6 +2084,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Não discriminação",
      "enunciado": "Promover o bem de todos, sem preconceitos de origem, raça, sexo, cor, idade e quaisquer outras formas de discriminação, é, segundo a Constituição,",
      "opcoes": [
@@ -2047,6 +2099,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Igualdade",
      "enunciado": "A reserva de vagas em concursos e universidades para grupos historicamente discriminados é justificada, principalmente, pelo princípio da",
      "opcoes": [
@@ -2061,6 +2114,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Os tratados e convenções internacionais sobre direitos humanos serão equivalentes às emendas constitucionais se aprovados",
      "opcoes": [
@@ -2075,6 +2129,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dignidade da pessoa humana",
      "enunciado": "Durante uma ocorrência, um guarda municipal obriga um suspeito já contido a permanecer ajoelhado em via pública por longo tempo, para que pedestres o fotografem. Tal conduta afronta diretamente",
      "opcoes": [
@@ -2208,6 +2263,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo o Estatuto da Igualdade Racial (Lei nº 12.288/2010), população negra é o conjunto de pessoas que",
      "opcoes": [
@@ -2222,6 +2278,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Quando as práticas e rotinas de uma instituição resultam em tratamento desigual a determinado grupo racial, mesmo sem intenção declarada de discriminar, fala-se em racismo",
      "opcoes": [
@@ -2236,6 +2293,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre a busca pessoal realizada sem mandado por agentes de segurança, é correto afirmar que",
      "opcoes": [
@@ -2250,6 +2308,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A Convenção Interamericana contra o Racismo, a Discriminação Racial e Formas Correlatas de Intolerância, no ordenamento brasileiro,",
      "opcoes": [
@@ -2264,6 +2323,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A existência de desigualdades raciais enraizadas na organização histórica, econômica e social, que fazem a discriminação parecer algo normal e cotidiano, é chamada de racismo",
      "opcoes": [
@@ -2399,6 +2459,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Com a Lei nº 14.994/2024, o feminicídio passou a ser",
      "opcoes": [
@@ -2413,6 +2474,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A Convenção de Belém do Pará, de 1994, é o nome pelo qual é conhecida a",
      "opcoes": [
@@ -2427,6 +2489,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Para caracterizar o feminicídio, considera-se que há razões da condição do sexo feminino quando o crime envolve",
      "opcoes": [
@@ -2441,6 +2504,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O caso de Maria da Penha Maia Fernandes, que inspirou a Lei nº 11.340/2006, é relevante para os direitos humanos porque",
      "opcoes": [
@@ -2455,6 +2519,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre o crime de feminicídio após a Lei nº 14.994/2024, assinale a alternativa correta.",
      "opcoes": [
@@ -2594,6 +2659,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O direito à proteção dos dados pessoais, inclusive nos meios digitais, foi incluído expressamente no rol de direitos fundamentais da Constituição Federal por meio",
      "opcoes": [
@@ -2608,6 +2674,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a LGPD, é exemplo de dado pessoal sensível",
      "opcoes": [
@@ -2622,6 +2689,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dever do agente público no tratamento ético, legal e seguro das informações pessoais",
      "enunciado": "Um guarda municipal, sem qualquer ocorrência que o justifique, consulta o sistema da corporação para descobrir o novo endereço da ex-namorada. Em relação ao tratamento de dados, a conduta",
      "opcoes": [
@@ -2636,6 +2704,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Quanto ao tratamento de dados pessoais realizado exclusivamente para fins de segurança pública, é correto afirmar que",
      "opcoes": [
@@ -2650,6 +2719,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Responsabilização administrativa, civil e penal por abuso de autoridade, discriminação ou uso indevido de dados",
      "enunciado": "Um agente público divulga, em grupo de mensagens, fotos e dados pessoais de uma vítima atendida em ocorrência, causando-lhe dano moral. Quanto à responsabilidade, é correto afirmar:",
      "opcoes": [
@@ -2785,6 +2855,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A placa de regulamentação 'Parada Obrigatória', que obriga o condutor a parar antes de entrar no cruzamento, tem formato",
      "opcoes": [
@@ -2799,6 +2870,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Na sinalização horizontal, a linha amarela contínua no centro da pista indica",
      "opcoes": [
@@ -2813,6 +2885,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um condutor é autuado por desrespeitar placa de proibição de estacionar que estava encoberta por galhos de árvore, sem condições de visibilidade. De acordo com o CTB,",
      "opcoes": [
@@ -2827,6 +2900,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre publicidade e sinalização de trânsito, o CTB estabelece que",
      "opcoes": [
@@ -2841,6 +2915,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um cruzamento, o semáforo está verde para um condutor, mas o agente de trânsito, no local, emite dois silvos breves de apito e faz gesto de parada. O condutor deve",
      "opcoes": [
@@ -2979,6 +3054,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com o Código de Trânsito Brasileiro, uma infração de natureza gravíssima corresponde a",
      "opcoes": [
@@ -2993,6 +3069,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Dirigir o veículo segurando ou manuseando telefone celular é infração de natureza",
      "opcoes": [
@@ -3007,6 +3084,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O condutor flagrado dirigindo sob a influência de álcool está sujeito, segundo o CTB, a",
      "opcoes": [
@@ -3021,6 +3099,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Entre as providências abaixo, é classificada pelo CTB como medida administrativa, e não como penalidade,",
      "opcoes": [
@@ -3035,6 +3114,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em uma avenida com velocidade máxima de 60 km/h, um veículo é flagrado pelo radar a 81 km/h (velocidade já considerada após a tolerância). Segundo o CTB, a infração é",
      "opcoes": [
@@ -3175,6 +3255,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Constituição Federal, o servidor nomeado para cargo de provimento efetivo em virtude de concurso público adquire estabilidade após",
      "opcoes": [
@@ -3189,6 +3270,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Nos estatutos de servidores, é forma originária de provimento de cargo público",
      "opcoes": [
@@ -3203,6 +3285,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em regra, os estatutos de servidores impõem ao servidor o dever de cumprir as ordens superiores,",
      "opcoes": [
@@ -3217,6 +3300,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A aplicação de penalidade disciplinar ao servidor público, conforme o regime típico dos estatutos e a Constituição,",
      "opcoes": [
@@ -3231,6 +3315,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um guarda municipal responde a processo criminal e a processo disciplinar pelo mesmo fato. No processo penal, é absolvido por insuficiência de provas. Considerando a regra geral de independência das instâncias,",
      "opcoes": [
@@ -3370,6 +3455,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Lei nº 13.022/2014, a guarda municipal é subordinada",
      "opcoes": [
@@ -3384,6 +3470,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "É princípio mínimo de atuação das guardas municipais, previsto na Lei nº 13.022/2014,",
      "opcoes": [
@@ -3398,6 +3485,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Entre os requisitos básicos para investidura em cargo da guarda municipal previstos na Lei nº 13.022/2014 estão",
      "opcoes": [
@@ -3412,6 +3500,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Lei nº 13.022/2014, a estrutura hierárquica da guarda municipal",
      "opcoes": [
@@ -3426,6 +3515,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Quanto ao controle das guardas municipais, a Lei nº 13.022/2014 prevê",
      "opcoes": [

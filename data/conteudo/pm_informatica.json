@@ -123,6 +123,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Conceito de pastas, diretórios, arquivos e atalhos",
      "enunciado": "No MS-Windows 10, em sua configuração padrão, um usuário excluiu da Área de Trabalho um atalho que apontava para o arquivo escala.xlsx, armazenado na pasta Documentos. Como consequência,",
      "opcoes": [
@@ -137,6 +138,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Área de transferência",
      "enunciado": "No MS-Windows 10, em sua configuração padrão, o atalho de teclado que coloca o item selecionado na Área de Transferência, de modo que ele seja retirado do local de origem quando for colado em outro local, é:",
      "opcoes": [
@@ -151,6 +153,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Manipulação de arquivos e pastas",
      "enunciado": "Um usuário do MS-Windows 10, em sua configuração padrão, arrasta com o botão esquerdo do mouse, sem pressionar nenhuma tecla, um arquivo da pasta C:\\Relatorios para a pasta C:\\Arquivo2025. Em seguida, arrasta outro arquivo de C:\\Relatorios para um pendrive identificado como unidade E:. Os resultados das duas operações são, respectivamente:",
      "opcoes": [
@@ -165,6 +168,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Área de trabalho",
      "enunciado": "No MS-Windows 10, em sua configuração padrão, o atalho de teclado que minimiza as janelas abertas e exibe a Área de Trabalho, restaurando-as ao ser pressionado novamente, é:",
      "opcoes": [
@@ -179,6 +183,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Manipulação de arquivos e pastas",
      "enunciado": "Considere as afirmações sobre o MS-Windows 10, em sua configuração padrão.\nI. Selecionar um arquivo no disco local e pressionar Shift+Delete exclui o arquivo sem enviá-lo à Lixeira.\nII. O nome relatorio:final.docx é válido para um arquivo.\nIII. Arrastar um arquivo mantendo a tecla Ctrl pressionada, dentro da mesma unidade, copia o arquivo.\nIV. Ao pressionar F2 com um arquivo selecionado, é possível renomeá-lo.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -317,6 +322,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Edição e formatação de textos",
      "enunciado": "No MS-Word 2016, em sua configuração padrão e versão em português, um usuário selecionou uma palavra e pressionou Ctrl+N. O efeito dessa ação foi",
      "opcoes": [
@@ -331,6 +337,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Controle de quebras e numeração de páginas",
      "enunciado": "Ao redigir um relatório no MS-Word 2016, em sua configuração padrão, um policial deseja que o próximo tópico comece obrigatoriamente no início de uma nova página. O atalho de teclado adequado é:",
      "opcoes": [
@@ -345,6 +352,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Legendas e índices",
      "enunciado": "No MS-Word 2016, em sua configuração padrão, o comando que permite numerar automaticamente figuras e tabelas, com textos como Figura 1 e Tabela 1, está localizado na guia",
      "opcoes": [
@@ -359,6 +367,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Cabeçalhos, parágrafos, fontes e colunas",
      "enunciado": "Um usuário do MS-Word 2016, em sua configuração padrão, quer dividir um texto em duas colunas, no estilo de jornal. Ele deve acessar o comando Colunas na guia",
      "opcoes": [
@@ -373,6 +382,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Tabelas",
      "enunciado": "Considere as afirmações sobre o MS-Word 2016, em sua configuração padrão e versão em português.\nI. Com o cursor na última célula de uma tabela, pressionar Tab cria uma nova linha ao final da tabela.\nII. Ctrl+J justifica o parágrafo e Ctrl+G alinha o parágrafo à direita.\nIII. Ctrl+B abre a caixa de diálogo para localizar texto.\nIV. O número de página pode ser inserido pela guia Inserir, comando Número de Página.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -512,6 +522,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Uso de fórmulas, funções e macros",
      "enunciado": "No MS-Excel 2016, em sua configuração padrão, as células A1, A2 e A3 contêm, respectivamente, os valores 2, 3 e 4. O resultado da fórmula =A1+A2*A3 é:",
      "opcoes": [
@@ -526,6 +537,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Classificação de dados",
      "enunciado": "No MS-Excel 2016, em sua configuração padrão, para colocar uma lista de nomes em ordem alfabética, o usuário deve utilizar o comando Classificar, localizado na guia",
      "opcoes": [
@@ -540,6 +552,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Uso de fórmulas, funções e macros",
      "enunciado": "Em uma planilha do MS-Excel 2016, em sua configuração padrão, a célula C1 contém a fórmula =A1*$B$1. Essa célula foi copiada e colada na célula C3. A fórmula resultante em C3 é:",
      "opcoes": [
@@ -554,6 +567,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Uso de fórmulas, funções e macros",
      "enunciado": "No MS-Excel 2016, em sua configuração padrão, a célula B2 contém o valor 6,5. A fórmula =SE(B2>=7;\"Apto\";\"Inapto\"), inserida em C2, exibirá:",
      "opcoes": [
@@ -568,6 +582,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Conceitos de células, linhas, colunas, pastas e gráficos",
      "enunciado": "No MS-Excel 2016, em sua configuração padrão, as células A1 a A5 contêm, respectivamente: 10, o texto PM, 20, uma célula vazia e 30. Os resultados das fórmulas =CONT.NÚM(A1:A5) e =CONT.VALORES(A1:A5) são, respectivamente:",
      "opcoes": [
@@ -705,6 +720,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Animação e transição entre slides",
      "enunciado": "No MS-PowerPoint 2016, em sua configuração padrão, o efeito visual que ocorre no momento da passagem de um slide para o seguinte é configurado na guia",
      "opcoes": [
@@ -719,6 +735,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Estrutura básica das apresentações",
      "enunciado": "Durante uma instrução, um policial está editando o slide 8 de uma apresentação no MS-PowerPoint 2016, em sua configuração padrão, e quer iniciar a exibição exatamente a partir desse slide. Ele deve pressionar:",
      "opcoes": [
@@ -733,6 +750,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Conceitos de slides, anotações, régua e guias",
      "enunciado": "No MS-PowerPoint 2016, em sua configuração padrão, o texto digitado no painel de anotações de um slide",
      "opcoes": [
@@ -747,6 +765,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Botões de ação",
      "enunciado": "No MS-PowerPoint 2016, em sua configuração padrão, um usuário deseja inserir no slide uma forma que, ao ser clicada durante a apresentação, leve diretamente ao último slide. O recurso adequado é",
      "opcoes": [
@@ -761,6 +780,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Cabeçalhos e rodapés",
      "enunciado": "Considere as afirmações sobre o MS-PowerPoint 2016, em sua configuração padrão.\nI. Na caixa Cabeçalho e Rodapé, aba Slide, é possível incluir data e hora, número do slide e texto de rodapé.\nII. A opção de cabeçalho com texto livre está disponível na aba Anotações e Folhetos.\nIII. As animações do tipo Saída são aplicadas na guia Transições.\nIV. Régua e guias podem ser exibidas pela guia Exibir.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -892,6 +912,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Preparo e envio de mensagens",
      "enunciado": "Um policial precisa enviar um e-mail a três colegas, de modo que nenhum deles saiba que os outros também receberam a mensagem. Ele deve colocar os endereços dos colegas no campo",
      "opcoes": [
@@ -906,6 +927,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Anexação de arquivos",
      "enunciado": "Um usuário recebeu uma mensagem com um arquivo anexado e deseja repassar a mensagem, com o mesmo anexo, para outra pessoa que não estava entre os destinatários. A ação adequada é",
      "opcoes": [
@@ -920,6 +942,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Uso de correio eletrônico",
      "enunciado": "Sobre protocolos usados no correio eletrônico, assinale a alternativa correta.",
      "opcoes": [
@@ -934,6 +957,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Preparo e envio de mensagens",
      "enunciado": "Ana enviou um e-mail com Bruno no campo Para, Carla no campo Cc e Diego no campo Cco. Bruno clicou em Responder a todos. A resposta de Bruno será entregue a",
      "opcoes": [
@@ -948,6 +972,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Uso de correio eletrônico",
      "enunciado": "Considere as afirmações sobre correio eletrônico.\nI. No endereço sargento.lima@exemplo.com.br, a parte exemplo.com.br identifica o domínio.\nII. Uma mensagem pode ser enviada tendo destinatários apenas no campo Cco.\nIII. Ao usar Responder, os anexos da mensagem original são sempre reenviados automaticamente ao remetente.\nIV. Mensagens que imitam bancos para obter senhas caracterizam phishing.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1081,6 +1106,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Conceitos de URL, links e sites",
      "enunciado": "Na URL https://www.exemplo.sp.gov.br/editais/2025.pdf, a parte que indica o protocolo de comunicação é",
      "opcoes": [
@@ -1095,6 +1121,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Navegação na Internet",
      "enunciado": "Nos navegadores Google Chrome e Microsoft Edge, em suas configurações padrão, o atalho de teclado que abre uma nova guia é:",
      "opcoes": [
@@ -1109,6 +1136,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Busca e impressão de páginas",
      "enunciado": "Um usuário quer pesquisar no Google apenas documentos em PDF sobre o tema policiamento comunitário, publicados em sites do domínio gov.br. A pesquisa mais adequada é:",
      "opcoes": [
@@ -1123,6 +1151,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Navegação na Internet",
      "enunciado": "Sobre a navegação privativa (anônima ou InPrivate) nos navegadores atuais, assinale a alternativa correta.",
      "opcoes": [
@@ -1137,6 +1166,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Conceitos de URL, links e sites",
      "enunciado": "Considere as afirmações sobre Internet.\nI. O DNS traduz nomes de domínio, como www.exemplo.com.br, em endereços IP.\nII. O cadeado exibido na barra de endereços indica que a conexão usa HTTPS.\nIII. Em uma URL, o domínio .br indica que o site é obrigatoriamente um órgão do governo.\nIV. Hiperlink é um elemento que, ao ser clicado, leva a outro endereço ou recurso.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1275,6 +1305,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Drive",
      "enunciado": "Um usuário compartilhou um arquivo no Google Drive e quer que o colega possa apenas visualizar e inserir comentários, sem alterar o conteúdo. O nível de acesso adequado é",
      "opcoes": [
@@ -1289,6 +1320,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Formulários",
      "enunciado": "Um batalhão criou uma pesquisa no Google Formulários e deseja analisar as respostas em formato de tabela, com linhas e colunas. O recurso nativo para isso é",
      "opcoes": [
@@ -1303,6 +1335,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Gmail",
      "enunciado": "No Gmail, ao selecionar uma mensagem da Caixa de Entrada e clicar em Arquivar, a mensagem",
      "opcoes": [
@@ -1317,6 +1350,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Documentos",
      "enunciado": "Sobre o Google Documentos, assinale a alternativa correta.",
      "opcoes": [
@@ -1331,6 +1365,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Agenda",
      "enunciado": "Considere as afirmações sobre o Google Workspace.\nI. Na Google Agenda, ao criar um evento, é possível convidar pessoas e incluir um link de videochamada do Google Meet.\nII. No Gmail, uma mesma mensagem pode receber mais de um marcador.\nIII. No Gmail, arquivos maiores que o limite de anexos podem ser enviados como link do Google Drive.\nIV. As alterações feitas no Google Planilhas só são gravadas quando o usuário exporta o arquivo para .xlsx.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1461,6 +1496,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Criação de grupos",
      "enunciado": "No Microsoft Teams, ao criar uma nova equipe, o canal que é criado automaticamente e do qual todos os membros participam é o canal",
      "opcoes": [
@@ -1475,6 +1511,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Chats",
      "enunciado": "Em uma conversa de canal no Microsoft Teams, um usuário quer garantir que o colega Carlos receba uma notificação específica sobre sua mensagem. Para isso, ele deve",
      "opcoes": [
@@ -1489,6 +1526,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Trabalho colaborativo com Word, Excel e PowerPoint",
      "enunciado": "Uma planilha do Excel foi publicada na guia Arquivos de um canal do Microsoft Teams. Sobre o trabalho com esse arquivo, é correto afirmar que",
      "opcoes": [
@@ -1503,6 +1541,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Chamadas de áudio e vídeo",
      "enunciado": "No Microsoft Teams, um usuário deseja marcar para a próxima semana uma reunião por vídeo com vários colegas, enviando convite com o link de acesso. O recurso adequado é",
      "opcoes": [
@@ -1517,6 +1556,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Criação de grupos",
      "enunciado": "Considere as afirmações sobre o Microsoft Teams.\nI. Em uma equipe pública, qualquer pessoa da organização pode entrar.\nII. Um canal privado é visível apenas para os membros da equipe que foram adicionados a ele.\nIII. No Teams, só é possível fazer reuniões que tenham sido agendadas com antecedência pelo Calendário.\nIV. Um chat em grupo pode ser iniciado adicionando mais de uma pessoa no campo Para de um novo chat.\nEstá correto o que se afirma em",
      "opcoes": [

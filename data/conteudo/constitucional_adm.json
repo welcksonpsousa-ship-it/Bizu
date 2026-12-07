@@ -125,6 +125,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo I – Dos Direitos e Deveres Individuais e Coletivos",
      "enunciado": "De acordo com a Constituição Federal, a casa é asilo inviolável do indivíduo. Sem o consentimento do morador, é permitido nela entrar",
      "opcoes": [
@@ -139,6 +140,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo IV – Dos Direitos Políticos",
      "enunciado": "Segundo a Constituição Federal, o alistamento eleitoral e o voto são facultativos para",
      "opcoes": [
@@ -153,6 +155,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo I – Dos Direitos e Deveres Individuais e Coletivos",
      "enunciado": "Com relação aos crimes tratados no art. 5º da Constituição Federal, assinale a alternativa correta.",
      "opcoes": [
@@ -167,6 +170,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo IV – Dos Direitos Políticos",
      "enunciado": "Considerando as idades mínimas previstas na Constituição Federal como condição de elegibilidade, é correto afirmar que se exigem",
      "opcoes": [
@@ -181,6 +185,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo IV – Dos Direitos Políticos",
      "enunciado": "Um policial militar alistável, com doze anos de serviço, deseja candidatar-se a Deputado Estadual. Segundo a Constituição Federal, ele",
      "opcoes": [
@@ -315,6 +320,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Seção I – Disposições Gerais",
      "enunciado": "Nos termos da Constituição Federal, o prazo de validade do concurso público será de",
      "opcoes": [
@@ -329,6 +335,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Seção I – Disposições Gerais",
      "enunciado": "São princípios expressamente previstos no caput do art. 37 da Constituição Federal:",
      "opcoes": [
@@ -343,6 +350,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Seção I – Disposições Gerais",
      "enunciado": "Em regra, a Constituição Federal proíbe a acumulação remunerada de cargos públicos. É, porém, permitida, havendo compatibilidade de horários, a acumulação de",
      "opcoes": [
@@ -357,6 +365,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Seção III – Dos Militares dos Estados, do Distrito Federal e dos Territórios",
      "enunciado": "Sobre os militares dos Estados, a Constituição Federal estabelece que",
      "opcoes": [
@@ -371,6 +380,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Seção III – Dos Militares dos Estados, do Distrito Federal e dos Territórios",
      "enunciado": "Um oficial da Polícia Militar foi condenado, por sentença definitiva, a três anos de prisão. Segundo as regras constitucionais aplicáveis aos militares dos Estados, quanto à perda do posto e da patente, esse oficial",
      "opcoes": [
@@ -508,6 +518,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública",
      "enunciado": "De acordo com a Constituição Federal, cabem às polícias militares",
      "opcoes": [
@@ -522,6 +533,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública",
      "enunciado": "Nos termos do art. 144 da Constituição Federal, exerce, com exclusividade, as funções de polícia judiciária da União a",
      "opcoes": [
@@ -536,6 +548,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública",
      "enunciado": "Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem, ressalvada a competência da União,",
      "opcoes": [
@@ -550,6 +563,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública",
      "enunciado": "Sobre as polícias militares e os corpos de bombeiros militares, a Constituição Federal dispõe que",
      "opcoes": [
@@ -564,6 +578,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública",
      "enunciado": "Assinale a alternativa que indica instituição que NÃO consta entre os órgãos listados nos incisos do caput do art. 144 da Constituição Federal.",
      "opcoes": [
@@ -696,6 +711,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Do Poder Executivo",
      "enunciado": "Conforme a Constituição do Estado de São Paulo, o Poder Executivo é exercido pelo",
      "opcoes": [
@@ -710,6 +726,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo IV – Do Poder Judiciário: Seção V – Da Justiça Militar do Estado",
      "enunciado": "No Estado de São Paulo, a Justiça Militar estadual tem, como órgão de segundo grau, o",
      "opcoes": [
@@ -724,6 +741,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Do Poder Executivo",
      "enunciado": "Em caso de impedimento do Governador e do Vice-Governador, ou de vacância dos respectivos cargos, será chamado ao exercício do cargo de Governador, em primeiro lugar, o",
      "opcoes": [
@@ -738,6 +756,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo IV – Do Poder Judiciário: Seção V – Da Justiça Militar do Estado",
      "enunciado": "Um policial militar do Estado de São Paulo, em serviço, pratica crime doloso contra a vida de um civil. O julgamento desse crime caberá",
      "opcoes": [
@@ -752,6 +771,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo IV – Do Poder Judiciário: Seção V – Da Justiça Militar do Estado",
      "enunciado": "Sobre a competência da Justiça Militar do Estado, assinale a alternativa correta.",
      "opcoes": [
@@ -886,6 +906,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo I – Da Administração Pública: Seção I – Disposições Gerais",
      "enunciado": "A Constituição do Estado de São Paulo enumera princípios da administração pública estadual que não constam do caput do art. 37 da Constituição Federal. É um deles o princípio da",
      "opcoes": [
@@ -900,6 +921,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública: Seção III – Da Polícia Militar",
      "enunciado": "Segundo a Constituição do Estado de São Paulo, incumbem à Polícia Militar, além das atribuições definidas em lei,",
      "opcoes": [
@@ -914,6 +936,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo II – Dos Servidores Públicos do Estado: Seção I – Dos Servidores Públicos Civis",
      "enunciado": "De acordo com a Constituição do Estado de São Paulo, ao servidor público estadual é assegurado o percebimento",
      "opcoes": [
@@ -928,6 +951,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública: Seção I – Disposições Gerais",
      "enunciado": "Sobre a segurança pública na Constituição do Estado de São Paulo, é correto afirmar que",
      "opcoes": [
@@ -942,6 +966,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Capítulo III – Da Segurança Pública: Seção III – Da Polícia Militar",
      "enunciado": "Conforme a Constituição do Estado de São Paulo, o Comandante-Geral da Polícia Militar será nomeado",
      "opcoes": [
@@ -1083,6 +1108,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Decreto Estadual nº 68.155/2023 (regulamentação estadual da LAI)",
      "enunciado": "O Decreto Estadual nº 68.155/2023, no Estado de São Paulo,",
      "opcoes": [
@@ -1097,6 +1123,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Lei Federal nº 12.527/2011",
      "enunciado": "Entre as diretrizes da Lei nº 12.527/2011, está a",
      "opcoes": [
@@ -1111,6 +1138,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Lei Federal nº 12.527/2011",
      "enunciado": "De acordo com a Lei de Acesso à Informação, os prazos máximos de restrição de acesso à informação classificada como ultrassecreta, secreta e reservada são, respectivamente, de",
      "opcoes": [
@@ -1125,6 +1153,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Lei Federal nº 12.527/2011",
      "enunciado": "Um cidadão pede, em um batalhão, informações sobre os gastos com manutenção de viaturas. A informação não está disponível de imediato. De acordo com a Lei nº 12.527/2011, o órgão deverá responder em até",
      "opcoes": [
@@ -1139,6 +1168,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Lei Federal nº 12.527/2011",
      "enunciado": "Nos termos da Lei de Acesso à Informação, se um militar se recusa, sem justificativa, a fornecer informação pedida, essa conduta, se não for crime ou contravenção penal, será considerada",
      "opcoes": [
@@ -1279,6 +1309,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Nos termos do art. 1º da Constituição Federal, constitui fundamento da República Federativa do Brasil",
      "opcoes": [
@@ -1293,6 +1324,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Constituição Federal, são Poderes da União, independentes e harmônicos entre si,",
      "opcoes": [
@@ -1307,6 +1339,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Constitui objetivo fundamental da República Federativa do Brasil, conforme o art. 3º da Constituição Federal,",
      "opcoes": [
@@ -1321,6 +1354,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A República Federativa do Brasil rege-se, nas suas relações internacionais, entre outros, pelo princípio da",
      "opcoes": [
@@ -1335,6 +1369,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Considerando o Título I da Constituição Federal, assinale a alternativa correta.",
      "opcoes": [
@@ -1478,6 +1513,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um guarda municipal aborda um cidadão que alega estar sendo ilegalmente impedido de circular em via pública. O remédio constitucional adequado para proteger a liberdade de locomoção é o",
      "opcoes": [
@@ -1492,6 +1528,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Conforme o art. 5º da Constituição Federal, é livre a manifestação do pensamento,",
      "opcoes": [
@@ -1506,6 +1543,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Moradores de um bairro querem fazer um protesto pacífico, sem armas, em uma praça pública. Segundo a Constituição Federal, para realizar essa reunião, eles",
      "opcoes": [
@@ -1520,6 +1558,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Constituição Federal, ninguém será preso senão em flagrante delito ou por ordem escrita e fundamentada de autoridade judiciária competente,",
      "opcoes": [
@@ -1534,6 +1573,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Quanto à extradição, conforme a Constituição Federal, é correto afirmar que",
      "opcoes": [
@@ -1670,6 +1710,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "É direito social expressamente previsto no art. 6º da Constituição Federal:",
      "opcoes": [
@@ -1684,6 +1725,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Ao construir uma creche e um posto de saúde em um bairro carente, o poder público concretiza direitos sociais previstos no art. 6º da Constituição Federal, como",
      "opcoes": [
@@ -1698,6 +1740,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre o rol do art. 6º da Constituição Federal, assinale a alternativa correta.",
      "opcoes": [
@@ -1712,6 +1755,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com o parágrafo único do art. 6º da Constituição Federal, incluído em 2021,",
      "opcoes": [
@@ -1726,6 +1770,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Considerando os direitos sociais na Constituição Federal, é correto afirmar que",
      "opcoes": [
@@ -1860,6 +1905,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "NÃO é princípio expressamente previsto no caput do art. 37 da Constituição Federal o princípio da",
      "opcoes": [
@@ -1874,6 +1920,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Constituição Federal, as funções de confiança e os cargos em comissão destinam-se",
      "opcoes": [
@@ -1888,6 +1935,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Durante uma ronda, uma viatura da Guarda Municipal, dirigida por um guarda em serviço, colide com um veículo particular. Com base no art. 37, § 6º, da Constituição Federal, é correto afirmar que",
      "opcoes": [
@@ -1902,6 +1950,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A Constituição Federal admite a contratação por tempo determinado",
      "opcoes": [
@@ -1916,6 +1965,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Conforme o art. 37, § 4º, da Constituição Federal, os atos de improbidade administrativa importarão, na forma e gradação previstas em lei,",
      "opcoes": [
@@ -2053,6 +2103,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Guardas Municipais (art. 144, § 8º)",
      "enunciado": "De acordo com o art. 144, § 8º, da Constituição Federal, os Municípios",
      "opcoes": [
@@ -2067,6 +2118,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Nos termos da Constituição Federal, a segurança pública é",
      "opcoes": [
@@ -2081,6 +2133,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Guardas Municipais (art. 144, § 8º)",
      "enunciado": "Conforme o Estatuto Geral das Guardas Municipais (Lei nº 13.022/2014), é correto afirmar que as guardas municipais",
      "opcoes": [
@@ -2095,6 +2148,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A segurança viária, prevista no art. 144, § 10, da Constituição Federal, compreende",
      "opcoes": [
@@ -2109,6 +2163,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Assinale a alternativa que relaciona corretamente o órgão de segurança pública à atribuição conferida pela Constituição Federal.",
      "opcoes": [
@@ -2246,6 +2301,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Após as alterações promovidas pela Lei nº 14.230/2021 na Lei nº 8.429/1992, para a configuração do ato de improbidade administrativa exige-se",
      "opcoes": [
@@ -2260,6 +2316,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A Lei nº 8.429/1992 classifica os atos de improbidade administrativa em três espécies, que são:",
      "opcoes": [
@@ -2274,6 +2331,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Lei nº 8.429/1992, com a redação dada pela Lei nº 14.230/2021, a ação de improbidade administrativa prescreve em",
      "opcoes": [
@@ -2288,6 +2346,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um servidor municipal foi condenado em primeira instância por ato doloso de improbidade que importou enriquecimento ilícito. Enquanto houver recurso pendente, de acordo com a Lei nº 8.429/1992,",
      "opcoes": [
@@ -2302,6 +2361,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um servidor, de forma dolosa, nega publicidade a ato oficial, sem enriquecer ilicitamente nem causar dano ao erário (ato contra os princípios, art. 11 da Lei nº 8.429/1992). Pela redação atual da lei, ele pode sofrer",
      "opcoes": [

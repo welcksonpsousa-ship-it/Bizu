@@ -117,6 +117,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Identificação do tema e da finalidade",
           "enunciado": "Leia o texto para responder à questão.\nA praça do bairro passou anos esquecida: bancos quebrados, lâmpadas apagadas, mato alto. Bastou que os moradores organizassem um mutirão para que o lugar mudasse de cara. Hoje, crianças brincam ali à tarde, idosos jogam dominó e a ronda da guarda municipal encontra menos ocorrências. A lição é simples: espaço público cuidado é espaço público ocupado, e espaço ocupado é mais seguro.\nO texto tem como ideia central a",
           "opcoes": [
@@ -131,6 +132,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Informações explícitas e implícitas",
           "enunciado": "Leia o texto para responder à questão.\nA praça do bairro passou anos esquecida: bancos quebrados, lâmpadas apagadas, mato alto. Bastou que os moradores organizassem um mutirão para que o lugar mudasse de cara. Hoje, crianças brincam ali à tarde, idosos jogam dominó e a ronda da guarda municipal encontra menos ocorrências. A lição é simples: espaço público cuidado é espaço público ocupado, e espaço ocupado é mais seguro.\nA partir do texto, é correto inferir que",
           "opcoes": [
@@ -145,6 +147,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Coesão e coerência textual",
           "enunciado": "Leia o trecho: \"Os guardas atenderam a ocorrência rapidamente. Eles chegaram ao local em poucos minutos, e a vítima agradeceu-lhes o apoio.\"\nNo trecho, o pronome \"lhes\" se refere a",
           "opcoes": [
@@ -159,6 +162,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Textos de diferentes gêneros",
           "enunciado": "Assinale a alternativa que apresenta corretamente a característica de um gênero textual.",
           "opcoes": [
@@ -173,6 +177,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Inferência de sentidos",
           "enunciado": "Na frase \"Até o prefeito compareceu à inauguração do posto de saúde\", a palavra \"Até\" permite inferir que",
           "opcoes": [
@@ -298,6 +303,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Denotação e conotação",
           "enunciado": "Assinale a alternativa em que a palavra destacada está empregada em sentido conotativo.",
           "opcoes": [
@@ -312,6 +318,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Significação de palavras e expressões no contexto",
           "enunciado": "Em \"O perigo era iminente, por isso a área foi isolada\", a palavra \"iminente\" significa",
           "opcoes": [
@@ -326,6 +333,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Sinônimos e antônimos",
           "enunciado": "Em \"A comissão decidiu ratificar a decisão anterior\", a palavra \"ratificar\" pode ser substituída, sem alteração de sentido, por",
           "opcoes": [
@@ -340,6 +348,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Polissemia",
           "enunciado": "Assinale a alternativa em que a palavra \"ponto\" apresenta o mesmo sentido que em \"Do meu ponto de vista, a proposta é justa\".",
           "opcoes": [
@@ -354,6 +363,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Significação de palavras e expressões no contexto",
           "enunciado": "Considere as frases:\nI. O motorista foi autuado por infringir a lei de trânsito.\nII. O juiz infringiu ao réu uma pena severa.\nIII. O fato passou despercebido por todos.\nIV. Ele agiu com muita descrição e ninguém notou sua presença.\nEstá correto o emprego das palavras destacadas pelo sentido apenas em",
           "opcoes": [
@@ -490,6 +500,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que todas as palavras estão grafadas corretamente.",
           "opcoes": [
@@ -504,6 +515,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o termo destacado está empregado de acordo com a norma-padrão.",
           "opcoes": [
@@ -518,6 +530,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa redigida de acordo com a norma-padrão.",
           "opcoes": [
@@ -532,6 +545,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que todas as palavras estão grafadas conforme o Acordo Ortográfico vigente.",
           "opcoes": [
@@ -546,6 +560,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa que preenche, correta e respectivamente, as lacunas da frase:\n\"A ______ foi adiada para que os turistas ______ com segurança. Antes, os organizadores ______ todos os riscos.\"",
           "opcoes": [
@@ -676,6 +691,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que todas as palavras estão acentuadas de acordo com o Acordo Ortográfico vigente.",
           "opcoes": [
@@ -690,6 +706,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "As palavras \"saúde\", \"país\" e \"baú\" são acentuadas pela mesma regra. Essa regra é a",
           "opcoes": [
@@ -704,6 +721,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o acento diferencial está corretamente empregado.",
           "opcoes": [
@@ -718,6 +736,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que todas as palavras são acentuadas por serem paroxítonas.",
           "opcoes": [
@@ -732,6 +751,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Considere as afirmações:\nI. \"Creem\", \"leem\" e \"enjoo\" deixaram de ser acentuadas com o Novo Acordo.\nII. \"Heroico\" e \"assembleia\" não levam acento por serem paroxítonas com ditongo aberto.\nIII. \"Rainha\" não é acentuada porque o i tônico é seguido de nh.\nIV. \"Papéis\" é acentuada por ser paroxítona terminada em ditongo.\nEstá correto o que se afirma em",
           "opcoes": [
@@ -870,6 +890,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa pontuada de acordo com a norma-padrão.",
           "opcoes": [
@@ -884,6 +905,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Em \"João, feche o portão da escola\", a vírgula foi empregada para isolar",
           "opcoes": [
@@ -898,6 +920,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Considere as frases:\nI. Os guardas que estavam de folga foram convocados.\nII. Os guardas, que estavam de folga, foram convocados.\nÉ correto afirmar que",
           "opcoes": [
@@ -912,6 +935,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a vírgula indica a omissão de um verbo.",
           "opcoes": [
@@ -926,6 +950,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a pontuação está inteiramente correta.",
           "opcoes": [
@@ -1066,6 +1091,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Adjetivo",
           "enunciado": "Em \"O guarda atento percebeu a movimentação estranha\", as palavras \"atento\" e \"estranha\" pertencem à classe dos",
           "opcoes": [
@@ -1080,6 +1106,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Advérbio",
           "enunciado": "Assinale a alternativa em que a palavra destacada é advérbio.",
           "opcoes": [
@@ -1094,6 +1121,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Conjunção",
           "enunciado": "Em \"Embora estivesse cansado, o guarda terminou o turno\", a conjunção \"embora\" expressa ideia de",
           "opcoes": [
@@ -1108,6 +1136,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Pronome",
           "enunciado": "Assinale a alternativa em que o pronome está empregado de acordo com a norma-padrão.",
           "opcoes": [
@@ -1122,6 +1151,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Substantivo",
           "enunciado": "Assinale a alternativa em que a palavra destacada, normalmente de outra classe, foi empregada como substantivo.",
           "opcoes": [
@@ -1263,6 +1293,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Tempos e modos verbais",
           "enunciado": "Em \"Se o motorista reduzisse a velocidade, evitaria o acidente\", as formas verbais \"reduzisse\" e \"evitaria\" estão, respectivamente, no",
           "opcoes": [
@@ -1277,6 +1308,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que todas as formas de plural estão de acordo com a norma-padrão.",
           "opcoes": [
@@ -1291,6 +1323,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Tempos e modos verbais",
           "enunciado": "Assinale a alternativa em que a forma verbal está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1305,6 +1338,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa que apresenta um substantivo sobrecomum.",
           "opcoes": [
@@ -1319,6 +1353,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Tempos e modos verbais",
           "enunciado": "Assinale a alternativa em que o emprego do imperativo está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1465,6 +1500,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Estrutura da oração e do período",
           "enunciado": "Na oração \"Houve muitas ocorrências durante o feriado\", o sujeito é classificado como",
           "opcoes": [
@@ -1479,6 +1515,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Coordenação e subordinação",
           "enunciado": "Em \"O guarda chegou cedo, mas a reunião já tinha começado\", a conjunção \"mas\" estabelece entre as orações uma relação de",
           "opcoes": [
@@ -1493,6 +1530,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Relações lógico-discursivas estabelecidas por conjunções, preposições, pronomes e advérbios",
           "enunciado": "Em \"Como choveu muito, a feira livre foi cancelada\", a palavra \"Como\" pode ser substituída, sem alteração de sentido, por",
           "opcoes": [
@@ -1507,6 +1545,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Estrutura da oração e do período",
           "enunciado": "Em \"Os moradores entregaram o abaixo-assinado ao prefeito\", os termos \"o abaixo-assinado\" e \"ao prefeito\" exercem, respectivamente, a função de",
           "opcoes": [
@@ -1521,6 +1560,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Relações lógico-discursivas estabelecidas por conjunções, preposições, pronomes e advérbios",
           "enunciado": "Assinale a alternativa em que o termo destacado, introduzido por preposição, expressa ideia de causa.",
           "opcoes": [
@@ -1646,6 +1686,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Concordância verbal",
           "enunciado": "Assinale a alternativa em que a concordância verbal está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1660,6 +1701,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância nominal",
           "enunciado": "Assinale a alternativa em que a concordância nominal está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1674,6 +1716,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância verbal",
           "enunciado": "Assinale a alternativa que preenche, correta e respectivamente, as lacunas da frase:\n\"Na reunião de hoje, ______ ser discutidos vários temas, pois ______ semanas que os moradores aguardam respostas.\"",
           "opcoes": [
@@ -1688,6 +1731,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância nominal",
           "enunciado": "Assinale a alternativa em que a concordância nominal está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1702,6 +1746,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância verbal",
           "enunciado": "Considere as frases:\nI. Mais de um guarda participou da operação.\nII. Fui eu que redigi o relatório.\nIII. Precisam-se de voluntários para o mutirão.\nIV. Deve haver soluções para o problema.\nEstá de acordo com a norma-padrão o que se afirma em",
           "opcoes": [
@@ -1845,6 +1890,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Assinale a alternativa em que a regência verbal está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1859,6 +1905,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência nominal",
           "enunciado": "Assinale a alternativa em que a regência nominal está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1873,6 +1920,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Assinale a alternativa em que o pronome relativo está corretamente precedido da preposição exigida pelo verbo.",
           "opcoes": [
@@ -1887,6 +1935,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Assinale a alternativa em que o verbo \"assistir\" tem o sentido de \"prestar assistência, ajudar\".",
           "opcoes": [
@@ -1901,6 +1950,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Assinale a alternativa em que todos os verbos estão empregados de acordo com a regência da norma-padrão.",
           "opcoes": [
@@ -2037,6 +2087,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o acento indicativo de crase está empregado corretamente.",
           "opcoes": [
@@ -2051,6 +2102,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o \"a\" destacado deve receber o acento indicativo de crase.",
           "opcoes": [
@@ -2065,6 +2117,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o emprego do acento indicativo de crase é facultativo.",
           "opcoes": [
@@ -2079,6 +2132,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa que preenche, correta e respectivamente, as lacunas da frase:\n\"O guarda fez referência ___ ocorrência de ontem e ___ fatos anteriores; depois, voltou ___ patrulhar a região.\"",
           "opcoes": [
@@ -2093,6 +2147,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa inteiramente correta quanto ao emprego do acento indicativo de crase.",
           "opcoes": [
@@ -2218,6 +2273,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a colocação pronominal está de acordo com a norma-padrão.",
           "opcoes": [
@@ -2232,6 +2288,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a colocação do pronome está de acordo com a norma-padrão.",
           "opcoes": [
@@ -2246,6 +2303,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Em \"Espero que o chamem para a reunião\", a próclise se justifica pela presença de",
           "opcoes": [
@@ -2260,6 +2318,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o pronome oblíquo está colocado de acordo com a norma-padrão.",
           "opcoes": [
@@ -2274,6 +2333,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Considere as frases:\nI. Os documentos que me enviaram estão corretos.\nII. Dir-se-ia que ele estava nervoso.\nIII. Em se tratando de trânsito, toda atenção é essencial.\nIV. Nunca esqueça-se das regras de segurança.\nA colocação pronominal está de acordo com a norma-padrão em",
           "opcoes": [
@@ -2405,6 +2465,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Preservação do sentido e da correção gramatical",
           "enunciado": "Assinale a alternativa que transpõe corretamente para a voz passiva a frase \"O guarda apreendeu a mercadoria irregular\".",
           "opcoes": [
@@ -2419,6 +2480,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Adequação da linguagem à norma-padrão e às situações de comunicação",
           "enunciado": "Assinale a alternativa que reescreve, de acordo com a norma-padrão e em registro formal, a frase: \"Tem muita gente que não respeita a faixa de pedestre, e a gente precisa orientar elas.\"",
           "opcoes": [
@@ -2433,6 +2495,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Preservação do sentido e da correção gramatical",
           "enunciado": "Em \"O trânsito estava lento; no entanto, a viatura chegou a tempo\", a expressão \"no entanto\" pode ser substituída, sem alteração de sentido, por",
           "opcoes": [
@@ -2447,6 +2510,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Preservação do sentido e da correção gramatical",
           "enunciado": "O guarda afirmou: \"Eu volto aqui amanhã.\"\nAssinale a alternativa que transpõe corretamente essa fala para o discurso indireto.",
           "opcoes": [
@@ -2461,6 +2525,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Preservação do sentido e da correção gramatical",
           "enunciado": "Assinale a alternativa que reescreve, preservando o sentido e a correção gramatical, a frase: \"Embora a chuva fosse forte, os guardas mantiveram o patrulhamento.\"",
           "opcoes": [
