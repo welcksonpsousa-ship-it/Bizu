@@ -75,10 +75,10 @@ $('loginSenha').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLo
   abas.forEach((b, n) => b.addEventListener('click', () => { clearInterval(timer); mostra(n); }));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if ($('gate').style.display === 'none') return clearInterval(timer); mostra((i + 1) % imgs.length); }, 5000);
 })();
-// Troca o painel visível da tela de entrada (login / recuperar / cadastro / nova senha).
+// Troca o painel visível da tela de entrada (login / recuperar / nova senha).
 function mostrarGatePanel(id) {
-  ['loginPanel', 'resetPanel', 'recoverPanel', 'cadastroPanel'].forEach((p) => { const el = $(p); if (el) el.classList.toggle('hidden', p !== id); });
-  const msg = { loginPanel: 'loginMsg', resetPanel: 'resetMsg', recoverPanel: 'recoverMsg', cadastroPanel: 'cadastroMsg' }[id];
+  ['loginPanel', 'resetPanel', 'recoverPanel'].forEach((p) => { const el = $(p); if (el) el.classList.toggle('hidden', p !== id); });
+  const msg = { loginPanel: 'loginMsg', resetPanel: 'resetMsg', recoverPanel: 'recoverMsg' }[id];
   if (msg && $(msg)) $(msg).textContent = '';
 }
 $('lnkEsqueci').addEventListener('click', (e) => {
@@ -111,29 +111,17 @@ $('btnReset').addEventListener('click', async () => {
     setTimeout(() => { $('resetPanel').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); }, 1500);
   } catch (e) { msg.textContent = e.message; }
 });
-/* ---------------- CADASTRO, LISTA DE ESPERA, PLANOS E NÚMEROS REAIS ----------------
+/* ---------------- LISTA DE ESPERA, PLANOS E NÚMEROS REAIS ----------------
    O funil usa um único arquivo de configuração (config.js): preços, contato
-   e editais. Enquanto o preço não for definido, o plano mostra
-   "Preço a definir" e a única chamada é a lista de espera. */
+   e editais. O cadastro público está fechado: só entra quem tem e-mail
+   pré-cadastrado pelo admin (aluno teste) ou quem comprar (a partir de
+   janeiro de 2027). Até as vendas abrirem, a única chamada dos planos é
+   a lista de espera. */
 const CFG = () => window.BIZU_CONFIG || {};
 const precoDefinido = (p) => p && typeof p.preco === 'number' && p.preco > 0;
 const brl = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-$('btnIrCadastro').addEventListener('click', () => { mostrarGatePanel('cadastroPanel'); const c = $('cadCurso'); if (c && !c.value) c.value = 'pm-sp-soldado'; });
-$('lnkCadVoltar').addEventListener('click', (e) => { e.preventDefault(); mostrarGatePanel('loginPanel'); });
-$('btnCadastro').addEventListener('click', async () => {
-  const msg = $('cadastroMsg');
-  const nome = ($('cadNome').value || '').trim(), email = ($('cadEmail').value || '').trim(), senha = $('cadSenha').value, curso = $('cadCurso').value;
-  if (nome.length < 2) { msg.textContent = 'Informe seu nome.'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Informe um e-mail válido.'; return; }
-  if (senha.length < 8) { msg.textContent = 'A senha deve ter no mínimo 8 caracteres.'; return; }
-  msg.textContent = 'Criando sua conta...';
-  try {
-    await api('/signup', { body: { nome, email, password: senha, curso_id: curso } });
-    msg.textContent = 'Conta criada! Entrando...';
-    iniciar();
-  } catch (e) { msg.textContent = e.message || 'Não foi possível criar a conta.'; }
-});
-// Planos da landing: preço vem da config; sem preço definido, a chamada é a lista de espera.
+// Planos da landing: preço vem da config; a chamada é sempre a lista de espera
+// até as vendas abrirem (janeiro de 2027) — o cadastro público está fechado.
 function renderPlanos() {
   const box = $('planosLista'); if (!box) return;
   const planos = CFG().planos || [];
@@ -143,11 +131,8 @@ function renderPlanos() {
     <div class="plano-periodo">${esc(p.periodo || '')}</div>
     ${typeof p.precoPix === 'number' && p.precoPix > 0 ? `<div class="plano-pix">ou ${brl(p.precoPix)} ${esc(p.periodoPix || 'à vista no Pix')}</div>` : ''}
     <p class="plano-desc">${esc(p.descricao || '')}</p>
-    ${precoDefinido(p)
-      ? `<button type="button" class="btn-blue" data-plano="${esc(p.id)}">Criar conta e assinar</button>`
-      : `<button type="button" class="btn-ghost" data-espera="1">Entrar na lista de espera</button>`}
+    <button type="button" class="btn-blue" data-espera="1">Entrar na lista de espera</button>
   </div>`).join('');
-  $$('#planosLista [data-plano]').forEach((b) => b.addEventListener('click', () => { mostrarGatePanel('cadastroPanel'); }));
   $$('#planosLista [data-espera]').forEach((b) => b.addEventListener('click', () => { const w = $('wlEmail'); if (w) w.focus(); }));
 }
 // Lista de espera (nome + e-mail), salva no Supabase.
@@ -178,7 +163,7 @@ async function iniciar() {
   $('gate').style.display = 'none'; $('shell').classList.add('on');
   S.cursos = d.cursos || []; S.admin = !!d.admin; S.perfil = d.profile || {}; S.email = d.profile?.email || '';
   S.metrics = d.metrics || {}; S.acesso = d.acesso || null;
-  if (S.acesso && S.acesso.bloqueado) { mostrarAcessoBloqueado(S.acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : 'Seu acesso ao Bizu do Concurseiro X terminou em ' + new Date(S.acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '. Procure o administrador para renovar. Seus dados e histórico foram preservados.'); return; }
+  if (S.acesso && S.acesso.bloqueado) { mostrarAcessoBloqueado(S.acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : S.acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.' : 'Seu acesso ao Bizu do Concurseiro X terminou em ' + new Date(S.acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '. Procure o administrador para renovar. Seus dados e histórico foram preservados.'); return; }
   if (S.acesso && S.acesso.trocar_senha) $('bannerSenha').classList.remove('hidden');
   S.curso = S.cursos.find((c) => c.id === d.curso_id) || S.cursos[0] || null;
   if (S.admin) { $('admNavSec').classList.remove('hidden'); $('admNavBtn').classList.remove('hidden'); }
@@ -1509,10 +1494,9 @@ async function renderConta() {
     $('cDificuldades').innerHTML = S.est.map((di) => `<label class="check"><input type="checkbox" class="c-dif" value="${esc(di.nome)}"${dif.has(di.nome) ? ' checked' : ''}> ${esc(di.nome)}</label>`).join('') + [...dif].filter((n) => !S.est.some((di) => di.nome === n)).map((n) => `<label class="check"><input type="checkbox" class="c-dif" value="${esc(n)}" checked> ${esc(n)}</label>`).join('');
     CONTA.foto = p.foto || null; desenharAvatar(CONTA.foto); $('fotoPrevia').classList.add('hidden');
     const ac = d.acesso, box = $('contaAcesso');
-    if (ac) { box.classList.remove('hidden'); box.classList.toggle('venc', !!ac.bloqueado); box.innerHTML = `<div class="card-title">Seu acesso</div><div class="small">Ativado em <strong>${dtBR(ac.ativado_em)}</strong> · válido até <strong>${dtBR(ac.expira_em)}</strong>${ac.dias_restantes != null ? ` (${ac.dias_restantes > 0 ? ac.dias_restantes + ' dias restantes' : 'encerrado'})` : ''} · situação: <strong>${esc(ac.situacao)}</strong></div>`; } else box.classList.add('hidden');
-    // Assinatura: plano atual, validade e cancelamento. Enquanto não houver
-    // venda, o aluno está no período beta gratuito — e a seção diz isso,
-    // em vez de ficar vazia.
+    if (ac) { box.classList.remove('hidden'); box.classList.toggle('venc', !!ac.bloqueado); box.innerHTML = ac.situacao === 'sem_acesso' ? `<div class="card-title">Seu acesso</div><div class="small">Sem acesso liberado. Procure o administrador.</div>` : `<div class="card-title">Seu acesso</div><div class="small">Ativado em <strong>${dtBR(ac.ativado_em)}</strong> · válido até <strong>${dtBR(ac.expira_em)}</strong>${ac.dias_restantes != null ? ` (${ac.dias_restantes > 0 ? ac.dias_restantes + ' dias restantes' : 'encerrado'})` : ''} · situação: <strong>${esc(ac.situacao)}</strong></div>`; } else box.classList.add('hidden');
+    // Assinatura: plano atual, validade e cancelamento. Sem assinatura ativa,
+    // a seção diz isso, em vez de ficar vazia.
     const ab = $('assinaturaBox');
     if (ab) {
       if (ac && ac.expira_em) {
@@ -1529,7 +1513,7 @@ async function renderConta() {
           catch (e) { m.textContent = e.message; }
         });
       } else {
-        ab.innerHTML = `<p class="small"><strong>Você está no período beta gratuito.</strong></p><p class="muted small">Ainda não há assinatura ativa nem cobrança. Quando as vendas abrirem, o plano e o cancelamento aparecem aqui — e os preços serão informados antes de qualquer compra. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'bizudoconcurseirox@gmail.com')}.</p>`;
+        ab.innerHTML = `<p class="small"><strong>Você ainda não tem uma assinatura ativa.</strong></p><p class="muted small">O acesso é liberado para alunos com e-mail cadastrado ou após a compra — as vendas abrem em janeiro de 2027. Para garantir sua vaga, entre na lista de espera. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'bizudoconcurseirox@gmail.com')}.</p>`;
       }
     }
     if (d.email_pendente) $('msgEmail').textContent = 'Troca pendente de confirmação para ' + d.email_pendente + '.';
