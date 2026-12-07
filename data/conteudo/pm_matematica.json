@@ -121,6 +121,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Operações",
      "enunciado": "Às 5h da manhã, a temperatura em uma cidade era de -7 °C. Até o meio-dia, a temperatura subiu 12 °C. A temperatura ao meio-dia era de",
      "opcoes": [
@@ -135,6 +136,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Propriedades",
      "enunciado": "Assinale a alternativa que apresenta uma afirmação verdadeira sobre as operações com números inteiros.",
      "opcoes": [
@@ -149,6 +151,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Operações",
      "enunciado": "O valor da expressão -2 + 3 x (-4) - (-10) : 2 é",
      "opcoes": [
@@ -163,6 +166,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Operações",
      "enunciado": "Uma pessoa tinha saldo de R$ 350,00 na conta. Fez dois saques, de R$ 420,00 e de R$ 180,00, e depois recebeu um depósito de R$ 200,00. Após essas operações, o saldo ficou",
      "opcoes": [
@@ -177,6 +181,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Operações",
      "enunciado": "Em um prédio, os andares vão do 3º subsolo (andar -3) ao 12º andar. Um elevador parte do 5º andar, desce 7 andares, depois sobe 11 andares e, por fim, desce 6 andares. O andar em que o elevador parou e o total de andares percorridos por ele são, respectivamente,",
      "opcoes": [
@@ -312,6 +317,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Representação decimal",
      "enunciado": "A fração 3/8, escrita na forma decimal, corresponde a",
      "opcoes": [
@@ -326,6 +332,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Representação fracionária",
      "enunciado": "O número decimal 0,45 é equivalente à fração irredutível",
      "opcoes": [
@@ -340,6 +347,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Operações",
      "enunciado": "Carlos gastou 1/3 do seu salário com aluguel e 1/4 com alimentação, restando-lhe R$ 1.500,00. O salário de Carlos é",
      "opcoes": [
@@ -354,6 +362,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Propriedades",
      "enunciado": "Dentre os números 2/3, 0,6, 5/8, 0,66 e 7/11, o maior é",
      "opcoes": [
@@ -368,6 +377,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Operações",
      "enunciado": "Uma caixa-d'água estava com 2/5 de sua capacidade ocupados. Após receber mais 180 litros, passou a ter 7/10 da capacidade ocupados. A capacidade total dessa caixa-d'água é de",
      "opcoes": [
@@ -495,6 +505,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um policial tem folga a cada 12 dias e um colega dele, a cada 18 dias. Hoje os dois estão de folga. Eles voltarão a folgar juntos, pela primeira vez, daqui a",
      "opcoes": [
@@ -509,6 +520,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Dois ônibus partem juntos de um terminal às 7h. O primeiro parte a cada 15 minutos e o segundo, a cada 20 minutos. Eles voltarão a partir juntos, pela primeira vez, às",
      "opcoes": [
@@ -523,6 +535,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Três luzes piscam, respectivamente, a cada 4, 6 e 10 segundos. Em certo instante, as três piscam juntas. Nos 5 minutos seguintes, o número de vezes em que as três voltarão a piscar juntas é",
      "opcoes": [
@@ -537,6 +550,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O resultado de 5/6 + 3/8 - 1/4 é",
      "opcoes": [
@@ -551,6 +565,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O menor número natural de três algarismos que, dividido por 6, por 8 ou por 9, deixa sempre resto 2 é",
      "opcoes": [
@@ -685,6 +700,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em uma turma há 12 homens e 18 mulheres. A razão entre o número de homens e o número total de pessoas da turma é",
      "opcoes": [
@@ -699,6 +715,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um mapa feito na escala 1:50.000, a distância entre dois batalhões é de 4 cm. A distância real entre eles é de",
      "opcoes": [
@@ -713,6 +730,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Três sócios vão dividir um prêmio de R$ 1.200,00 em partes diretamente proporcionais a 2, 3 e 5. A maior parte será de",
      "opcoes": [
@@ -727,6 +745,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Dois números positivos a e b são tais que a/b = 3/5 e a + b = 64. O valor de b - a é",
      "opcoes": [
@@ -741,6 +760,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma gratificação de R$ 780,00 será dividida entre três policiais em partes inversamente proporcionais ao número de faltas de cada um no semestre, que foram 2, 3 e 4. O policial que recebeu a menor parte ganhou",
      "opcoes": [
@@ -873,6 +893,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um concurso, 15% dos 240 inscritos de uma sala faltaram à prova. O número de faltosos nessa sala foi",
      "opcoes": [
@@ -887,6 +908,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um produto que custava R$ 80,00 foi vendido com 25% de desconto. O valor pago foi",
      "opcoes": [
@@ -901,6 +923,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O preço de uma mercadoria sofreu um aumento de 20% e, em seguida, um desconto de 20% sobre o novo valor. Em relação ao preço inicial, o preço final",
      "opcoes": [
@@ -915,6 +938,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Dos 40 candidatos de uma turma de treinamento, 14 foram aprovados no teste físico. A porcentagem de aprovados foi de",
      "opcoes": [
@@ -929,6 +953,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Após um aumento de 25%, o preço de um equipamento passou a ser R$ 150,00. Para que ele volte ao preço original, o desconto a ser aplicado sobre o novo preço deve ser de",
      "opcoes": [
@@ -1055,6 +1080,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Se 3 kg de carne custam R$ 27,00, então 5 kg da mesma carne custam",
      "opcoes": [
@@ -1069,6 +1095,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Seis pedreiros constroem um muro em 10 dias. Mantendo o mesmo ritmo de trabalho, 4 pedreiros construiriam o mesmo muro em",
      "opcoes": [
@@ -1083,6 +1110,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma viatura, a 60 km/h, faz um percurso em 2 horas e 30 minutos. Se a velocidade média fosse de 75 km/h, o mesmo percurso seria feito em",
      "opcoes": [
@@ -1097,6 +1125,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma torneira, com vazão constante, enche 3/5 de um tanque em 12 minutos. O tempo necessário para essa torneira encher a parte que falta do tanque é de",
      "opcoes": [
@@ -1111,6 +1140,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma máquina produz 450 peças em 2 horas e 15 minutos. Mantendo o mesmo ritmo, em 3 horas e 30 minutos ela produzirá",
      "opcoes": [
@@ -1231,6 +1261,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um candidato obteve as notas 6,0; 7,5; 8,0 e 8,5 em quatro simulados. A média aritmética simples dessas notas é",
      "opcoes": [
@@ -1245,6 +1276,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A média aritmética de cinco números é 12. A soma desses cinco números é",
      "opcoes": [
@@ -1259,6 +1291,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um aluno obteve média 7,0 nas quatro primeiras provas do ano. Para que sua média nas cinco provas seja 7,4, a nota da quinta prova deve ser",
      "opcoes": [
@@ -1273,6 +1306,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um grupo de 9 alunos, a média das notas é 7,0. Um novo aluno, com nota 10,0, entrou no grupo. A nova média do grupo passou a ser",
      "opcoes": [
@@ -1287,6 +1321,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A média das idades de 8 pessoas de uma equipe é 25 anos. Duas pessoas, de 20 e 24 anos, deixaram a equipe, e uma nova pessoa foi incorporada, fazendo com que a média das idades passasse a ser 27 anos. A idade da nova pessoa é",
      "opcoes": [
@@ -1418,6 +1453,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O valor de x que satisfaz a equação 3x - 7 = 2x + 5 é",
      "opcoes": [
@@ -1432,6 +1468,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O dobro de um número, aumentado de 9, é igual a 35. Esse número é",
      "opcoes": [
@@ -1446,6 +1483,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A soma da metade com a terça parte de um número é 20. Esse número é",
      "opcoes": [
@@ -1460,6 +1498,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Pedro tem hoje o triplo da idade de João. Daqui a 10 anos, a idade de Pedro será o dobro da idade de João. Hoje, Pedro tem",
      "opcoes": [
@@ -1474,6 +1513,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma pessoa gastou 1/4 do dinheiro que tinha em uma farmácia e, em seguida, 2/5 do restante em um supermercado, ficando com R$ 180,00. Inicialmente, essa pessoa tinha",
      "opcoes": [
@@ -1601,6 +1641,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Considere o sistema: x + y = 10 e x - y = 4. O valor de x é",
      "opcoes": [
@@ -1615,6 +1656,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um estacionamento há apenas carros e motos, num total de 20 veículos e 56 rodas. O número de motos é",
      "opcoes": [
@@ -1629,6 +1671,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Se 2x + 3y = 12 e x - y = 1, então x + y é igual a",
      "opcoes": [
@@ -1643,6 +1686,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um evento, o ingresso inteiro custava R$ 30,00 e a meia-entrada, R$ 15,00. Foram vendidos 50 ingressos, arrecadando-se R$ 1.050,00. O número de meias-entradas vendidas foi",
      "opcoes": [
@@ -1657,6 +1701,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Em um teste com 30 questões, cada acerto vale 5 pontos e cada erro desconta 2 pontos. Um candidato respondeu a todas as questões e obteve 94 pontos. O número de questões que ele acertou foi",
      "opcoes": [
@@ -1790,6 +1835,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Medidas de comprimento",
      "enunciado": "Em um treinamento, um soldado correu 2,5 km e depois mais 350 m. A distância total percorrida por ele foi de",
      "opcoes": [
@@ -1804,6 +1850,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Medidas de capacidade",
      "enunciado": "Com uma garrafa de 1,5 litro de água, é possível encher completamente quantos copos de 250 mL?",
      "opcoes": [
@@ -1818,6 +1865,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Medidas de tempo",
      "enunciado": "Uma operação durou 2,4 horas. Esse tempo corresponde a",
      "opcoes": [
@@ -1832,6 +1880,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Medidas de superfície",
      "enunciado": "Um terreno rural tem área de 3,2 hectares. Essa área, em metros quadrados, corresponde a",
      "opcoes": [
@@ -1846,6 +1895,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Medidas de capacidade",
      "enunciado": "Um reservatório vazio, em forma de bloco retangular, tem dimensões internas de 2 m de comprimento, 1,5 m de largura e 0,8 m de altura. Uma torneira despeja nele 20 litros por minuto. O tempo necessário para enchê-lo completamente é de",
      "opcoes": [
@@ -1970,6 +2020,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Tabelas",
      "enunciado": "A tabela a seguir mostra o número de ocorrências atendidas por uma companhia em quatro meses:\nJaneiro: 120 | Fevereiro: 95 | Março: 140 | Abril: 105\nA diferença entre o maior e o menor número mensal de ocorrências é",
      "opcoes": [
@@ -1984,6 +2035,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Gráficos",
      "enunciado": "Em um gráfico de setores, uma categoria que representa 25% do total deve ser representada por um setor com ângulo central de",
      "opcoes": [
@@ -1998,6 +2050,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Tabelas",
      "enunciado": "A tabela relaciona duas grandezas, x e y:\nx = 2, y = 30 | x = 3, y = 20 | x = 4, y = 15 | x = 6, y = 10\nSobre essas grandezas, é correto afirmar que são",
      "opcoes": [
@@ -2012,6 +2065,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Gráficos",
      "enunciado": "Um gráfico de colunas mostra o número de atendimentos de um posto nos anos de 2021 a 2024: 200, 250, 300 e 270, respectivamente. O aumento percentual do número de atendimentos de 2022 para 2023 foi de",
      "opcoes": [
@@ -2026,6 +2080,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Tabelas",
      "enunciado": "A tabela mostra o resultado de uma etapa de um concurso:\nHomens: 45 aprovados e 105 reprovados | Mulheres: 30 aprovadas e 70 reprovadas\nEntre os candidatos aprovados, a porcentagem de mulheres é de",
      "opcoes": [
@@ -2163,6 +2218,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Perímetro",
      "enunciado": "Um terreno retangular mede 12 m de frente por 7 m de fundo. Para cercá-lo completamente com uma volta de arame, serão necessários",
      "opcoes": [
@@ -2177,6 +2233,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Teorema de Pitágoras",
      "enunciado": "Em um triângulo retângulo, os catetos medem 6 cm e 8 cm. A hipotenusa mede",
      "opcoes": [
@@ -2191,6 +2248,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Área",
      "enunciado": "Em um terreno retangular de 20 m por 30 m foi construída uma edificação de base quadrada com 10 m de lado. A área do terreno que não foi ocupada pela edificação é de",
      "opcoes": [
@@ -2205,6 +2263,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Volume",
      "enunciado": "Uma caixa em forma de cubo tem aresta interna de 40 cm. A capacidade dessa caixa é de",
      "opcoes": [
@@ -2219,6 +2278,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Área",
      "enunciado": "Um triângulo retângulo tem hipotenusa de 13 cm e um dos catetos medindo 5 cm. A área desse triângulo é de",
      "opcoes": [
@@ -2351,6 +2411,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Observe a sequência numérica: 2, 5, 10, 17, 26, ... O próximo termo é",
      "opcoes": [
@@ -2365,6 +2426,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A negação lógica da afirmação \"Todos os soldados são pontuais\" é",
      "opcoes": [
@@ -2379,6 +2441,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma afirmação logicamente equivalente a \"Se chove, então a rua fica molhada\" é",
      "opcoes": [
@@ -2393,6 +2456,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Ana, Bia e Carla têm profissões diferentes: uma é médica, outra é advogada e a outra é engenheira. Sabe-se que Bia não é advogada nem médica e que Ana não é médica. Assim, é correto afirmar que",
      "opcoes": [
@@ -2407,6 +2471,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um objeto sumiu e há três suspeitos: A, B e C. Sabe-se que apenas um deles é culpado e que apenas um deles diz a verdade. A disse: \"B é o culpado\". B disse: \"Eu não sou o culpado\". C disse: \"Eu não sou o culpado\". Com base nessas informações, conclui-se que",
      "opcoes": [
@@ -2541,6 +2606,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma pessoa comprou 3 camisetas de R$ 35,00 cada e 2 bermudas de R$ 48,00 cada. Pagou com R$ 250,00. O troco recebido foi de",
      "opcoes": [
@@ -2555,6 +2621,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma viatura percorre, em média, 12 km com 1 litro de combustível. Em um patrulhamento de 180 km, com o litro custando R$ 6,00, o gasto com combustível será de",
      "opcoes": [
@@ -2569,6 +2636,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um plantão começou às 19h40 de uma segunda-feira e teve duração de 12 horas e 45 minutos. O plantão terminou na terça-feira às",
      "opcoes": [
@@ -2583,6 +2651,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Dois amigos abriram um negócio: um investiu R$ 3.000,00 e o outro, R$ 5.000,00. O lucro de R$ 2.400,00 será dividido em partes diretamente proporcionais aos valores investidos. O amigo que investiu mais receberá",
      "opcoes": [
@@ -2597,6 +2666,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um grupo de amigos dividiu igualmente uma conta de R$ 360,00. Se o grupo tivesse 2 pessoas a menos, cada uma pagaria R$ 15,00 a mais. O valor pago por pessoa foi de",
      "opcoes": [

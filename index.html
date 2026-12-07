@@ -78,7 +78,7 @@
         </div>
         <div class="gh-curso gh-gcm">
           <svg class="gh-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6Z"/><path d="M8 10.5h8M8 13.5h8M12 7.5v9" class="gh-ic-l"/></svg>
-          <div><strong>Guarda Civil Municipal</strong><span>Edital geral de GCM · legislação das guardas</span></div>
+          <div><strong>Guarda Civil Municipal</strong><span>3 editais: São Paulo capital (VUNESP, 60 questões + redação) · Guarulhos (IBAM, 40 questões, sem redação) · Diadema (Instituto Mais, 50 questões + redação) — o número de questões varia por município</span></div>
         </div>
       </div>
       <ul class="gh-tem" aria-label="O que você encontra na plataforma">
@@ -103,6 +103,22 @@
           <button type="button" role="tab" aria-selected="false" data-t="Cronograma pelo peso da prova">Cronograma</button>
         </figcaption>
       </figure>
+
+      <section class="gh-planos" aria-label="Planos e lista de espera">
+        <h2 class="gh-planos-tit">Planos</h2>
+        <p class="muted small" id="gateStats">Carregando os números reais da plataforma…</p>
+        <div class="gh-planos-lista" id="planosLista"></div>
+        <div class="gh-espera">
+          <h3 class="gh-espera-tit">Ainda não vai assinar? Entre na lista de espera</h3>
+          <p class="muted small">Deixe seu nome e e-mail e avisamos quando as vendas abrirem — sem spam.</p>
+          <div class="gh-espera-form">
+            <input id="wlNome" type="text" placeholder="Seu nome" autocomplete="name" maxlength="120">
+            <input id="wlEmail" type="email" placeholder="seu@email.com" autocomplete="email">
+            <button type="button" class="btn-blue" id="btnWaitlist">Entrar na lista de espera</button>
+          </div>
+          <p class="muted small" id="waitlistMsg" role="status"></p>
+        </div>
+      </section>
     </section>
 
     <div class="gate-lado">
@@ -116,6 +132,7 @@
         <div class="form-group"><label class="form-label" for="loginEmail">E-mail</label><input id="loginEmail" type="email" required placeholder="seu@email.com" autocomplete="email"></div>
         <div class="form-group"><label class="form-label" for="loginSenha">Senha</label><input id="loginSenha" type="password" required placeholder="••••••••••" autocomplete="current-password"></div>
         <button type="button" class="btn-primary" id="btnLogin">Entrar na plataforma</button>
+        <button type="button" class="btn-ghost" id="btnIrCadastro" style="width:100%;margin-top:10px">Criar conta grátis</button>
         <div class="gate-foot"><a href="#" id="lnkEsqueci">Esqueci minha senha</a></div>
         <div class="gate-selos" aria-hidden="true"><span>PM-SP SOLDADO</span><span>GCM GERAL</span></div>
       </div>
@@ -129,6 +146,32 @@
         <div class="form-group"><label class="form-label" for="resetSenha">Nova senha</label><input id="resetSenha" type="password" placeholder="mínimo 8 caracteres" autocomplete="new-password"></div>
         <div class="form-group"><label class="form-label" for="resetSenha2">Confirmar senha</label><input id="resetSenha2" type="password" placeholder="repita a senha" autocomplete="new-password"></div>
         <button type="button" class="btn-primary" id="btnReset">Salvar nova senha</button>
+        <div class="gate-foot"><a href="#" id="lnkResetVoltar">Voltar para o login</a></div>
+      </div>
+      <div class="gate-panel fi hidden" id="recoverPanel">
+        <div class="gate-logo">
+          <div class="gate-mark" aria-hidden="true"><svg><use href="#i-shield"/></svg></div>
+          <div class="gate-logo-top">Recuperar senha</div>
+          <div class="gate-logo-sub">Enviamos um link de redefinição para o seu e-mail</div>
+        </div>
+        <div id="recoverMsg" class="gate-msg" role="alert" aria-live="polite"></div>
+        <div class="form-group"><label class="form-label" for="recoverEmail">E-mail cadastrado</label><input id="recoverEmail" type="email" placeholder="seu@email.com" autocomplete="email"></div>
+        <button type="button" class="btn-primary" id="btnRecover">Enviar link de recuperação</button>
+        <div class="gate-foot"><a href="#" id="lnkRecoverVoltar">Voltar para o login</a></div>
+      </div>
+      <div class="gate-panel fi hidden" id="cadastroPanel">
+        <div class="gate-logo">
+          <div class="gate-mark" aria-hidden="true"><svg><use href="#i-shield"/></svg></div>
+          <div class="gate-logo-top">Criar conta grátis</div>
+          <div class="gate-logo-sub">Comece a estudar agora — PM-SP Soldado ou GCM Geral</div>
+        </div>
+        <div id="cadastroMsg" class="gate-msg" role="alert" aria-live="polite"></div>
+        <div class="form-group"><label class="form-label" for="cadNome">Nome completo</label><input id="cadNome" type="text" placeholder="Seu nome" autocomplete="name"></div>
+        <div class="form-group"><label class="form-label" for="cadEmail">E-mail</label><input id="cadEmail" type="email" placeholder="seu@email.com" autocomplete="email"></div>
+        <div class="form-group"><label class="form-label" for="cadSenha">Senha (mínimo 8 caracteres)</label><input id="cadSenha" type="password" placeholder="mínimo 8 caracteres" autocomplete="new-password"></div>
+        <div class="form-group"><label class="form-label" for="cadCurso">Curso</label><select id="cadCurso"><option value="pm-sp-soldado">PM-SP Soldado</option><option value="gcm-geral">GCM Geral</option></select></div>
+        <button type="button" class="btn-primary" id="btnCadastro">Criar minha conta</button>
+        <div class="gate-foot"><a href="#" id="lnkCadVoltar">Já tenho conta — entrar</a></div>
       </div>
       <p class="gate-legal">Plataforma independente de estudos. Não é vinculada à Polícia Militar, às prefeituras nem às bancas organizadoras. <a href="/termos.html">Termos de uso e privacidade</a></p>
     </div>
@@ -567,6 +610,10 @@
       <section id="v-conta" class="view">
         <div class="view-hdr"><div><h1 class="view-title">Minha conta</h1><div class="view-sub" id="contaEmail"></div><div class="view-sub"><a href="/termos.html" target="_blank" rel="noopener">Termos de uso e privacidade</a></div></div></div>
         <div id="contaAcesso" class="card conta-acesso hidden" role="status"></div>
+        <div class="card mb2" id="contaAssinatura">
+          <div class="card-title">Assinatura</div>
+          <div id="assinaturaBox"><p class="muted small">Carregando…</p></div>
+        </div>
         <div class="card mb2" id="cardFoto">
           <div class="card-title">Foto de perfil</div>
           <div class="conta-foto">
@@ -692,6 +739,7 @@
     </main>
   </div>
 </div>
+<script src="/config.js"></script>
 <script src="/plano.js"></script>
 <script src="/editorial.js"></script>
 <script src="/app.js"></script>

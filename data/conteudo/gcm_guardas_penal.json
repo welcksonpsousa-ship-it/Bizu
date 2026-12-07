@@ -125,6 +125,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Lei nº 13.022/2014, as guardas municipais são instituições de caráter",
      "opcoes": [
@@ -139,6 +140,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Entre os princípios mínimos de atuação das guardas municipais previstos no Estatuto Geral, está o(a)",
      "opcoes": [
@@ -153,6 +155,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Lei nº 13.022/2014, NÃO é requisito básico para ingresso na guarda municipal",
      "opcoes": [
@@ -167,6 +170,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre o controle das guardas municipais, assinale a alternativa correta.",
      "opcoes": [
@@ -181,6 +185,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Determinado Município criou sua guarda municipal há 6 anos. O prefeito pretende nomear para o cargo de comandante um delegado aposentado, que nunca integrou a carreira da guarda. Considerando o Estatuto Geral das Guardas Municipais, essa nomeação",
      "opcoes": [
@@ -319,6 +324,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A ideia central da Lei nº 13.675/2018, que instituiu o Sistema Único de Segurança Pública (SUSP), é",
      "opcoes": [
@@ -333,6 +339,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Lei do SUSP, as guardas municipais são",
      "opcoes": [
@@ -347,6 +354,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Entre os princípios da Política Nacional de Segurança Pública e Defesa Social, encontra-se o(a)",
      "opcoes": [
@@ -361,6 +369,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre os integrantes do SUSP, é correto afirmar que",
      "opcoes": [
@@ -375,6 +384,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Considere as afirmações sobre a Lei nº 13.675/2018.\nI. A segurança pública é dever do Estado e responsabilidade de todos.\nII. A União deve instituir Plano Nacional de Segurança Pública e Defesa Social com duração de 10 anos.\nIII. A lei retira dos Municípios qualquer papel na segurança pública.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -511,6 +521,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Lei nº 13.060/2014",
      "enunciado": "Nos termos da Lei nº 13.060/2014, os órgãos de segurança pública deverão priorizar a utilização dos instrumentos de menor potencial ofensivo,",
      "opcoes": [
@@ -525,6 +536,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Lei nº 13.060/2014",
      "enunciado": "Um guarda municipal vê um homem desarmado, que acabou de furtar uma bolsa, correndo pela praça sem ameaçar ninguém. Segundo a Lei nº 13.060/2014, o disparo de arma de fogo contra ele",
      "opcoes": [
@@ -539,6 +551,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Lei nº 13.060/2014",
      "enunciado": "Instrumentos de menor potencial ofensivo, conforme a Lei nº 13.060/2014, são aqueles",
      "opcoes": [
@@ -553,6 +566,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Decreto nº 12.341/2024",
      "enunciado": "Sobre o Decreto nº 12.341/2024, assinale a alternativa correta.",
      "opcoes": [
@@ -567,6 +581,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Lei nº 13.060/2014",
      "enunciado": "Durante uma blitz em via pública, um motorista desobedece à ordem de parada e fura o bloqueio, afastando-se em velocidade normal sem colocar ninguém em risco. Considerando a Lei nº 13.060/2014, é correto afirmar que",
      "opcoes": [
@@ -694,6 +709,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com a Súmula Vinculante nº 11 do STF, o uso de algemas é lícito em caso de",
      "opcoes": [
@@ -708,6 +724,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo a Súmula Vinculante nº 11, a excepcionalidade do uso de algemas deve ser justificada",
      "opcoes": [
@@ -722,6 +739,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um agente algema, sem qualquer justificativa, pessoa detida que colabora tranquilamente com a condução. Conforme a Súmula Vinculante nº 11, essa conduta pode gerar",
      "opcoes": [
@@ -736,6 +754,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "A respeito do alcance da Súmula Vinculante nº 11, assinale a alternativa correta.",
      "opcoes": [
@@ -750,6 +769,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Uma presa gestante é levada ao hospital em trabalho de parto. Considerando as normas sobre o uso de algemas, é correto afirmar que",
      "opcoes": [
@@ -893,6 +913,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Aplicação da lei penal (arts. 1º a 6º)",
      "enunciado": "Uma lei nova deixa de considerar crime determinada conduta. Quem já havia sido condenado definitivamente por essa conduta",
      "opcoes": [
@@ -907,6 +928,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Do crime: relação de causalidade, consumação e tentativa, dolo e culpa (arts. 13 a 19)",
      "enunciado": "Um agente inicia a execução de um furto, mas é surpreendido por vigilantes e foge sem levar nada. Nesse caso, houve",
      "opcoes": [
@@ -921,6 +943,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Aplicação da lei penal (arts. 1º a 6º)",
      "enunciado": "Um disparo é efetuado em uma cidade brasileira próxima à fronteira e a vítima morre no país vizinho. Sobre o lugar do crime, o Código Penal adota a teoria",
      "opcoes": [
@@ -935,6 +958,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Excludentes de ilicitude: legítima defesa, estado de necessidade, estrito cumprimento do dever legal (arts. 23 a 25)",
      "enunciado": "Sobre as excludentes de ilicitude, assinale a alternativa correta.",
      "opcoes": [
@@ -949,6 +973,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Do crime: relação de causalidade, consumação e tentativa, dolo e culpa (arts. 13 a 19)",
      "enunciado": "Uma mãe, que tem por lei o dever de cuidar do filho de 2 anos, vê o menino engasgado e, podendo socorrê-lo, nada faz, porque deseja a morte dele, que acaba ocorrendo. De acordo com o Código Penal, a mãe",
      "opcoes": [
@@ -1089,6 +1114,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Crimes contra a vida e lesão corporal (arts. 121 a 129)",
      "enunciado": "A mãe que, sob a influência do estado puerperal, mata o próprio filho logo após o parto comete",
      "opcoes": [
@@ -1103,6 +1129,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes contra a vida e lesão corporal (arts. 121 a 129)",
      "enunciado": "Após uma agressão, a vítima ficou incapacitada para suas ocupações habituais por 40 dias, recuperando-se totalmente depois. Trata-se de lesão corporal",
      "opcoes": [
@@ -1117,6 +1144,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes contra a liberdade individual (arts. 146 a 150)",
      "enunciado": "A respeito do crime de violação de domicílio, é correto afirmar que",
      "opcoes": [
@@ -1131,6 +1159,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes contra a vida e lesão corporal (arts. 121 a 129)",
      "enunciado": "Qualifica o homicídio a circunstância de ele ser praticado",
      "opcoes": [
@@ -1145,6 +1174,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes contra a vida e lesão corporal (arts. 121 a 129)",
      "enunciado": "João, querendo apenas machucar Pedro, desfere-lhe um soco. Pedro cai, bate a cabeça no meio-fio e morre. Não havia intenção de matar nem aceitação do risco de morte, mas o resultado era previsível. João responde por",
      "opcoes": [
@@ -1283,6 +1313,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Furto, roubo, extorsão e extorsão mediante sequestro (arts. 155 a 159)",
      "enunciado": "Um homem subtrai uma bicicleta estacionada em frente a uma loja, sem que ninguém perceba, e vai embora. Ele praticou",
      "opcoes": [
@@ -1297,6 +1328,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dano e apropriação indébita (arts. 163 a 167)",
      "enunciado": "Carlos emprestou seu notebook a um colega de trabalho, que, depois de alguns dias, decidiu ficar com o aparelho e passou a negar a devolução. O colega cometeu, em tese,",
      "opcoes": [
@@ -1311,6 +1343,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Furto, roubo, extorsão e extorsão mediante sequestro (arts. 155 a 159)",
      "enunciado": "Após subtrair um celular de uma bolsa sem que a vítima percebesse, o agente é abordado por ela logo em seguida e a empurra violentamente para conseguir fugir com o aparelho. Nesse caso, configura-se",
      "opcoes": [
@@ -1325,6 +1358,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Furto, roubo, extorsão e extorsão mediante sequestro (arts. 155 a 159)",
      "enunciado": "Sobre a extorsão mediante sequestro, é correto afirmar que",
      "opcoes": [
@@ -1339,6 +1373,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Demais crimes contra o patrimônio (até o art. 183)",
      "enunciado": "Um jovem de 25 anos furta, sem violência, dinheiro da carteira de seu pai, de 65 anos, com quem mora. Considerando as disposições gerais dos crimes contra o patrimônio, é correto afirmar que o filho",
      "opcoes": [
@@ -1472,6 +1507,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Arts. 213-A a 218-C",
      "enunciado": "Nos crimes contra a liberdade sexual e nos crimes sexuais contra vulnerável, a ação penal é",
      "opcoes": [
@@ -1486,6 +1522,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Arts. 213-A a 218-C",
      "enunciado": "Em um ônibus lotado, um homem passa a mão nas partes íntimas de uma passageira, sem o consentimento dela, sem usar violência ou grave ameaça. A conduta configura, em tese,",
      "opcoes": [
@@ -1500,6 +1537,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Arts. 213-A a 218-C",
      "enunciado": "Um adulto mantém relação sexual com uma adolescente de 13 anos, que afirma ter consentido e já ter tido relações anteriores. Conforme o Código Penal, o adulto",
      "opcoes": [
@@ -1514,6 +1552,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Arts. 213-A a 218-C",
      "enunciado": "O crime de assédio sexual caracteriza-se quando o agente constrange alguém com o intuito de obter vantagem ou favorecimento sexual,",
      "opcoes": [
@@ -1528,6 +1567,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Arts. 213-A a 218-C",
      "enunciado": "Após o fim do namoro, Lucas publica em rede social vídeo íntimo da ex-namorada, gravado com o consentimento dela durante o relacionamento, mas divulgado sem sua autorização, para humilhá-la. Lucas",
      "opcoes": [
@@ -1664,6 +1704,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Adulteração de sinal identificador de veículo (art. 311)",
      "enunciado": "O crime de adulteração de sinal identificador de veículo, previsto no art. 311 do Código Penal, está inserido entre os crimes contra",
      "opcoes": [
@@ -1678,6 +1719,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Adulteração de sinal identificador de veículo (art. 311)",
      "enunciado": "São condutas (verbos) previstas no caput do art. 311 do Código Penal:",
      "opcoes": [
@@ -1692,6 +1734,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Adulteração de sinal identificador de veículo (art. 311)",
      "enunciado": "Um servidor do órgão de trânsito, no exercício da função, remarca o número do motor de um veículo sem autorização legal. Nesse caso,",
      "opcoes": [
@@ -1706,6 +1749,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Adulteração de sinal identificador de veículo (art. 311)",
      "enunciado": "Um servidor do órgão de trânsito, sem ter mexido no veículo, fornece indevidamente informação oficial que permite o registro de um carro com chassi remarcado. De acordo com o art. 311 do Código Penal, esse servidor",
      "opcoes": [
@@ -1720,6 +1764,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Adulteração de sinal identificador de veículo (art. 311)",
      "enunciado": "Considere as afirmações sobre o art. 311 do Código Penal, com a redação vigente.\nI. O tipo abrange veículos elétricos, híbridos, reboques e semirreboques.\nII. Também pode responder quem conduz ou utiliza veículo com sinal identificador que devia saber estar adulterado.\nIII. Só há crime se a adulteração for feita em placa; chassi e motor não estão abrangidos.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1858,6 +1903,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Crimes praticados por funcionário público contra a administração em geral (arts. 312 a 327)",
      "enunciado": "O funcionário público que EXIGE, para si, vantagem indevida em razão da função comete o crime de",
      "opcoes": [
@@ -1872,6 +1918,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes praticados por particular contra a administração em geral (arts. 328 a 337)",
      "enunciado": "Um motorista, abordado pela fiscalização, oferece dinheiro ao agente para que ele não lavre a autuação. O motorista cometeu",
      "opcoes": [
@@ -1886,6 +1933,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes praticados por particular contra a administração em geral (arts. 328 a 337)",
      "enunciado": "Um cidadão, ao receber ordem legal de prisão, agride fisicamente o agente para impedir a execução do ato. A conduta caracteriza",
      "opcoes": [
@@ -1900,6 +1948,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes praticados por funcionário público contra a administração em geral (arts. 312 a 327)",
      "enunciado": "Sobre o peculato, assinale a alternativa correta.",
      "opcoes": [
@@ -1914,6 +1963,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Crimes praticados por funcionário público contra a administração em geral (arts. 312 a 327)",
      "enunciado": "Um servidor deixa de aplicar multa a um vizinho que cometeu infração, apenas por ser seu amigo, sem receber ou pedir qualquer vantagem. Em tese, o servidor praticou",
      "opcoes": [
@@ -2049,6 +2099,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "De acordo com o Código de Processo Penal, em relação à prisão em flagrante,",
      "opcoes": [
@@ -2063,6 +2114,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um homem é encontrado, logo depois de um roubo, com a bolsa da vítima e a arma usada no crime. Trata-se de flagrante",
      "opcoes": [
@@ -2077,6 +2129,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre a lavratura do auto de prisão em flagrante, é correto afirmar que",
      "opcoes": [
@@ -2091,6 +2144,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Após a prisão em flagrante, o prazo para entregar ao preso a nota de culpa e para encaminhar o auto de prisão em flagrante ao juiz é de",
      "opcoes": [
@@ -2105,6 +2159,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um policial disfarçado convence uma pessoa, que não tinha intenção de delinquir, a lhe vender um objeto furtado, e já posiciona uma equipe no local para prendê-la no momento da entrega, tornando impossível a consumação. Esse flagrante é considerado",
      "opcoes": [
@@ -2233,6 +2288,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Segundo o CPP, a busca pessoal independerá de mandado",
      "opcoes": [
@@ -2247,6 +2303,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Conforme o Código de Processo Penal, a busca pessoal em mulher",
      "opcoes": [
@@ -2261,6 +2318,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre o cumprimento de mandado de busca domiciliar, é correto afirmar que",
      "opcoes": [
@@ -2275,6 +2333,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Com base na Constituição Federal, é possível ingressar em domicílio sem o consentimento do morador",
      "opcoes": [
@@ -2289,6 +2348,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Guardas municipais abordam um homem apenas porque ele parecia nervoso ao ver a viatura, sem nenhum outro elemento concreto, e realizam busca pessoal. Considerando o CPP e o entendimento dos tribunais superiores, é correto afirmar que",
      "opcoes": [
@@ -2425,6 +2485,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Nos termos do art. 61 da Lei nº 9.099/1995, consideram-se infrações penais de menor potencial ofensivo",
      "opcoes": [
@@ -2439,6 +2500,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um crime tem pena prevista de detenção de 6 meses a 2 anos e multa. De acordo com a Lei nº 9.099/1995, esse crime",
      "opcoes": [
@@ -2453,6 +2515,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Após a lavratura do termo circunstanciado, o autor de infração de menor potencial ofensivo que assumir o compromisso de comparecer ao Juizado",
      "opcoes": [
@@ -2467,6 +2530,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Sobre os institutos da Lei nº 9.099/1995, assinale a alternativa correta.",
      "opcoes": [
@@ -2481,6 +2545,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Durante patrulhamento, guardas municipais são chamados a uma residência onde um homem ameaçou de morte sua companheira, no contexto de violência doméstica. O crime de ameaça tem pena máxima inferior a 2 anos. Considerando a legislação, é correto afirmar que",
      "opcoes": [

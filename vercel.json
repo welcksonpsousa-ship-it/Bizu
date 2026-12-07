@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/apostilas",
+      "destination": "/#v=m-pdf",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/flash/:path*",

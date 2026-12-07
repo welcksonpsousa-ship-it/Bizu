@@ -24,6 +24,9 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == n
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 function emp(txt, sub) { return `<div class="empty"><div class="empty-icon"></div><div class="empty-txt">${esc(txt)}</div>${sub ? `<div class="muted small mt1">${esc(sub)}</div>` : ''}</div>`; }
 function ld(t) { return `<div style="padding:16px;color:var(--text-2);display:flex;align-items:center;gap:8px"><div class="ldots"><span></span><span></span><span></span></div>${t ? `<span>${esc(t)}</span>` : ''}</div>`; }
+// Esqueleto de carregamento: mostra a forma do conteúdo em vez de só o texto
+// "Carregando..." nas telas lentas (Cronograma, Aulas, Simulados, Temas, Chat X).
+function skel(n) { let h = '<div style="padding:16px" aria-hidden="true"><div class="skel skel-lg"></div>'; for (let i = 0; i < (n || 3); i++) h += '<div class="skel"></div>'; return h + '</div>'; }
 const EM_PREPARO = 'Conteúdo em preparação';
 const EM_PREPARO_SUB = 'Nesta primeira etapa o Bizu do Concurseiro X tem apenas a estrutura do edital. O material será publicado aqui assim que estiver pronto.';
 
@@ -72,14 +75,27 @@ $('loginSenha').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLo
   abas.forEach((b, n) => b.addEventListener('click', () => { clearInterval(timer); mostra(n); }));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if ($('gate').style.display === 'none') return clearInterval(timer); mostra((i + 1) % imgs.length); }, 5000);
 })();
-$('lnkEsqueci').addEventListener('click', async (e) => {
+// Troca o painel visível da tela de entrada (login / recuperar / cadastro / nova senha).
+function mostrarGatePanel(id) {
+  ['loginPanel', 'resetPanel', 'recoverPanel', 'cadastroPanel'].forEach((p) => { const el = $(p); if (el) el.classList.toggle('hidden', p !== id); });
+  const msg = { loginPanel: 'loginMsg', resetPanel: 'resetMsg', recoverPanel: 'recoverMsg', cadastroPanel: 'cadastroMsg' }[id];
+  if (msg && $(msg)) $(msg).textContent = '';
+}
+$('lnkEsqueci').addEventListener('click', (e) => {
   e.preventDefault();
-  const msg = $('loginMsg');
-  const email = ($('loginEmail').value || '').trim() || prompt('Digite seu e-mail cadastrado:') || '';
-  if (!email) return;
+  const em = $('recoverEmail'); if (em) em.value = $('loginEmail').value.trim();
+  mostrarGatePanel('recoverPanel');
+  if (em) em.focus();
+});
+$('lnkRecoverVoltar').addEventListener('click', (e) => { e.preventDefault(); mostrarGatePanel('loginPanel'); });
+$('lnkResetVoltar').addEventListener('click', (e) => { e.preventDefault(); mostrarGatePanel('loginPanel'); });
+$('btnRecover').addEventListener('click', async () => {
+  const msg = $('recoverMsg'); const email = ($('recoverEmail').value || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Informe um e-mail válido.'; return; }
   msg.textContent = 'Enviando...';
-  try { await api('/password/recover', { body: { email, redirect_to: location.origin + location.pathname } }); } catch (err) {}
-  msg.textContent = 'Se o e-mail existir, um link de recuperação foi enviado.';
+  try { await api('/password/recover', { body: { email, redirect_to: location.origin + location.pathname } }); }
+  catch (err) { msg.textContent = 'Não foi possível enviar agora. Confira o e-mail e tente de novo em alguns minutos.'; return; }
+  msg.textContent = 'Se o e-mail existir, enviamos o link de redefinição.';
 });
 $('btnReset').addEventListener('click', async () => {
   const msg = $('resetMsg'); const p1 = $('resetSenha').value, p2 = $('resetSenha2').value;
@@ -95,6 +111,64 @@ $('btnReset').addEventListener('click', async () => {
     setTimeout(() => { $('resetPanel').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); }, 1500);
   } catch (e) { msg.textContent = e.message; }
 });
+/* ---------------- CADASTRO, LISTA DE ESPERA, PLANOS E NÚMEROS REAIS ----------------
+   O funil usa um único arquivo de configuração (config.js): preços, contato
+   e editais. Enquanto o preço não for definido, o plano mostra
+   "Preço a definir" e a única chamada é a lista de espera. */
+const CFG = () => window.BIZU_CONFIG || {};
+const precoDefinido = (p) => p && typeof p.preco === 'number' && p.preco > 0;
+const brl = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+$('btnIrCadastro').addEventListener('click', () => { mostrarGatePanel('cadastroPanel'); const c = $('cadCurso'); if (c && !c.value) c.value = 'pm-sp-soldado'; });
+$('lnkCadVoltar').addEventListener('click', (e) => { e.preventDefault(); mostrarGatePanel('loginPanel'); });
+$('btnCadastro').addEventListener('click', async () => {
+  const msg = $('cadastroMsg');
+  const nome = ($('cadNome').value || '').trim(), email = ($('cadEmail').value || '').trim(), senha = $('cadSenha').value, curso = $('cadCurso').value;
+  if (nome.length < 2) { msg.textContent = 'Informe seu nome.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Informe um e-mail válido.'; return; }
+  if (senha.length < 8) { msg.textContent = 'A senha deve ter no mínimo 8 caracteres.'; return; }
+  msg.textContent = 'Criando sua conta...';
+  try {
+    await api('/signup', { body: { nome, email, password: senha, curso_id: curso } });
+    msg.textContent = 'Conta criada! Entrando...';
+    iniciar();
+  } catch (e) { msg.textContent = e.message || 'Não foi possível criar a conta.'; }
+});
+// Planos da landing: preço vem da config; sem preço definido, a chamada é a lista de espera.
+function renderPlanos() {
+  const box = $('planosLista'); if (!box) return;
+  const planos = CFG().planos || [];
+  box.innerHTML = planos.map((p) => `<div class="plano-card${p.destaque ? ' destaque' : ''}">
+    <div class="plano-nome">${esc(p.nome)}</div>
+    <div class="plano-preco">${precoDefinido(p) ? brl(p.preco) : 'Preço a definir'}</div>
+    <div class="plano-periodo">${esc(p.periodo || '')}</div>
+    <p class="plano-desc">${esc(p.descricao || '')}</p>
+    ${precoDefinido(p)
+      ? `<button type="button" class="btn-blue" data-plano="${esc(p.id)}">Criar conta e assinar</button>`
+      : `<button type="button" class="btn-ghost" data-espera="1">Entrar na lista de espera</button>`}
+  </div>`).join('');
+  $$('#planosLista [data-plano]').forEach((b) => b.addEventListener('click', () => { mostrarGatePanel('cadastroPanel'); }));
+  $$('#planosLista [data-espera]').forEach((b) => b.addEventListener('click', () => { const w = $('wlEmail'); if (w) w.focus(); }));
+}
+// Lista de espera (nome + e-mail), salva no Supabase.
+$('btnWaitlist').addEventListener('click', async () => {
+  const msg = $('waitlistMsg');
+  const nome = ($('wlNome').value || '').trim(), email = ($('wlEmail').value || '').trim();
+  if (nome.length < 2) { msg.textContent = 'Informe seu nome.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Informe um e-mail válido.'; return; }
+  msg.textContent = 'Salvando...';
+  try { await api('/waitlist', { body: { nome, email } }); msg.textContent = 'Você entrou na lista de espera. Avisamos quando as vendas abrirem.'; $('wlNome').value = ''; $('wlEmail').value = ''; }
+  catch (e) { msg.textContent = e.message || 'Não foi possível salvar agora.'; }
+});
+// Números reais da plataforma (calculados no banco, nunca digitados à mão).
+(async function carregarStatsLanding() {
+  const el = $('gateStats'); if (!el) return;
+  try {
+    const s = await fetch(API + '/public/stats').then((r) => r.json());
+    if (!s || s.error) throw new Error('sem stats');
+    el.innerHTML = `<span class="gate-stats-nums"><span><b>${esc(String(s.questoes ?? 0))}</b> questões no banco</span><span><b>${esc(String(s.simulados ?? 0))}</b> simulados e provas</span><span><b>${esc(String(s.apostilas ?? 0))}</b> apostilas</span></span>`;
+  } catch (e) { el.textContent = ''; }
+})();
+renderPlanos();
 $('btnLogout').addEventListener('click', () => { api('/logout', { method: 'POST' }).catch(() => {}).finally(() => location.reload()); });
 
 /* ---------------- INÍCIO ---------------- */
@@ -168,6 +242,10 @@ async function trocarCurso(id) {
   if (S.curso && S.curso.id === id) return;
   S.curso = S.cursos.find((c) => c.id === id) || S.curso;
   S.crono = undefined;
+  // Ao trocar de curso, o filtro de notícias volta para "Meu curso", para a
+  // seção nunca ficar presa no filtro (ou nos dados) do curso anterior.
+  NOT.filtro = 'curso';
+  $$('#notCard [data-not]').forEach((x) => { const on = x.dataset.not === 'curso'; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
   renderCursoSwitch();
   api('/perfil', { body: { curso_id: id } }).catch(() => {});
   S.carregando = carregarEstrutura();
@@ -348,7 +426,7 @@ async function gerarEA() {
   if (!(t >= 20)) t = 90;
   t = Math.min(480, Math.round(t / 5) * 5); $('eaTempo').value = t; lsSet('bizux.ea.min', String(t));
   if (!S.est.length) { cont.innerHTML = emp('O curso ainda não tem assuntos cadastrados'); return; }
-  cont.innerHTML = ld('Analisando seu desempenho...');
+  cont.innerHTML = skel(4);
   try {
     const { an, revs } = await ctxPlano();
     const vencidas = revs.filter((r) => r.vencida || r.hoje);
@@ -499,7 +577,7 @@ async function buscar() {
 async function renderMaterial(tipo) {
   const t = TIPOS[tipo]; if (!t) return;
   $('matlTitulo').textContent = t.nome; $('matlSub').textContent = t.sub;
-  const box = $('matlLista'); box.innerHTML = ld('Carregando...');
+  const box = $('matlLista'); box.innerHTML = skel(5);
   const seq = (S.matSeq = (S.matSeq || 0) + 1);
   if (S.carregando) { try { await S.carregando; } catch (e) {} if (seq !== S.matSeq) return; } // troca de curso em andamento
   // Lei Seca e Jurisprudência: só as matérias jurídicas do concurso escolhido.
@@ -545,6 +623,13 @@ async function renderMaterial(tipo) {
       return;
     }
     if (jur) itens = ordenarJuridico(itens);
+    // Bizu PDF: matérias do curso sem nenhuma apostila mostram o aviso claro
+    // "em produção" — o aluno nunca acha que a lista está completa.
+    if (tipo === 'pdf' && !sd.value) {
+      const comPdf = new Set(itens.map((m) => S.ass[m.assunto_id] && S.ass[m.assunto_id].disciplina_id));
+      const sem = discs.filter((d) => !comPdf.has(d.id));
+      if (sem.length) avisoSub += `<p class="muted small mat-aviso-sub">Ainda não há apostila ${sem.length === 1 ? 'desta matéria' : 'destas matérias'} — em produção: <strong>${esc(sem.map((d) => d.nome).join(' · '))}</strong>.</p>`;
+    }
     if (tipo === 'flashcard') {
       box.innerHTML = `<div class="card fc-leitner mb2"><div><div class="card-title">Revisão espaçada (caixas de Leitner)</div><div class="muted small" id="fcResumo">Carregando...</div></div><button type="button" class="btn-blue btn-sm" id="btnFcRevisar" disabled>Revisar agora</button></div>` + avisoSub + `<div class="res-grid" id="fcGrid">${itens.map((f) => `<div class="fccard" tabindex="0"><span class="badge">${esc(S.ass[f.assunto_id]?.nome || '')}</span><div class="fcfront">${esc(f.conteudo.pergunta || f.titulo)}</div><div class="fcback">${esc(f.conteudo.resposta || '')}</div></div>`).join('')}</div>`;
       $$('#fcGrid .fccard').forEach((c) => c.addEventListener('click', () => c.classList.toggle('flip')));
@@ -553,7 +638,7 @@ async function renderMaterial(tipo) {
     }
     const aberto = !!$('matlAss').value;
     let ultDisc = '';
-    box.innerHTML = avisoSub + itens.map((m) => { const cab = jur && !sd.value && S.ass[m.assunto_id] && S.ass[m.assunto_id].disciplina !== ultDisc ? `<h2 class="jur-disc">${esc((ultDisc = S.ass[m.assunto_id].disciplina))}</h2>` : ''; return cab + (() => { const a = S.ass[m.assunto_id]; return `<details class="card mat-item"${aberto ? ' open' : ''}><summary><span class="card-title">${esc(m.titulo)}</span><span class="muted small">${esc(a ? a.disciplina + ' › ' + a.nome : '')}</span>${selo(m)}</summary><div class="mat-corpo">${tipo === 'aula' ? `<div class="vid-box" data-ass="${m.assunto_id}" data-mat="${m.id}"></div>` : ''}${corpoMaterial(m)}</div></details>`; })(); }).join('');
+    box.innerHTML = avisoSub + itens.map((m) => { const cab = jur && !sd.value && S.ass[m.assunto_id] && S.ass[m.assunto_id].disciplina !== ultDisc ? `<h2 class="jur-disc">${esc((ultDisc = S.ass[m.assunto_id].disciplina))}</h2>` : ''; return cab + (() => { const a = S.ass[m.assunto_id]; return `<details class="card mat-item"${aberto ? ' open' : ''}><summary><span class="card-title">${esc(m.titulo)}</span><span class="muted small">${esc(a ? a.disciplina + ' › ' + a.nome : '')}</span>${selo(m)}${seloSo(m)}</summary><div class="mat-corpo">${tipo === 'aula' ? `<div class="vid-box" data-ass="${m.assunto_id}" data-mat="${m.id}"></div>` : ''}${corpoMaterial(m)}</div></details>`; })(); }).join('');
     if (tipo === 'aula') {
       for (const k in VID_CACHE) delete VID_CACHE[k];
       $$('#matlLista details.mat-item').forEach((d) => { const vb = $$('.vid-box', d)[0]; const go = () => { if (vb.dataset.ok) return; vb.dataset.ok = '1'; carregarVideos(vb); }; if (d.open) go(); d.addEventListener('toggle', () => { if (d.open) go(); }); });
@@ -614,7 +699,24 @@ function ordenarJuridico(itens) {
   return itens.slice().sort((a, b) => (pos[a.assunto_id] ?? 1e9) - (pos[b.assunto_id] ?? 1e9) || nArt(a) - nArt(b) || String(a.titulo).localeCompare(String(b.titulo), 'pt-BR', { numeric: true }));
 }
 const selo = (m) => (m.compartilhado ? '<span class="badge badge-share" title="Este material é o mesmo nos dois cursos">Material compartilhado PM-SP + GCM</span>' : '');
+// Selo do curso exclusivo: quando o material está só num curso, o aluno vê
+// isso — nunca acha que a lista do outro curso está completa.
+const seloSo = (m) => {
+  if (!m.cursos || m.cursos.length !== 1) return '';
+  if (m.cursos[0] === 'pm-sp-soldado') return '<span class="badge" title="Este assunto não está no edital da GCM">Só PM-SP</span>';
+  if (m.cursos[0] === 'gcm-geral') return '<span class="badge" title="Este assunto não está no edital da PM-SP">Só GCM</span>';
+  return '';
+};
 const VID_CACHE = {};
+const VID_VISTOS = new Set(); // vídeos já exibidos em outra aula: o mesmo vídeo nunca se repete
+// oEmbed do YouTube: 404 = vídeo excluído/privado; 401 = embed desativado.
+// Se a checagem falhar por rede, não bloqueia a aula (assume o vídeo ok).
+async function videoDisponivel(videoId) {
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + videoId) + '&format=json');
+    return r.ok;
+  } catch (e) { return true; }
+}
 async function carregarVideos(box) {
   const aid = box.dataset.ass;
   // o mesmo vídeo aparece só na primeira aula do assunto, para não repetir
@@ -624,7 +726,27 @@ async function carregarVideos(box) {
     const vs = (await api('/videos?assunto_id=' + aid)).videos;
     if (!vs.length) return;
     VID_CACHE[aid] = box.dataset.mat;
-    box.innerHTML = vs.map((v) => `<div class="vid-item"><div class="vid-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.video_id)}" title="${esc(v.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="vid-tit small"><strong>${esc(v.titulo)}</strong>${v.canal ? ' · <span class="muted">' + esc(v.canal) + '</span>' : ''}<a class="btn-ghost btn-sm" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a></div></div>`).join('');
+    // Principal = primeiro da lista (ordem); os demais são reservas sobre o
+    // mesmo assunto. Se o principal estiver fora do ar, entra o próximo
+    // reserva automaticamente, sem o aluno precisar recarregar.
+    let escolhido = null; const falhos = [];
+    for (const v of vs) {
+      if (VID_VISTOS.has(v.video_id)) continue; // mesmo vídeo já usado em outra aula
+      if (await videoDisponivel(v.video_id)) { escolhido = v; break; }
+      falhos.push(v);
+    }
+    if (!escolhido) {
+      box.innerHTML = `<div class="vid-aviso">Vídeo em atualização — voltamos com outro vídeo sobre este assunto. Enquanto isso, use o resumo e as questões da aula.</div>`;
+      if (falhos.length) api('/videos/troca', { body: { assunto_id: aid, falhos: falhos.map((f) => f.video_id), escolhido: null } }).catch(() => {});
+      return;
+    }
+    if (falhos.length) api('/videos/troca', { body: { assunto_id: aid, falhos: falhos.map((f) => f.video_id), escolhido: escolhido.video_id } }).catch(() => {});
+    falhos.forEach((f) => VID_VISTOS.add(f.video_id));
+    VID_VISTOS.add(escolhido.video_id);
+    const origem = escolhido.origem === 'proprio'
+      ? 'Aula do Bizu do Concurseiro'
+      : 'Vídeo externo recomendado — ' + (escolhido.canal || 'YouTube');
+    box.innerHTML = `<div class="vid-item"><div class="vid-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(escolhido.video_id)}" title="${esc(escolhido.titulo)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="vid-tit small"><strong>${esc(escolhido.titulo)}</strong>${escolhido.canal ? ' · <span class="muted">' + esc(escolhido.canal) + '</span>' : ''}<br><span class="vid-origem">${esc(origem)}</span> <a class="btn-ghost btn-sm" href="https://www.youtube.com/watch?v=${encodeURIComponent(escolhido.video_id)}" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a></div></div>`;
   } catch (e) { /* sem vídeo: a aula em texto continua */ }
 }
 /* Corpo de cada tipo de material. Texto vem do banco: sempre escapado. */
@@ -882,7 +1004,7 @@ function simCard(s, rs) {
 let SIM_CAT = 'prova_real';
 $$('#simTabs .tab').forEach((t) => t.addEventListener('click', () => { SIM_CAT = t.dataset.st; renderSimulados(); }));
 async function renderSimulados() {
-  const box = $('simLista'); box.innerHTML = ld();
+  const box = $('simLista'); box.innerHTML = skel(4);
   $$('#simTabs .tab').forEach((x) => x.classList.toggle('on', x.dataset.st === SIM_CAT));
   $('simTabInfo').textContent = SIM_CAT === 'prova_real' ? 'Provas oficiais de concursos anteriores, em ordem cronológica.' : 'Simulados exclusivos do Bizu: cada um tem seu próprio conjunto de questões, sem repetição entre eles nem com as provas reais.';
   try {
@@ -916,8 +1038,14 @@ function revCard(r) {
     <div class="rev-actions"><button type="button" class="btn-blue btn-sm" onclick="showView('assunto','${r.assunto_id}')">Revisar</button><button type="button" class="btn-ghost btn-sm" onclick="revFeita('${r.id}')">Feita</button></div></div>`;
 }
 async function renderRevisoes() {
-  const box = $('revLista'); box.innerHTML = ld();
-  try { const r = await api('/revisoes?' + cq()); badgeRev(r.total); box.innerHTML = r.revisoes.length ? r.revisoes.map(revCard).join('') : emp('Nenhuma revisão pendente', 'As revisões são criadas automaticamente quando você resolve questões de um assunto.'); } catch (e) { box.innerHTML = emp(e.message); }
+  const box = $('revLista'); box.innerHTML = skel(4);
+  try {
+    const r = await api('/revisoes?' + cq()); badgeRev(r.total);
+    // Uma só fonte: o selo do menu, o Painel e esta tela usam o mesmo total
+    // (para hoje/vencidas). A lista mostra também as dos próximos 7 dias.
+    const resumo = `<p class="muted small mb2"><strong>${r.total || 0}</strong> para hoje ou vencida(s) · <strong>${r.total_proximas ?? r.revisoes.length}</strong> nos próximos 7 dias</p>`;
+    box.innerHTML = r.revisoes.length ? resumo + r.revisoes.map(revCard).join('') : resumo + emp('Nenhuma revisão pendente', 'As revisões são criadas automaticamente quando você resolve questões de um assunto.');
+  } catch (e) { box.innerHTML = emp(e.message); }
 }
 window.revFeita = async (id) => { try { await api('/revisoes/feita', { body: { id } }); } catch (e) {} if (S.view === 'painel') renderPainel(); else renderRevisoes(); };
 
@@ -1099,7 +1227,7 @@ $('btnRedRasc').addEventListener('click', () => salvarRed('rascunho'));
 $('btnRedFinal').addEventListener('click', () => { if (!$('redTexto').value.trim()) { $('redMsg').textContent = 'Escreva o texto antes de finalizar.'; return; } salvarRed('finalizada'); });
 $('btnRedNova').addEventListener('click', () => { RED = { id: null, tema_id: null, arquivo: null }; $('redCorrecao').innerHTML = ''; $('redArqInfo').textContent = 'Ou digite abaixo. O texto do arquivo aparece aqui para você conferir antes de salvar ou corrigir.'; $('redTema').value = ''; $('redTituloInp').value = ''; $('redTexto').value = ''; $('redMsg').textContent = ''; contarRed(); });
 async function carregarTemasRed() {
-  const box = $('redTemasLista'); box.innerHTML = ld();
+  const box = $('redTemasLista'); box.innerHTML = skel(4);
   try {
     const ts = (await api('/redacao/temas?' + cq())).temas;
     box.innerHTML = ts.length ? ts.map((t) => `<div class="card"><div class="card-title">${esc(t.titulo)}</div>${(t.textos_apoio || []).map((x, i) => `<div class="red-apoio"><div class="muted small">Texto ${i + 1}${x.fonte ? ' — ' + esc(x.fonte) : ''}</div>${textoFmt(x.texto || x)}</div>`).join('')}<p class="small red-proposta" style="white-space:pre-wrap">${esc(t.proposta)}</p><button type="button" class="btn-blue btn-sm mt1" data-tema="${t.id}" data-titulo="${esc(t.titulo)}">Escrever sobre este tema</button></div>`).join('') : emp('Nenhum tema de redação publicado ainda', 'Enquanto isso, você pode escrever sobre um tema de sua escolha na aba Escrever.');
@@ -1119,7 +1247,7 @@ async function carregarMinhasRed() {
 
 /* ---------------- DESEMPENHO ---------------- */
 async function renderDesempenho() {
-  $('despKpis').innerHTML = ''; $('despDisc').innerHTML = ld(); $('despAss').innerHTML = '';
+  $('despKpis').innerHTML = ''; $('despDisc').innerHTML = skel(4); $('despAss').innerHTML = '';
   try {
     const d = await api('/desempenho?' + cq());
     const pd = d.por_disciplina || {}, pa = d.por_assunto || {};
@@ -1152,7 +1280,7 @@ function gerarPlano(ctx) {
   return { plano: Plano.cronograma(ctx.an, config, new Date(), revsPend), config };
 }
 $('btnCrono').addEventListener('click', async () => {
-  $('cronoContainer').innerHTML = ld('Montando seu cronograma...');
+  $('cronoContainer').innerHTML = skel(5);
   let ctx; try { ctx = await ctxPlano(); } catch (e) { $('cronoContainer').innerHTML = emp(e.message); return; }
   const { plano, config } = gerarPlano(ctx); S.crono = { plano, config };
   desenharCronograma(plano, {}); renderPesos(ctx.an);
@@ -1161,7 +1289,7 @@ $('btnCrono').addEventListener('click', async () => {
 });
 function renderPesos(an) {
   const ord = an.discs.slice().sort((x, y) => y.peso - x.peso || x.ord - y.ord), max = ord[0] ? ord[0].peso : 1;
-  $('cronoPesos').innerHTML = ord.map((d) => `<div class="prow"><div class="plabel" title="${esc(d.di.nome)}">${esc(d.di.nome)}</div><div class="pbar-bg"><div class="pbar" style="width:${Math.round((d.peso / max) * 100)}%"></div></div><div class="ppct">${d.estimado ? '≈ ' : ''}${d.pct}% da prova</div><span class="badge">${Plano.ROTULO[d.tier]}</span></div>`).join('')
+  $('cronoPesos').innerHTML = ord.map((d) => `<div class="prow"><div class="plabel" title="${esc(d.di.nome)}">${esc(d.di.nome)}</div><div class="pbar-bg"><div class="pbar" style="width:${Math.round((d.peso / max) * 100)}%"></div></div><div class="ppct">${d.estimado ? '≈ ' : ''}${d.pct}% da prova</div><span class="badge">${esc(d.rotulo || Plano.ROTULO[d.tier])}</span></div>`).join('')
     + `<p class="muted small mt1">${an.estimado ? 'Este edital não informa quantas questões vêm de cada matéria; os pesos são estimativas baseadas em provas de guarda municipal e podem variar por município. ' : ''}No cronograma, a 1ª matéria do dia é sempre uma das que mais pesam e a 3ª é de menor peso.</p>`;
 }
 async function carregarCronograma(soReal) {
@@ -1172,6 +1300,19 @@ async function carregarCronograma(soReal) {
       const c = (await api('/cronograma?' + cq())).cronograma; S.crono = c;
       if (c && c.config) { $('cronoH').value = c.config.h; $('cronoDias').value = c.config.dias; $('cronoSabSim').checked = !!c.config.sab; $('cronoDomRed').checked = !!c.config.dom; $('cronoHSab').value = c.config.hSab || 4; $('cronoHDom').value = c.config.hDom || 3; }
     } catch (e) { S.crono = null; }
+    // Sem plano salvo (primeiro acesso): gera o plano de 14 dias a partir de
+    // hoje, com o desempenho atual, e salva — o aluno nunca vê um plano
+    // encerrado nem uma tela vazia pedindo para gerar.
+    if (!S.crono || !S.crono.plano || !S.crono.plano.length) {
+      $('cronoContainer').innerHTML = skel(5);
+      try {
+        const ctx = await ctxPlano();
+        const { plano, config } = gerarPlano(ctx); S.crono = { plano, config };
+        desenharCronograma(plano, porDia); renderPesos(ctx.an);
+        try { await api('/cronograma/salvar', { body: { curso_id: S.curso.id, plano, config } }); } catch (e) {}
+        return;
+      } catch (e) { $('cronoContainer').innerHTML = emp('Configure a agenda e clique em Gerar cronograma'); return; }
+    }
     ctxPlano().then((ctx) => renderPesos(ctx.an)).catch(() => { $('cronoPesos').textContent = ''; });
   }
   if (!S.crono || !S.crono.plano || !S.crono.plano.length) { $('cronoContainer').innerHTML = emp('Configure a agenda e clique em Gerar cronograma'); return; }
@@ -1218,16 +1359,19 @@ function desenharCronograma(plano, porDia) {
       <button type="button" class="btn-ghost btn-sm" data-sem="-1"${ini <= primeira ? ' disabled' : ''} aria-label="Semana anterior">‹ Anterior</button>
       <div class="crono-nav-tit"><strong>Semana de ${fmt(ini)} a ${fmt(fim)}</strong>${hojeI >= ini && hojeI <= fim ? '<span class="badge">semana atual</span>' : ''}</div>
       <button type="button" class="btn-ghost btn-sm" data-sem="1"${ini >= ultima ? ' disabled' : ''} aria-label="Próxima semana">Próxima ›</button>
-    </div>${venceu ? '<p class="muted small crono-aviso">Este plano já terminou. Clique em <strong>Gerar cronograma</strong> para montar as próximas semanas com o seu desempenho atual.</p>' : ''}`;
+    </div>${venceu ? '<p class="muted small crono-aviso">Este plano já terminou. <button type="button" class="btn-blue btn-sm" id="btnCronoNovo">Gerar novo plano</button></p>' : ''}`;
   const semana = []; for (let k = 0; k < 7; k++) { const dt = somaDias(ini, k); semana.push(porData[dt] || { data: dt, fora: true, itens: [] }); }
   $('cronoContainer').innerHTML = nav + semana.map((d) => {
-    if (d.fora) return `<div class="crono-card crono-fora${d.data === hojeI ? ' crono-hoje' : ''}"><div class="crono-dia">${esc(nomeDia(d.data))}</div><p class="muted small">${d.data < datas[0] ? 'Antes do início deste plano' : 'Depois do fim deste plano'}${porDia[d.data] ? ' · estudado ' + hm(porDia[d.data]) : ''}</p></div>`;
+    // Dias fora do plano não aparecem como "Antes do início deste plano":
+    // a semana mostra só os dias do plano vigente.
+    if (d.fora) return '';
     const plan = d.itens.reduce((n, i) => n + i.min, 0) * 60, real = porDia[d.data] || 0;
     return `<div class="crono-card${d.data === hojeI ? ' crono-hoje' : ''}"><div class="crono-dia">${esc(nomeDia(d.data))}</div>
       ${d.foco && d.foco.length ? `<div class="crono-foco">${esc(d.foco.join(' · '))}</div>` : ''}
       ${plan && d.data <= diaISO(new Date()) ? `<div class="crono-real"><span>Real ${hm(real)} / plano ${hm(plan)}</span><div class="pbar-bg" style="flex:1"><div class="pbar" style="width:${Math.min(100, Math.round((real / plan) * 100))}%;background:${corP(Math.round((real / plan) * 100))}"></div></div></div>` : ''}
       ${d.folga ? '<p class="muted small">Folga</p>' : d.itens.map((it) => `<div class="crono-sess ${cls[it.tipo] || ''}${alvo(it) ? ' link-row' : ''}"${alvo(it)}><span class="crono-t">${it.min}min</span><span>${esc(nomeItemCrono(it))}${tagDe(it)}</span></div>`).join('')}</div>`;
   }).join('');
+  const bn = $('btnCronoNovo'); if (bn) bn.addEventListener('click', () => $('btnCrono').click());
 }
 const CRONO_SEM = { ini: null, plano: null };
 $('cronoContainer').addEventListener('click', (e) => {
@@ -1365,6 +1509,28 @@ async function renderConta() {
     CONTA.foto = p.foto || null; desenharAvatar(CONTA.foto); $('fotoPrevia').classList.add('hidden');
     const ac = d.acesso, box = $('contaAcesso');
     if (ac) { box.classList.remove('hidden'); box.classList.toggle('venc', !!ac.bloqueado); box.innerHTML = `<div class="card-title">Seu acesso</div><div class="small">Ativado em <strong>${dtBR(ac.ativado_em)}</strong> · válido até <strong>${dtBR(ac.expira_em)}</strong>${ac.dias_restantes != null ? ` (${ac.dias_restantes > 0 ? ac.dias_restantes + ' dias restantes' : 'encerrado'})` : ''} · situação: <strong>${esc(ac.situacao)}</strong></div>`; } else box.classList.add('hidden');
+    // Assinatura: plano atual, validade e cancelamento. Enquanto não houver
+    // venda, o aluno está no período beta gratuito — e a seção diz isso,
+    // em vez de ficar vazia.
+    const ab = $('assinaturaBox');
+    if (ab) {
+      if (ac && ac.expira_em) {
+        const canc = ac.cancelamento_solicitado_em;
+        ab.innerHTML = `<p class="small">Plano: <strong>${esc(ac.plano || 'Acesso à plataforma')}</strong> · válido até <strong>${dtBR(ac.expira_em)}</strong>${ac.dias_restantes != null && ac.dias_restantes > 0 ? ` (${ac.dias_restantes} dias restantes)` : ''}</p>
+        <p class="muted small">Direito de arrependimento em até 7 dias da compra (art. 49 do CDC). A assinatura pode ser cancelada a qualquer momento, sem multa, mantendo o acesso até o fim do período pago.</p>
+        ${canc ? `<p class="small">Cancelamento solicitado em <strong>${dtBR(canc)}</strong>. Seu acesso continua até o fim do período pago.</p>`
+          : `<div class="flex gap2 wrap mt1"><button type="button" class="btn-ghost btn-sm" id="btnAssinaturaCancelar">Cancelar assinatura</button><span class="muted small" id="assinaturaMsg" role="status"></span></div>`}`;
+        const bc = $('btnAssinaturaCancelar');
+        if (bc) bc.addEventListener('click', async () => {
+          if (!confirm('Cancelar a assinatura? Seu acesso continua até o fim do período já pago.')) return;
+          const m = $('assinaturaMsg'); m.textContent = 'Enviando...';
+          try { await api('/assinatura/cancelar', { method: 'POST' }); renderConta(); }
+          catch (e) { m.textContent = e.message; }
+        });
+      } else {
+        ab.innerHTML = `<p class="small"><strong>Você está no período beta gratuito.</strong></p><p class="muted small">Ainda não há assinatura ativa nem cobrança. Quando as vendas abrirem, o plano e o cancelamento aparecem aqui — e os preços serão informados antes de qualquer compra. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'bizudoconcurseirox@gmail.com')}.</p>`;
+      }
+    }
     if (d.email_pendente) $('msgEmail').textContent = 'Troca pendente de confirmação para ' + d.email_pendente + '.';
     dicaTempo(); CONTA.carregado = true; $('v-conta').dataset.ok = '1';
   } catch (e) { $('msgPessoais').textContent = e.message; }

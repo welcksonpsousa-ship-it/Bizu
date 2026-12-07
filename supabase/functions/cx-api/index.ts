@@ -569,7 +569,7 @@ async function carregarAcesso(uid: string) {
   const situacao = data.situacao === 'suspenso' ? 'suspenso' : vencido ? 'expirado' : 'ativo';
   return { ...data, situacao, bloqueado, dias_restantes: exp !== null ? Math.ceil((exp - Date.now()) / 86400000) : null };
 }
-const acessoPublico = (a: any) => a ? { situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha } : null;
+const acessoPublico = (a: any) => a ? { situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha, plano: a.plano ?? null, cancelamento_solicitado_em: a.cancelamento_solicitado_em ?? null } : null;
 const somarMeses = (base: Date, n: number) => { const d = new Date(base.getTime()); const dia = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); const ult = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(dia, ult)); return d; };
 
 // ---------- perfil do aluno ----------
@@ -651,6 +651,44 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       if (error) return fail('Não foi possível salvar a nova senha.');
       return json({ ok: true });
     }
+    // ----- cadastro público (prompt 2): visitante cria a conta e entra direto -----
+    if (path === '/signup' && req.method === 'POST') {
+      const nome = String(body.nome ?? '').trim().slice(0, 120);
+      const email = String(body.email ?? '').trim().toLowerCase();
+      const senha = String(body.password ?? '');
+      if (nome.length < 2) return fail('Informe seu nome.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('E-mail inválido');
+      if (senha.length < 8) return fail('A senha deve ter no mínimo 8 caracteres.');
+      if (!(await cursoValido(body.curso_id))) return fail('Curso inválido');
+      const { data, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { full_name: nome } });
+      if (error) return fail(/already|registered|exists/i.test(error.message) ? 'Este e-mail já está cadastrado.' : 'Não foi possível criar a conta.');
+      await db.from('cx_perfis').upsert({ user_id: data.user.id, nome, curso_id: body.curso_id });
+      const { data: s, error: se } = await anon().auth.signInWithPassword({ email, password: senha });
+      if (se || !s.session) return fail('Conta criada, mas não foi possível entrar automaticamente. Tente entrar com seu e-mail e senha.');
+      setSession(ck, s.session);
+      return json({ ok: true });
+    }
+    // ----- lista de espera pública (prompt 2): nome + e-mail, sem duplicar -----
+    if (path === '/waitlist' && req.method === 'POST') {
+      const nome = String(body.nome ?? '').trim().slice(0, 120);
+      const email = String(body.email ?? '').trim().toLowerCase();
+      if (nome.length < 2) return fail('Informe seu nome.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('E-mail inválido');
+      const { error } = await db.from('cx_lista_espera').upsert({ nome, email, curso_id: (await cursoValido(body.curso_id)) ? body.curso_id : null }, { onConflict: 'email', ignoreDuplicates: true });
+      if (error) return fail('Não foi possível salvar agora. Tente novamente em alguns minutos.', 500);
+      return json({ ok: true });
+    }
+    // ----- números reais da plataforma (prompt 3): calculados no banco -----
+    if (path === '/public/stats' && req.method === 'GET') {
+      try {
+        const [q, s, a] = await Promise.all([
+          db.from('cx_questoes').select('id', { count: 'exact', head: true }),
+          db.from('cx_simulados_drive').select('id', { count: 'exact', head: true }),
+          db.from('cx_materiais').select('id', { count: 'exact', head: true }).eq('tipo', 'pdf').eq('publicado', true),
+        ]);
+        return json({ questoes: q.count ?? 0, simulados: s.count ?? 0, apostilas: a.count ?? 0 });
+      } catch (e) { return fail('Não foi possível carregar os números agora.', 500); }
+    }
 
     // ----- autenticadas -----
     const user = await getUser(req, ck, path === '/session');
@@ -672,9 +710,18 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       const [{ data: perfil }, { data: cursos }, { data: tent }] = await Promise.all([
         db.from('cx_perfis').select('nome,curso_id,xp').eq('user_id', uid).maybeSingle(),
         db.from('cx_cursos').select('id,nome,banca,edital_ref,redacao_formato,fontes').eq('ativo', true).order('ordem'),
-        todos((a: number, b: number) => db.from('cx_tentativas').select('id,correta').eq('user_id', uid).order('id').range(a, b)).then((data) => ({ data })),
+        todos((a: number, b: number) => db.from('cx_tentativas').select('id,correta,cx_questoes(assunto_id)').eq('user_id', uid).order('id').range(a, b)).then((data) => ({ data })),
       ]);
-      const total = tent?.length ?? 0, acertos = (tent ?? []).filter((t: any) => t.correta).length;
+      // Uma só fonte para o acerto: o Painel usa as mesmas tentativas do curso
+      // selecionado que a tela de Desempenho (antes o Painel contava todos os
+      // cursos juntos e os números não batiam entre as telas).
+      const cursoAtual = perfil?.curso_id ?? null;
+      let tentCurso = tent ?? [];
+      if (cursoAtual) {
+        const ids = new Set((await assuntosDoCurso(cursoAtual)).map((a: any) => a.id));
+        tentCurso = (tent ?? []).filter((t: any) => ids.has(t.cx_questoes?.assunto_id));
+      }
+      const total = tentCurso.length ?? 0, acertos = tentCurso.filter((t: any) => t.correta).length;
       const xp = perfil?.xp ?? 0;
       return json({
         profile: { full_name: perfil?.nome ?? (user.user_metadata as any)?.full_name ?? null, email: user.email },
@@ -1031,8 +1078,25 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     // ----- vídeos da aula (YouTube incorporado) -----
     if (path === '/videos') {
       if (!uuidOk(q.get('assunto_id'))) return fail('Assunto inválido');
-      const { data } = await db.from('cx_videos').select('id,video_id,titulo,canal,ordem').eq('assunto_id', q.get('assunto_id')).eq('publicado', true).order('ordem');
+      const { data } = await db.from('cx_videos').select('id,video_id,titulo,canal,ordem,origem').eq('assunto_id', q.get('assunto_id')).eq('publicado', true).order('ordem');
       return json({ videos: data ?? [] });
+    }
+    // ----- troca automática de vídeo (prompt 8): registra qual vídeo falhou
+    // e qual entrou no lugar, para revisão no admin -----
+    if (path === '/videos/troca' && req.method === 'POST') {
+      const falhos = Array.isArray(body.falhos) ? body.falhos.map((f: any) => String(f).slice(0, 32)) : [];
+      if (!uuidOk(body.assunto_id) || !falhos.length) return fail('Dados inválidos');
+      await db.from('cx_videos_trocas').insert(falhos.map((f: string) => ({ assunto_id: body.assunto_id, video_falhou: f, video_escolhido: body.escolhido ? String(body.escolhido).slice(0, 32) : null, origem: 'aluno' })));
+      await db.from('cx_videos').update({ status: 'quebrado', ultima_verificacao: new Date().toISOString() }).in('video_id', falhos);
+      return json({ ok: true });
+    }
+    // ----- cancelamento de assinatura (prompt 7): registra a solicitação;
+    // o acesso continua até o fim do período já pago -----
+    if (path === '/assinatura/cancelar' && req.method === 'POST') {
+      const { data: ac } = await db.from('cx_acessos').select('user_id').eq('user_id', uid).maybeSingle();
+      if (!ac) return fail('Não há assinatura ativa para cancelar. Você está no período beta gratuito.');
+      await db.from('cx_acessos').update({ cancelamento_solicitado_em: new Date().toISOString(), cancelamento_motivo: String(body.motivo ?? '').slice(0, 300) || null }).eq('user_id', uid);
+      return json({ ok: true });
     }
     // ----- Chat X -----
     if (path === '/chatx/status') return json({ llm: iaDisponivel('chatx') });
@@ -1093,7 +1157,11 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       const hoje = hojeISO();
       const { data } = await db.from('cx_revisoes').select('id,assunto_id,tipo,vence_em').eq('user_id', uid).is('feita_em', null).lte('vence_em', addDias(hoje, 7)).order('vence_em');
       const revs = (data ?? []).filter((r: any) => mapa[r.assunto_id]).map((r: any) => ({ ...r, assunto: mapa[r.assunto_id].nome, disciplina: mapa[r.assunto_id].disciplina, disciplina_id: mapa[r.assunto_id].disciplina_id, vencida: r.vence_em < hoje, hoje: r.vence_em === hoje }));
-      return json({ revisoes: revs, total: revs.filter((r: any) => r.vence_em <= hoje).length });
+      // Uma só fonte para as revisões: `total` (para hoje/vencidas) é o mesmo
+      // número do selo do menu e do Painel; `total_proximas` é tudo que a
+      // tela de Revisões lista (próximos 7 dias). Antes as telas mostravam
+      // contagens diferentes do mesmo dado.
+      return json({ revisoes: revs, total: revs.filter((r: any) => r.vence_em <= hoje).length, total_proximas: revs.length });
     }
     if (path === '/revisoes/feita' && req.method === 'POST') {
       if (!uuidOk(body.id)) return fail('Revisão inválida');
@@ -1741,8 +1809,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         return json({ ok: true, gravadas: ok, rejeitadas: rej });
       }
       if (path === '/admin/videos' && req.method === 'GET') {
-        const { data } = await db.from('cx_videos').select('id,video_id,titulo,canal,ordem,publicado,origem,verificado_em,cx_assuntos!inner(nome,cx_disciplinas!inner(nome,curso_id))').order('criado_em');
-        return json({ videos: (data ?? []).filter((v: any) => !curso || v.cx_assuntos.cx_disciplinas.curso_id === curso).map((v: any) => ({ id: v.id, video_id: v.video_id, titulo: v.titulo, canal: v.canal, ordem: v.ordem, publicado: v.publicado, origem: v.origem, verificado_em: v.verificado_em, assunto: v.cx_assuntos.nome, disciplina: v.cx_assuntos.cx_disciplinas.nome, curso_id: v.cx_assuntos.cx_disciplinas.curso_id })) });
+        const { data } = await db.from('cx_videos').select('id,video_id,titulo,canal,ordem,publicado,origem,verificado_em,status,ultima_verificacao,cx_assuntos!inner(nome,cx_disciplinas!inner(nome,curso_id))').order('criado_em');
+        return json({ videos: (data ?? []).filter((v: any) => !curso || v.cx_assuntos.cx_disciplinas.curso_id === curso).map((v: any) => ({ id: v.id, video_id: v.video_id, titulo: v.titulo, canal: v.canal, ordem: v.ordem, publicado: v.publicado, origem: v.origem, verificado_em: v.verificado_em, status: v.status ?? 'ok', ultima_verificacao: v.ultima_verificacao ?? null, assunto: v.cx_assuntos.nome, disciplina: v.cx_assuntos.cx_disciplinas.nome, curso_id: v.cx_assuntos.cx_disciplinas.curso_id })) });
       }
       if (path === '/admin/videos' && req.method === 'POST') {
         if (body.acao === 'excluir') { if (!uuidOk(body.id)) return fail('Vídeo inválido'); await db.from('cx_videos').delete().eq('id', body.id); return json({ ok: true }); }
@@ -1765,6 +1833,31 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
           return json({ ok: true, gravados: ok, rejeitados: rej });
         }
         return fail('Ação inválida');
+      }
+      // Verificação periódica de vídeos (prompt 8): testa todos os vídeos
+      // publicados via oEmbed e troca os quebrados pelo próximo reserva do
+      // mesmo assunto (o quebrado vai para o fim da ordem e fica marcado).
+      // Chamar 1 vez por dia (cron do Vercel ou manual no admin). Registra
+      // cada troca em cx_videos_trocas para revisão.
+      if (path === '/admin/videos/verificar' && req.method === 'POST') {
+        const { data: todosV } = await db.from('cx_videos').select('id,video_id,assunto_id,ordem,publicado').eq('publicado', true).order('ordem');
+        const vs = todosV ?? [];
+        let verificados = 0, quebrados = 0, trocas = 0;
+        const porAssunto: Record<string, any[]> = {};
+        vs.forEach((v: any) => { (porAssunto[v.assunto_id] = porAssunto[v.assunto_id] || []).push(v); });
+        for (const v of vs) {
+          const meta = await oembedYT(v.video_id);
+          const agora = new Date().toISOString();
+          verificados++;
+          if (meta) { await db.from('cx_videos').update({ status: 'ok', ultima_verificacao: agora, verificado_em: agora }).eq('id', v.id); continue; }
+          quebrados++;
+          const reservas = (porAssunto[v.assunto_id] || []).filter((r: any) => r.id !== v.id && r.ordem > v.ordem);
+          const proximo = reservas.length ? reservas[0] : null;
+          await db.from('cx_videos').update({ status: 'quebrado', ultima_verificacao: agora, ordem: 99 }).eq('id', v.id);
+          await db.from('cx_videos_trocas').insert({ assunto_id: v.assunto_id, video_falhou: v.video_id, video_escolhido: proximo ? proximo.video_id : null, origem: 'verificacao_diaria' });
+          if (proximo) trocas++;
+        }
+        return json({ ok: true, verificados, quebrados, trocas });
       }
       // Compartilhamento inteligente de materiais entre cursos (uma fonte de verdade + vínculos).
       if (path === '/admin/materiais/compartilhar' && req.method === 'POST') {

@@ -123,6 +123,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Hardware",
      "enunciado": "A respeito dos componentes de um computador, assinale a alternativa correta.",
      "opcoes": [
@@ -137,6 +138,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Dispositivos periféricos",
      "enunciado": "Assinale a alternativa que apresenta apenas periféricos de entrada.",
      "opcoes": [
@@ -151,6 +153,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Software",
      "enunciado": "Um usuário instalou em seu computador um sistema operacional, um editor de textos e um compactador de arquivos. Esses programas são classificados, respectivamente, como software",
      "opcoes": [
@@ -165,6 +168,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Software",
      "enunciado": "Sobre licenças de software, é correto afirmar que",
      "opcoes": [
@@ -179,6 +183,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Hardware",
      "enunciado": "Um plano de internet anuncia velocidade de 80 Mbps. Desconsiderando perdas e sabendo que 1 byte equivale a 8 bits, a taxa máxima teórica de download, em megabytes por segundo, é de",
      "opcoes": [
@@ -319,6 +324,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Criação, cópia, movimentação, renomeação, exclusão, recuperação, organização e pesquisa de arquivos e pastas",
      "enunciado": "No Windows 10, em sua configuração padrão, um usuário selecionou um arquivo em uma pasta do disco C: e pressionou Shift + Delete, confirmando a ação. Nesse caso, o arquivo",
      "opcoes": [
@@ -333,6 +339,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Área de transferência",
      "enunciado": "No Windows 10, o atalho de teclado que permite visualizar o histórico da área de transferência, com vários itens copiados anteriormente, é",
      "opcoes": [
@@ -347,6 +354,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Pastas, diretórios, arquivos e atalhos",
      "enunciado": "Assinale a alternativa que apresenta um nome de arquivo VÁLIDO no Windows 10.",
      "opcoes": [
@@ -361,6 +369,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Criação, cópia, movimentação, renomeação, exclusão, recuperação, organização e pesquisa de arquivos e pastas",
      "enunciado": "No Explorador de Arquivos do Windows 10, um usuário arrasta, com o botão esquerdo do mouse e sem pressionar nenhuma tecla, um arquivo da pasta C:\\Documentos para a unidade E:, que é um pendrive. O resultado dessa ação será",
      "opcoes": [
@@ -375,6 +384,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Configurações básicas e recursos de acessibilidade",
      "enunciado": "Considere as afirmações sobre o Windows 10 e 11.\nI. Excluir o atalho de um programa da área de trabalho remove também o programa do computador.\nII. O Narrador é um recurso de acessibilidade que lê em voz alta o conteúdo exibido na tela.\nIII. Ao arrastar um arquivo segurando a tecla Ctrl, o Windows faz uma cópia do arquivo no destino.\nIV. No Windows 11, por padrão, o botão Iniciar e os ícones da barra de tarefas aparecem centralizados.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -520,6 +530,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Edição, formatação, revisão, impressão e salvamento",
      "enunciado": "No MS-Word 2016, em sua configuração padrão para o idioma português, o atalho de teclado Ctrl + E aplicado a um parágrafo selecionado tem a função de",
      "opcoes": [
@@ -534,6 +545,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Quebras e numeração de páginas",
      "enunciado": "Um usuário do MS-Word 2016 deseja que o texto seguinte ao cursor comece obrigatoriamente em uma nova página. O atalho de teclado adequado é",
      "opcoes": [
@@ -548,6 +560,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Legendas, índices, objetos, campos predefinidos e caixas de texto",
      "enunciado": "No MS-Word 2016, os recursos Sumário, Inserir Nota de Rodapé e Inserir Legenda estão localizados na guia",
      "opcoes": [
@@ -562,6 +575,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Tabelas",
      "enunciado": "Ao editar uma tabela no MS-Word 2016, com o cursor posicionado na última célula da última linha, o usuário pressiona a tecla Tab. O resultado será",
      "opcoes": [
@@ -576,6 +590,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Cabeçalhos, parágrafos, fontes, colunas e marcadores",
      "enunciado": "Considere as afirmações sobre o MS-Word 2016, configuração padrão em português.\nI. O recurso Colunas, que divide o texto em estilo de jornal, fica na guia Layout.\nII. O conteúdo inserido no cabeçalho aparece em todas as páginas da seção.\nIII. O atalho Ctrl + S aplica o formato sobrescrito ao texto selecionado.\nIV. O Pincel de Formatação copia a formatação de um trecho e a aplica em outro.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -716,6 +731,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Fórmulas, funções básicas e macros",
      "enunciado": "No MS-Excel 2016, a fórmula =4+6/2^1 digitada em uma célula retorna o valor",
      "opcoes": [
@@ -730,6 +746,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Células, linhas, colunas e pastas",
      "enunciado": "No MS-Excel 2016, a expressão =SOMA(B2:B5) soma",
      "opcoes": [
@@ -744,6 +761,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fórmulas, funções básicas e macros",
      "enunciado": "Em uma planilha do MS-Excel 2016, a célula C1 contém a fórmula =A1*$B$1. Se essa célula for copiada e colada na célula C3, a fórmula em C3 será",
      "opcoes": [
@@ -758,6 +776,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Classificação e filtros",
      "enunciado": "Um guarda municipal usa o MS-Excel 2016 para controlar ocorrências e aplica um filtro na coluna Bairro para exibir apenas o bairro Centro. Sobre as linhas dos demais bairros, é correto afirmar que",
      "opcoes": [
@@ -772,6 +791,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Fórmulas, funções básicas e macros",
      "enunciado": "Na planilha do MS-Excel 2016, as células A1 a A5 contêm, respectivamente: 8, 5, o texto \"falta\", 10 e uma célula vazia. A fórmula =CONT.NÚM(A1:A5)+CONT.VALORES(A1:A5) retorna",
      "opcoes": [
@@ -906,6 +926,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Estrutura básica, slides e anotações",
      "enunciado": "No MS-PowerPoint 2016, em sua configuração padrão, a tecla ou combinação de teclas usada para iniciar a apresentação a partir do slide atual é",
      "opcoes": [
@@ -920,6 +941,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Animação e transição entre slides",
      "enunciado": "No MS-PowerPoint 2016, o efeito visual que ocorre no momento em que a apresentação passa de um slide para o seguinte é configurado na guia",
      "opcoes": [
@@ -934,6 +956,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Estrutura básica, slides e anotações",
      "enunciado": "Um palestrante quer alterar de uma só vez a fonte dos títulos e inserir o brasão do município em todos os slides de uma apresentação do MS-PowerPoint 2016. O recurso mais adequado é",
      "opcoes": [
@@ -948,6 +971,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Inserção de objetos e botões de ação",
      "enunciado": "No MS-PowerPoint 2016, os botões de ação, que permitem, por exemplo, ir para o próximo slide ou para o primeiro slide quando clicados, são inseridos a partir de",
      "opcoes": [
@@ -962,6 +986,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Animação e transição entre slides",
      "enunciado": "Considere as afirmações sobre o MS-PowerPoint 2016.\nI. Um objeto pode receber mais de uma animação, por exemplo, uma de entrada e outra de saída.\nII. A animação do tipo Ênfase faz o objeto surgir no slide pela primeira vez.\nIII. Um slide oculto é excluído automaticamente ao salvar a apresentação.\nIV. As anotações do orador não são exibidas para o público durante a apresentação em tela cheia.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1103,6 +1128,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Envio e recebimento",
      "enunciado": "Ao enviar um e-mail, um servidor deseja que um colega receba a mensagem sem que os demais destinatários saibam disso. O endereço desse colega deve ser inserido no campo",
      "opcoes": [
@@ -1117,6 +1143,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Envio e recebimento",
      "enunciado": "O protocolo utilizado para o envio de mensagens de correio eletrônico é o",
      "opcoes": [
@@ -1131,6 +1158,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Envio e recebimento",
      "enunciado": "Uma mensagem foi enviada por Ana para Bruno (campo Para), com Carla em Cc e Daniel em Cco. Se Bruno usar a opção Responder a todos, a resposta será enviada para",
      "opcoes": [
@@ -1145,6 +1173,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Organização de mensagens",
      "enunciado": "Um usuário acessa o mesmo e-mail no celular e no computador e quer que as mensagens lidas, apagadas ou movidas para pastas em um aparelho apareçam da mesma forma no outro. O protocolo de recebimento mais adequado é o",
      "opcoes": [
@@ -1159,6 +1188,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Anexação de arquivos",
      "enunciado": "Considere as afirmações sobre correio eletrônico.\nI. Ao encaminhar uma mensagem, os anexos originais normalmente são enviados junto.\nII. Um anexo com extensão .exe recebido de remetente desconhecido deve ser executado para verificar seu conteúdo.\nIII. Para enviar um arquivo que ultrapassa o limite de tamanho do serviço, uma alternativa é compartilhar um link de armazenamento em nuvem.\nIV. O endereço joao.silva@prefeitura.sp.gov.br possui o domínio joao.silva.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1293,6 +1323,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Downloads e uploads",
      "enunciado": "Um servidor municipal envia, pelo site da prefeitura, a cópia digitalizada de seu diploma, que estava salva em seu computador. Essa operação é denominada",
      "opcoes": [
@@ -1307,6 +1338,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Navegadores",
      "enunciado": "No Google Chrome e no Microsoft Edge, em suas configurações padrão, o atalho Ctrl + Shift + T serve para",
      "opcoes": [
@@ -1321,6 +1353,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Mecanismos de busca",
      "enunciado": "Um candidato quer encontrar no Google apenas arquivos em PDF que contenham exatamente a expressão guarda civil municipal, nessa ordem. A pesquisa mais adequada é",
      "opcoes": [
@@ -1335,6 +1368,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "URL, endereços eletrônicos e links",
      "enunciado": "Na URL https://www.exemplo.gov.br/servicos/iptu.html, é correto afirmar que",
      "opcoes": [
@@ -1349,6 +1383,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Navegadores",
      "enunciado": "Considere as afirmações sobre navegação na internet.\nI. No modo de navegação anônima, o provedor de internet deixa de ter acesso aos sites visitados pelo usuário.\nII. O modo anônimo não guarda, no próprio computador, o histórico e os cookies da sessão após o fechamento da janela.\nIII. O DNS converte nomes de domínio em endereços IP.\nIV. Passar o mouse sobre um link, sem clicar, permite ver em muitos navegadores o endereço real para onde ele aponta.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1483,6 +1518,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "O serviço de armazenamento em nuvem da Microsoft, integrado ao Windows 10 e ao pacote Office, é o",
      "opcoes": [
@@ -1497,6 +1533,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Arquivos em formato PDF",
      "enunciado": "Sobre o formato PDF, assinale a alternativa correta.",
      "opcoes": [
@@ -1511,6 +1548,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um usuário mantém a pasta do OneDrive sincronizada em seu notebook e em seu computador de mesa. Ele apaga, no notebook, um arquivo que estava nessa pasta. Em regra, o que ocorre com o arquivo no computador de mesa?",
      "opcoes": [
@@ -1525,6 +1563,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": null,
      "enunciado": "Um guarda precisa enviar a um colega um relatório armazenado na nuvem, permitindo que ele leia o arquivo, mas sem alterá-lo. A forma mais adequada é",
      "opcoes": [
@@ -1539,6 +1578,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Arquivos em formato PDF",
      "enunciado": "Considere as afirmações.\nI. No Windows 10, a impressora virtual Microsoft Print to PDF permite gerar um arquivo PDF a partir de programas que possuem a opção de imprimir.\nII. Arquivos colocados em uma pasta sincronizada com a nuvem ficam protegidos contra exclusão acidental, pois a sincronização funciona como backup completo.\nIII. Um link de compartilhamento configurado como aberto a qualquer pessoa pode permitir acesso a quem receber o link, mesmo sem ter sido convidado.\nIV. Os navegadores atuais conseguem exibir arquivos PDF sem necessidade de instalar outro programa.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1671,6 +1711,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Documentos, Planilhas, Apresentações, Formulários",
      "enunciado": "Um coordenador deseja fazer uma pesquisa de satisfação com os moradores do bairro, coletando as respostas pela internet e organizando-as automaticamente em uma planilha. A ferramenta do Google Workspace mais adequada é",
      "opcoes": [
@@ -1685,6 +1726,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Teams: chats, chamadas de áudio e vídeo, criação de grupos, trabalho colaborativo",
      "enunciado": "No Microsoft Teams, as conversas de uma equipe são organizadas por assunto em",
      "opcoes": [
@@ -1699,6 +1741,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Gmail, Agenda, Meet, Chat, Drive",
      "enunciado": "No Gmail, ao selecionar uma mensagem da Caixa de Entrada e usar a opção Arquivar, a mensagem",
      "opcoes": [
@@ -1713,6 +1756,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Documentos, Planilhas, Apresentações, Formulários",
      "enunciado": "Três servidores editam, ao mesmo tempo, um mesmo arquivo no Google Documentos. Um deles percebe que um parágrafo importante foi apagado ontem. O recurso que permite visualizar e restaurar o conteúdo anterior é",
      "opcoes": [
@@ -1727,6 +1771,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Teams: chats, chamadas de áudio e vídeo, criação de grupos, trabalho colaborativo",
      "enunciado": "Considere as afirmações.\nI. No Google Drive, é possível compartilhar um arquivo com permissão de Comentarista, que pode inserir comentários mas não editar o conteúdo.\nII. No Microsoft Teams, uma reunião só pode ser realizada se tiver sido agendada com antecedência no calendário.\nIII. No Microsoft Teams, as conversas de uma equipe são organizadas em canais, e toda equipe começa com o canal Geral.\nIV. O Google Documentos exige que o usuário salve manualmente o arquivo para não perder as alterações.\nEstá correto o que se afirma em",
      "opcoes": [
@@ -1877,6 +1922,7 @@
    ],
    "questoes": [
     {
+     "tipo": "autoral",
      "subassunto": "Malware",
      "enunciado": "O tipo de código malicioso que torna inacessíveis os dados armazenados em um equipamento, geralmente por meio de criptografia, e exige pagamento de resgate para restabelecer o acesso, é denominado",
      "opcoes": [
@@ -1891,6 +1937,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Phishing e engenharia social",
      "enunciado": "Um servidor recebe um e-mail com o logotipo da prefeitura informando que sua conta será bloqueada em 24 horas, a menos que ele clique em um link e informe sua senha. Essa situação caracteriza típica tentativa de",
      "opcoes": [
@@ -1905,6 +1952,7 @@
      "dificuldade": "facil"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Senhas e autenticação",
      "enunciado": "Assinale a alternativa que apresenta um exemplo de autenticação com dois fatores de tipos diferentes.",
      "opcoes": [
@@ -1919,6 +1967,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Cópias de segurança",
      "enunciado": "Uma empresa faz backup completo aos domingos e backups diários de segunda a sábado, copiando somente os arquivos alterados desde o último backup, seja ele completo ou não. Esse tipo de backup diário é o",
      "opcoes": [
@@ -1933,6 +1982,7 @@
      "dificuldade": "media"
     },
     {
+     "tipo": "autoral",
      "subassunto": "Malware",
      "enunciado": "Considere as afirmações sobre segurança da informação.\nI. O worm é capaz de se propagar automaticamente pela rede, sem precisar ser anexado a outro arquivo.\nII. O cavalo de Troia se apresenta como um programa legítimo ou útil, mas realiza funções maliciosas ocultas.\nIII. Um e-mail com o logotipo de um banco que pede a senha com urgência pode ser considerado confiável, desde que o nome do remetente pareça conhecido.\nIV. O firewall substitui completamente o antivírus, tornando-o desnecessário.\nEstá correto o que se afirma em",
      "opcoes": [

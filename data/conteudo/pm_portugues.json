@@ -123,6 +123,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Textos não literários",
           "enunciado": "Leia o texto.\n\"A prefeitura anunciou que, a partir do próximo mês, a coleta seletiva passará a ocorrer duas vezes por semana nos bairros da zona norte. Segundo a secretaria responsável, a mudança busca reduzir o acúmulo de recicláveis nas calçadas e ampliar a renda das cooperativas de catadores, que reclamavam da irregularidade do serviço.\"\nDe acordo com o texto, a mudança na coleta seletiva tem como objetivo",
           "opcoes": [
@@ -137,6 +138,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Textos não literários",
           "enunciado": "Leia o texto.\n\"Pesquisas indicam que dormir menos de seis horas por noite, de forma frequente, está associado a queda de atenção e de memória. Por isso, especialistas recomendam horários regulares para deitar e acordar, inclusive nos fins de semana.\"\nÉ compatível com o texto a seguinte afirmação:",
           "opcoes": [
@@ -151,6 +153,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Textos literários",
           "enunciado": "Leia o trecho.\n\"Seu Almeida abria a venda antes do sol. Varria a calçada com a mesma vassoura de sempre, cumprimentava o padeiro pelo nome e anotava num caderno de capa gasta o fiado dos vizinhos. Nunca cobrou juros. Dizia que a conta mais difícil de fechar era a da confiança.\"\nNo contexto, a frase final sugere que Seu Almeida",
           "opcoes": [
@@ -165,6 +168,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Textos literários",
           "enunciado": "Leia o trecho.\n\"Eu tinha nove anos quando vi o mar pela primeira vez. Meu pai estacionou a caminhonete, tirou os sapatos e disse apenas: vai. Corri até a água como quem corre para um segredo, e o frio nos tornozelos foi a primeira notícia que o mundo me deu de que era maior do que a minha rua.\"\nConsiderando o trecho, é correto afirmar que",
           "opcoes": [
@@ -179,6 +183,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Textos não literários",
           "enunciado": "Leia o texto.\n\"Há quem diga que a tecnologia isola as pessoas. O argumento, porém, ignora que o mesmo celular que distrai à mesa de jantar é o que permite a uma avó ver o neto que mora em outro país. O problema, portanto, não está no aparelho, mas no uso que se faz dele.\"\nA tese defendida pelo autor e o sentido do termo \"portanto\" são, respectivamente:",
           "opcoes": [
@@ -313,6 +318,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Na frase \"O depoimento da testemunha foi fundamental para elucidar o caso\", o termo destacado \"elucidar\" pode ser substituído, sem alteração de sentido, por",
           "opcoes": [
@@ -327,6 +333,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Na frase \"A equipe mostrou-se diligente durante toda a operação\", o antônimo de \"diligente\" é",
           "opcoes": [
@@ -341,6 +348,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a palavra destacada está empregada corretamente, de acordo com seu sentido.",
           "opcoes": [
@@ -355,6 +363,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Na frase \"O comandante foi taxativo: ninguém sairia do quartel antes do fim da vistoria\", a palavra \"taxativo\" tem sentido equivalente a",
           "opcoes": [
@@ -369,6 +378,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a substituição do termo destacado ALTERA o sentido original da frase.",
           "opcoes": [
@@ -495,6 +505,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a palavra \"pedra\" está empregada em sentido figurado.",
           "opcoes": [
@@ -509,6 +520,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Na frase \"Depois da notícia, chorei rios de lágrimas\", a figura de linguagem presente é a",
           "opcoes": [
@@ -523,6 +535,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que ocorre eufemismo.",
           "opcoes": [
@@ -537,6 +550,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Em \"Com sede depois da corrida, o soldado bebeu dois copos seguidos\", a expressão \"bebeu dois copos\" exemplifica a",
           "opcoes": [
@@ -551,6 +565,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Considere as frases:\nI. O vaso caiu da janela e se quebrou na calçada.\nII. A ficha só caiu quando ele releu a carta.\nIII. O paraquedista caiu no meio do campo de futebol.\nIV. O novo soldado logo caiu nas graças do comandante.\nO verbo \"cair\" está empregado em sentido figurado apenas em",
           "opcoes": [
@@ -683,6 +698,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa corretamente pontuada de acordo com a norma-padrão.",
           "opcoes": [
@@ -697,6 +713,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Em \"Marina, a nova sargento da companhia, assumiu o turno da noite\", as vírgulas foram empregadas para isolar",
           "opcoes": [
@@ -711,6 +728,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Considere as frases:\nI. Os candidatos que estudaram foram aprovados.\nII. Os candidatos, que estudaram, foram aprovados.\nÉ correto afirmar que",
           "opcoes": [
@@ -725,6 +743,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa corretamente pontuada.",
           "opcoes": [
@@ -739,6 +758,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a vírgula indica a omissão de um verbo já mencionado.",
           "opcoes": [
@@ -889,6 +909,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Conjunção",
           "enunciado": "Em \"O candidato estudou bastante, porém não foi aprovado na primeira fase\", a conjunção \"porém\" expressa ideia de",
           "opcoes": [
@@ -903,6 +924,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Advérbio",
           "enunciado": "Assinale a alternativa correta quanto ao emprego da palavra \"meio\", de acordo com a norma-padrão.",
           "opcoes": [
@@ -917,6 +939,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Preposição",
           "enunciado": "Na frase \"O sargento saiu da reunião com pressa\", a preposição \"com\" estabelece relação de",
           "opcoes": [
@@ -931,6 +954,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Pronome",
           "enunciado": "Assinale a alternativa que completa corretamente a frase: \"O policial ______ viatura quebrou pediu apoio à central.\"",
           "opcoes": [
@@ -945,6 +969,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Verbo",
           "enunciado": "Assinale a alternativa em que o verbo destacado está no futuro do subjuntivo.",
           "opcoes": [
@@ -1079,6 +1104,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Concordância verbal",
           "enunciado": "Assinale a alternativa correta quanto à concordância verbal.",
           "opcoes": [
@@ -1093,6 +1119,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância nominal",
           "enunciado": "Assinale a alternativa correta quanto à concordância nominal.",
           "opcoes": [
@@ -1107,6 +1134,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância verbal",
           "enunciado": "Assinale a alternativa em que a concordância do verbo acompanhado do pronome \"se\" está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1121,6 +1149,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância verbal",
           "enunciado": "Assinale a alternativa correta quanto à concordância verbal.",
           "opcoes": [
@@ -1135,6 +1164,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Concordância nominal",
           "enunciado": "Assinale a alternativa inteiramente correta quanto à concordância nominal.",
           "opcoes": [
@@ -1274,6 +1304,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": "Regência nominal",
           "enunciado": "Assinale a alternativa que completa corretamente a frase: \"Após o curso, o candidato ficou apto ______ exercer a função.\"",
           "opcoes": [
@@ -1288,6 +1319,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Assinale a alternativa correta quanto à regência verbal, de acordo com a norma-padrão.",
           "opcoes": [
@@ -1302,6 +1334,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Assinale a alternativa correta quanto à regência verbal.",
           "opcoes": [
@@ -1316,6 +1349,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Assinale a alternativa que completa corretamente a frase: \"Este é o posto ______ aspiro desde que entrei na corporação.\"",
           "opcoes": [
@@ -1330,6 +1364,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": "Regência verbal",
           "enunciado": "Nas frases \"O médico do batalhão assistiu os feridos\" e \"O público assistiu ao espetáculo\", o verbo \"assistir\" significa, respectivamente,",
           "opcoes": [
@@ -1459,6 +1494,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa correta quanto à colocação pronominal, segundo a norma-padrão.",
           "opcoes": [
@@ -1473,6 +1509,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a colocação do pronome está de acordo com a norma-padrão.",
           "opcoes": [
@@ -1487,6 +1524,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que a colocação pronominal está correta.",
           "opcoes": [
@@ -1501,6 +1539,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Reescrevendo-se a frase \"Entregarei o relatório a você amanhã\" com a substituição de \"a você\" por um pronome oblíquo, a forma correta, de acordo com a norma-padrão, é:",
           "opcoes": [
@@ -1515,6 +1554,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa correta quanto à colocação pronominal em locução verbal.",
           "opcoes": [
@@ -1652,6 +1692,7 @@
       ],
       "questoes": [
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o acento indicativo de crase está empregado corretamente.",
           "opcoes": [
@@ -1666,6 +1707,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa que completa corretamente a frase: \"Nas férias, vou ___ Bahia e, depois, ___ Curitiba.\"",
           "opcoes": [
@@ -1680,6 +1722,7 @@
           "dificuldade": "facil"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa correta quanto ao emprego do acento indicativo de crase.",
           "opcoes": [
@@ -1694,6 +1737,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o emprego do acento indicativo de crase é FACULTATIVO.",
           "opcoes": [
@@ -1708,6 +1752,7 @@
           "dificuldade": "media"
         },
         {
+          "tipo": "autoral",
           "subassunto": null,
           "enunciado": "Assinale a alternativa em que o acento indicativo de crase foi empregado corretamente.",
           "opcoes": [
