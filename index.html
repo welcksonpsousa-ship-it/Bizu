@@ -132,7 +132,7 @@
         <div class="form-group"><label class="form-label" for="loginEmail">E-mail</label><input id="loginEmail" type="email" required placeholder="seu@email.com" autocomplete="email"></div>
         <div class="form-group"><label class="form-label" for="loginSenha">Senha</label><input id="loginSenha" type="password" required placeholder="••••••••••" autocomplete="current-password"></div>
         <button type="button" class="btn-primary" id="btnLogin">Entrar na plataforma</button>
-        <button type="button" class="btn-ghost" id="btnIrCadastro" style="width:100%;margin-top:10px">Criar conta grátis</button>
+        <p class="muted small" style="text-align:center;margin-top:10px">Acesso restrito a alunos com e-mail cadastrado.</p>
         <div class="gate-foot"><a href="#" id="lnkEsqueci">Esqueci minha senha</a></div>
         <div class="gate-selos" aria-hidden="true"><span>PM-SP SOLDADO</span><span>GCM GERAL</span></div>
       </div>
@@ -158,20 +158,6 @@
         <div class="form-group"><label class="form-label" for="recoverEmail">E-mail cadastrado</label><input id="recoverEmail" type="email" placeholder="seu@email.com" autocomplete="email"></div>
         <button type="button" class="btn-primary" id="btnRecover">Enviar link de recuperação</button>
         <div class="gate-foot"><a href="#" id="lnkRecoverVoltar">Voltar para o login</a></div>
-      </div>
-      <div class="gate-panel fi hidden" id="cadastroPanel">
-        <div class="gate-logo">
-          <div class="gate-mark" aria-hidden="true"><svg><use href="#i-shield"/></svg></div>
-          <div class="gate-logo-top">Criar conta grátis</div>
-          <div class="gate-logo-sub">Comece a estudar agora — PM-SP Soldado ou GCM Geral</div>
-        </div>
-        <div id="cadastroMsg" class="gate-msg" role="alert" aria-live="polite"></div>
-        <div class="form-group"><label class="form-label" for="cadNome">Nome completo</label><input id="cadNome" type="text" placeholder="Seu nome" autocomplete="name"></div>
-        <div class="form-group"><label class="form-label" for="cadEmail">E-mail</label><input id="cadEmail" type="email" placeholder="seu@email.com" autocomplete="email"></div>
-        <div class="form-group"><label class="form-label" for="cadSenha">Senha (mínimo 8 caracteres)</label><input id="cadSenha" type="password" placeholder="mínimo 8 caracteres" autocomplete="new-password"></div>
-        <div class="form-group"><label class="form-label" for="cadCurso">Curso</label><select id="cadCurso"><option value="pm-sp-soldado">PM-SP Soldado</option><option value="gcm-geral">GCM Geral</option></select></div>
-        <button type="button" class="btn-primary" id="btnCadastro">Criar minha conta</button>
-        <div class="gate-foot"><a href="#" id="lnkCadVoltar">Já tenho conta — entrar</a></div>
       </div>
       <p class="gate-legal">Plataforma independente de estudos. Não é vinculada à Polícia Militar, às prefeituras nem às bancas organizadoras. <a href="/termos.html">Termos de uso e privacidade</a></p>
     </div>

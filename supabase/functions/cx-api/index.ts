@@ -561,7 +561,10 @@ function liquido(s: any, agora = Date.now()) {
 const ROTAS_LIVRES_SEM_ACESSO = ['/session', '/logout', '/bootstrap', '/perfil/dados', '/senha/alterar'];
 async function carregarAcesso(uid: string) {
   const { data } = await db.from('cx_acessos').select('*').eq('user_id', uid).maybeSingle();
-  if (!data) return null;
+  // Sem linha de acesso = sem uso: só entra quem tem prazo ativo (aluno teste ou
+  // comprador) ou o admin. Antes, a falta de linha deixava o site aberto para
+  // qualquer cadastro — foi assim que o "Criar conta grátis" funcionava.
+  if (!data) return { situacao: 'sem_acesso', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
   const exp = data.expira_em ? Date.parse(data.expira_em) : null;
   const vencido = exp !== null && exp < Date.now();
   const bloqueado = data.situacao === 'suspenso' || vencido;
@@ -651,22 +654,12 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       if (error) return fail('Não foi possível salvar a nova senha.');
       return json({ ok: true });
     }
-    // ----- cadastro público (prompt 2): visitante cria a conta e entra direto -----
+    // ----- cadastro público FECHADO: só e-mail pré-cadastrado pelo admin usa o site -----
+    // O cadastro de novos alunos é feito pelo admin (/admin/acessos/criar), que já
+    // cria a conta com o prazo de acesso. Em janeiro, a compra cria o acesso.
+    // A rota continua existindo para devolver um erro claro em vez de 404.
     if (path === '/signup' && req.method === 'POST') {
-      const nome = String(body.nome ?? '').trim().slice(0, 120);
-      const email = String(body.email ?? '').trim().toLowerCase();
-      const senha = String(body.password ?? '');
-      if (nome.length < 2) return fail('Informe seu nome.');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('E-mail inválido');
-      if (senha.length < 8) return fail('A senha deve ter no mínimo 8 caracteres.');
-      if (!(await cursoValido(body.curso_id))) return fail('Curso inválido');
-      const { data, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { full_name: nome } });
-      if (error) return fail(/already|registered|exists/i.test(error.message) ? 'Este e-mail já está cadastrado.' : 'Não foi possível criar a conta.');
-      await db.from('cx_perfis').upsert({ user_id: data.user.id, nome, curso_id: body.curso_id });
-      const { data: s, error: se } = await anon().auth.signInWithPassword({ email, password: senha });
-      if (se || !s.session) return fail('Conta criada, mas não foi possível entrar automaticamente. Tente entrar com seu e-mail e senha.');
-      setSession(ck, s.session);
-      return json({ ok: true });
+      return fail('Os cadastros estão fechados no momento. O acesso é liberado só para e-mails já cadastrados. Entre na lista de espera e avisamos quando as vendas abrirem.');
     }
     // ----- lista de espera pública (prompt 2): nome + e-mail, sem duplicar -----
     if (path === '/waitlist' && req.method === 'POST') {
@@ -699,7 +692,9 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     const acesso = admin ? null : await carregarAcesso(uid);
     if (acesso?.bloqueado && !ROTAS_LIVRES_SEM_ACESSO.includes(path)) {
       const fim = acesso.expira_em ? new Date(acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
-      const msg = acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`;
+      const msg = acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.'
+        : acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.'
+        : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`;
       return json({ error: true, codigo: 'acesso_expirado', message: msg, acesso: acessoPublico(acesso) }, 403);
     }
 
@@ -1094,7 +1089,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     // o acesso continua até o fim do período já pago -----
     if (path === '/assinatura/cancelar' && req.method === 'POST') {
       const { data: ac } = await db.from('cx_acessos').select('user_id').eq('user_id', uid).maybeSingle();
-      if (!ac) return fail('Não há assinatura ativa para cancelar. Você está no período beta gratuito.');
+      if (!ac) return fail('Não há assinatura ativa para cancelar.');
       await db.from('cx_acessos').update({ cancelamento_solicitado_em: new Date().toISOString(), cancelamento_motivo: String(body.motivo ?? '').slice(0, 300) || null }).eq('user_id', uid);
       return json({ ok: true });
     }
