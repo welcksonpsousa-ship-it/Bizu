@@ -1049,3 +1049,26 @@ body.leitor-aberto{overflow:hidden}
 .fc-leitner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .fc-sessao{max-width:640px}
 .fc-sessao .fcback{display:block}
+
+/* ---- Planos e lista de espera (landing) ---- */
+.gh-planos{margin-top:34px}
+.gh-planos-tit{font-size:20px;margin:0 0 6px}
+.gh-planos-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0 20px}
+.plano-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px}
+.plano-card.destaque{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plano-nome{font-weight:700;font-size:16px}
+.plano-preco{font-size:22px;font-weight:700;margin:8px 0 2px}
+.plano-periodo{font-size:12px;color:var(--text-2)}
+.plano-desc{font-size:13px;color:var(--text-2);margin:10px 0 14px}
+.plano-card .btn-blue,.plano-card .btn-ghost{width:100%;justify-content:center}
+.gh-espera{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px}
+.gh-espera-tit{font-size:16px;margin:0 0 4px}
+.gh-espera-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gh-espera-form input{flex:1;min-width:180px}
+.gate-stats-nums{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0}
+.gate-stats-nums b{font-size:18px;display:block}
+.gate-stats-nums span{font-size:12px;color:var(--text-2)}
+
+/* ---- Vídeo reserva / em atualização ---- */
+.vid-aviso{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface-2);font-size:13px;color:var(--text-2)}
+.vid-origem{font-size:12px;color:var(--text-2)}
