@@ -85,11 +85,24 @@
         novos: assuntos.filter((x) => x.tipo === 'novo').length, total, acertos, acc: total ? acertos / total : null };
     });
     const totalPeso = discs.reduce((s, d) => s + d.peso, 0) || 1;
-    discs.forEach((d) => { d.pct = Math.round((d.peso / totalPeso) * 100); });
+    // Arredondamento por maior resto: os percentuais exibidos sempre somam
+    // 100% (antes, 33+25+25+8+8 = 99% por arredondamento simples de 5/60).
+    const brutos = discs.map((d) => (d.peso / totalPeso) * 100);
+    const pisos = brutos.map((b) => Math.floor(b));
+    let resto = 100 - pisos.reduce((s, p) => s + p, 0);
+    const ordemResto = brutos.map((b, i) => i).sort((a, b) => (brutos[b] - pisos[b]) - (brutos[a] - pisos[a]));
+    for (let k = 0; resto > 0 && ordemResto.length; k++) { pisos[ordemResto[k % ordemResto.length]]++; resto--; }
+    discs.forEach((d, i) => { d.pct = pisos[i]; });
     // Faixas por "massa de peso": A = as que mais pesam (~28% da prova), B = até ~80%, C = o resto.
     const ordenadas = discs.slice().sort((x, y) => y.peso - x.peso || x.ord - y.ord);
     let acum = 0;
     ordenadas.forEach((d) => { const antes = acum / totalPeso; d.tier = antes < 0.28 ? 'A' : antes < 0.8 ? 'B' : 'C'; acum += d.peso; });
+    // Rótulo da matéria no dia: quando duas matérias empatam na mesma faixa
+    // (ex.: Matemática e Conhecimentos Gerais, ambas com 25% na PM-SP),
+    // o rótulo deixa o empate explícito em vez de repetir "2ª matéria".
+    const porTier = {};
+    discs.forEach((d) => { porTier[d.tier] = (porTier[d.tier] || 0) + 1; });
+    discs.forEach((d) => { d.rotulo = ROTULO[d.tier] + (porTier[d.tier] > 1 ? ' · empatada' : ''); });
     const porAssunto = {};
     discs.forEach((d) => d.assuntos.forEach((x) => { porAssunto[x.a.id] = x; }));
     return { discs, totalPeso, porAssunto, estimado: discs.some((d) => d.estimado), cursoId: ctx.cursoId };

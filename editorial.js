@@ -731,13 +731,16 @@
     }
     h += htmlBlocos(doc.preambulo);
     doc.secoes.forEach(function (s) {
-      var selo = SELO_SECAO[s.tipo];
       var corpo = htmlBlocos(s.blocos);
       if (s.tipo === 'resumo') corpo = htmlCaixa('revisao', corpo);
       else if (s.tipo === 'criticos') corpo = htmlCaixa('criticos', corpo);
+      // Sem selo no título: o selo repetia uma palavra que já está no título
+      // ("DESENVOLVIMENTO DOUTRINÁRIO DOUTRINA", "PEGADINHAS CLÁSSICAS
+      // PEGADINHA" etc.). A seção continua identificada pela cor/classe
+      // bx-s-<tipo>; o título aparece uma única vez.
       h += '<section class="bx-secao bx-s-' + s.tipo + '" id="' + (o.prefixo || '') + s.id + '">' +
         '<h2 class="bx-h' + s.nivel + ' bx-sh">' + (s.num ? '<span class="bx-num">' + esc(s.num) + '</span>' : '') + '<span class="bx-st">' + htmlInl(s.titulo) + '</span>' +
-        (selo && !o.compacto ? '<span class="bx-selo-sec">' + esc(selo) + '</span>' : '') + '</h2>' + corpo + '</section>';
+        '</h2>' + corpo + '</section>';
     });
     return h + '</div></article>';
   };
