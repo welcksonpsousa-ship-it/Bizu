@@ -141,6 +141,7 @@ function renderPlanos() {
     <div class="plano-nome">${esc(p.nome)}</div>
     <div class="plano-preco">${precoDefinido(p) ? brl(p.preco) : 'Preço a definir'}</div>
     <div class="plano-periodo">${esc(p.periodo || '')}</div>
+    ${typeof p.precoPix === 'number' && p.precoPix > 0 ? `<div class="plano-pix">ou ${brl(p.precoPix)} ${esc(p.periodoPix || 'à vista no Pix')}</div>` : ''}
     <p class="plano-desc">${esc(p.descricao || '')}</p>
     ${precoDefinido(p)
       ? `<button type="button" class="btn-blue" data-plano="${esc(p.id)}">Criar conta e assinar</button>`

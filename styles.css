@@ -1059,6 +1059,7 @@ body.leitor-aberto{overflow:hidden}
 .plano-nome{font-weight:700;font-size:16px}
 .plano-preco{font-size:22px;font-weight:700;margin:8px 0 2px}
 .plano-periodo{font-size:12px;color:var(--text-2)}
+.plano-pix{font-size:13px;font-weight:700;color:var(--accent);margin-top:4px}
 .plano-desc{font-size:13px;color:var(--text-2);margin:10px 0 14px}
 .plano-card .btn-blue,.plano-card .btn-ghost{width:100%;justify-content:center}
 .gh-espera{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px}
