@@ -921,7 +921,13 @@ async function renderSalvas() {
 const CHAT = { hist: [], curso: null, ocupado: false };
 const CHAT_SUG = ['O que estudar hoje?', 'Tenho 2 horas hoje', 'Qual minha matéria mais fraca?', 'Onde mais erro?', 'Minha revisão de amanhã', 'Como está minha evolução?', 'Montar meu cronograma'];
 function chatAdd(papel, texto, acoes) {
-  const log = $('chatLog'); const d = document.createElement('div'); d.className = 'chat-msg ' + (papel === 'user' ? 'eu' : 'x'); d.textContent = texto;
+  const log = $('chatLog'); const d = document.createElement('div'); d.className = 'chat-msg ' + (papel === 'user' ? 'eu' : 'x');
+  // A IA devolve **negrito** em texto puro: vira negrito de verdade, montado nó a nó (nunca innerHTML, o texto vem do modelo).
+  if (papel === 'user') d.textContent = texto;
+  else String(texto).split(/(\*\*[^*\n]+\*\*)/).forEach((parte) => {
+    if (/^\*\*[^*\n]+\*\*$/.test(parte)) { const s = document.createElement('strong'); s.textContent = parte.slice(2, -2); d.appendChild(s); }
+    else if (parte) d.appendChild(document.createTextNode(parte));
+  });
   if (acoes && acoes.length) {
     const w = document.createElement('div'); w.className = 'chat-acoes';
     const extra = []; const est = acoes.find((x) => x.tipo === 'estudar' && x.assunto_id);
