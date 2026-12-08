@@ -1677,13 +1677,27 @@ $('btnFeedbackNav').addEventListener('click', () => { if ($('sidebar').classList
 async function renderAdmIA() {
   const box = $('admIA'); box.innerHTML = ld();
   try {
-    const r = await api('/admin/ia'); const st = r.status;
-    box.innerHTML = `<div class="card mb2"><div class="card-title">Provedores</div>
+    const r = await api('/admin/ia'); const st = r.status; const sa = r.saude || {};
+    const faixa = sa.alerta
+      ? `<div class="card mb2 ia-alerta" role="alert"><strong>Atenção: ${sa.erros_24h} de ${sa.total_24h} tentativas de IA falharam nas últimas 24 h.</strong> <span class="muted small">(Inclui tentativas que o site refez em outro modelo.) Clique em "Testar modelos agora" para ver qual está com problema.</span></div>`
+      : (sa.total_24h ? `<p class="muted small">Últimas 24 h: ${sa.total_24h - sa.erros_24h} de ${sa.total_24h} tentativas de IA funcionaram.</p>` : '');
+    box.innerHTML = faixa + `<div class="card mb2"><div class="card-title">Testar modelos agora</div>
+      <p class="muted small">Faz uma chamada mínima a cada modelo configurado (não gasta o limite de nenhum aluno). Leva até 20 segundos.</p>
+      <button type="button" class="btn-blue btn-sm" id="iaTestar">Testar modelos agora</button><div id="iaTestarRes" class="mt1" role="status"></div></div>
+      <div class="card mb2"><div class="card-title">Provedores</div>
       <p class="muted small">As chaves ficam só nos segredos da função no Supabase (Edge Functions → Secrets): GEMINI_API_KEY e GROQ_API_KEY (os dois grátis), ANTHROPIC_API_KEY e OPENAI_API_KEY (pagos, opcionais). Nenhuma chave é enviada ao navegador.</p>
       <div class="flex gap1" style="flex-wrap:wrap">${st.provedores.map((p) => `<span class="badge ${p.ativo ? 'bok' : ''}">${esc(p.nome)}: ${p.ativo ? 'ativo' : 'sem chave'}</span>`).join('')}</div></div>
       <div class="card mb2"><div class="card-title">Funções</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Função</th><th>Disponível</th><th>Modelos (ordem de uso)</th><th>Limite por aluno</th></tr></thead><tbody>${st.funcoes.map((f) => `<tr><td>${({ chatx: 'Chat X', redacao: 'Correção de redação', transcricao: 'Leitura de redação manuscrita', explicar: 'Explicar por que errei' })[f.funcao] || f.funcao}</td><td>${f.disponivel ? 'Sim' : 'Não'}</td><td>${esc(f.modelos.join(' → ') || '—')}</td><td>${f.limite_aluno} por ${f.periodo}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted small mt1">Orçamento diário: ${st.orcamento_dia_usd ? 'US$ ' + st.orcamento_dia_usd : 'não definido'} · preços para estimar custo: ${st.precos_configurados ? 'configurados' : 'não configurados (custo não é estimado)'}.</p></div>
       <div class="card"><div class="card-title">Uso nos últimos 30 dias</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Função</th><th>Modelo</th><th>Hoje</th><th>30 dias</th><th>Erros</th><th>Tokens (entrada/saída)</th><th>Custo estimado</th></tr></thead><tbody>${r.uso.map((u) => `<tr><td>${esc(u.funcao)}</td><td>${esc(u.modelo)}</td><td>${u.chamadas_hoje}</td><td>${u.chamadas_30d}</td><td>${u.erros_30d}</td><td>${u.tokens_in} / ${u.tokens_out}</td><td>${u.custo_usd ? 'US$ ' + u.custo_usd.toFixed(4) : '—'}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">Nenhum uso registrado.</td></tr>'}</tbody></table></div></div>`;
+    $('iaTestar').addEventListener('click', async () => {
+      const b = $('iaTestar'), res = $('iaTestarRes'); b.disabled = true; res.innerHTML = ld('Testando cada modelo...');
+      try {
+        const x = await api('/admin/ia/testar', { body: {} });
+        res.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Modelo</th><th>Resultado</th><th>Tempo</th><th>Detalhe</th></tr></thead><tbody>${x.resultados.map((m) => `<tr><td>${esc(m.provedor + ':' + m.modelo)}</td><td><span class="badge ${m.ok ? 'bok' : ''}">${m.ok ? 'funciona' : 'falhou'}</span></td><td>${(m.ms / 1000).toFixed(1)} s</td><td class="small">${esc(m.ok ? (m.resposta || '') : (m.erro || ''))}</td></tr>`).join('')}</tbody></table></div><p class="muted small mt1">Modelos que falham aqui são pulados pelo site, que tenta o próximo da lista. O site só fica sem IA se todos falharem.</p>`;
+      } catch (e) { res.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+      finally { b.disabled = false; }
+    });
   } catch (e) { box.innerHTML = emp(e.message); }
 }
 function renderAdmin() { if (!S.admin) { showView('painel'); return; } const t = $$('#admTabs .tab.on')[0]; t.click(); }

@@ -52,6 +52,20 @@ function cadeia(f: Funcao): [Provedor, string][] {
   return lista.filter(([p]) => provedorAtivo(p));
 }
 export const iaDisponivel = (f: Funcao) => cadeia(f).length > 0;
+// Diagnóstico do admin: uma chamada mínima a cada modelo configurado em qualquer função (sem registrar uso de aluno).
+export async function iaTestar() {
+  const vistos = new Set<string>(); const alvos: [Provedor, string][] = [];
+  for (const f of Object.keys(PADRAO) as Funcao[]) for (const [p, m] of cadeia(f)) { const k = p + ':' + m; if (!vistos.has(k)) { vistos.add(k); alvos.push([p, m]); } }
+  return await Promise.all(alvos.map(async ([p, m]) => {
+    const t0 = Date.now();
+    try {
+      const r = await chamar(p, m, { system: 'Responda somente com a palavra OK.', mensagens: [{ role: 'user', content: 'Diga OK.' }], maxTokens: 256, timeoutMs: 20000 });
+      return { provedor: p, modelo: m, ok: !!r.texto, ms: Date.now() - t0, resposta: r.texto.slice(0, 40), erro: r.texto ? null : 'resposta vazia' };
+    } catch (e) {
+      return { provedor: p, modelo: m, ok: false, ms: Date.now() - t0, resposta: null as string | null, erro: String((e as Error)?.message ?? e).replace(/\s+/g, ' ').slice(0, 220) };
+    }
+  }));
+}
 export function iaStatus() {
   return {
     provedores: (Object.keys(CHAVE) as Provedor[]).map((p) => ({ id: p, nome: NOME[p], ativo: provedorAtivo(p) })),

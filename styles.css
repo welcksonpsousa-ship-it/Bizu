@@ -1072,3 +1072,6 @@ body.leitor-aberto{overflow:hidden}
 /* ---- Vídeo reserva / em atualização ---- */
 .vid-aviso{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface-2);font-size:13px;color:var(--text-2)}
 .vid-origem{font-size:12px;color:var(--text-2)}
+
+/* Admin: faixa de alerta da IA */
+.ia-alerta{border-color:var(--err);background:rgba(243,116,106,.10)}
