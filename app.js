@@ -118,18 +118,13 @@ $('btnReset').addEventListener('click', async () => {
    janeiro de 2027). Até as vendas abrirem, a única chamada dos planos é
    a lista de espera. */
 const CFG = () => window.BIZU_CONFIG || {};
-const precoDefinido = (p) => p && typeof p.preco === 'number' && p.preco > 0;
-const brl = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-// Planos da landing: preço vem da config; a chamada é sempre a lista de espera
-// até as vendas abrirem (janeiro de 2027) — o cadastro público está fechado.
+// Planos da landing: sem preço exibido até as vendas abrirem (janeiro de
+// 2027); a chamada é sempre a lista de espera.
 function renderPlanos() {
   const box = $('planosLista'); if (!box) return;
   const planos = CFG().planos || [];
   box.innerHTML = planos.map((p) => `<div class="plano-card${p.destaque ? ' destaque' : ''}">
     <div class="plano-nome">${esc(p.nome)}</div>
-    <div class="plano-preco">${precoDefinido(p) ? brl(p.preco) : 'Preço a definir'}</div>
-    <div class="plano-periodo">${esc(p.periodo || '')}</div>
-    ${typeof p.precoPix === 'number' && p.precoPix > 0 ? `<div class="plano-pix">ou ${brl(p.precoPix)} ${esc(p.periodoPix || 'à vista no Pix')}</div>` : ''}
     <p class="plano-desc">${esc(p.descricao || '')}</p>
     <button type="button" class="btn-blue" data-espera="1">Entrar na lista de espera</button>
   </div>`).join('');
