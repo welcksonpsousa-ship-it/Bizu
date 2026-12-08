@@ -1079,13 +1079,14 @@ async function salvarRed(status) {
   try {
     const r = await api('/redacoes/salvar', { body: { id: RED.id, curso_id: S.curso.id, tema_id: RED.tema_id, tema_livre: $('redTema').value, titulo: $('redTituloInp').value, texto: $('redTexto').value, status } });
     RED.id = r.id;
-    const arq = RED.arquivo;
+    const arq = RED.arquivo; let avisoArq = '';
     if (arq) {
+      // O texto é o que vale: se o arquivo original não puder ser guardado, a redação continua salva e pode ser corrigida.
       $('redMsg').textContent = 'Guardando o arquivo...';
-      await api('/redacoes/anexo', { body: { id: r.id, nome: arq.nome, mime: arq.mime, base64: arq.base64 } });
-      if (RED.arquivo === arq) RED.arquivo = null;
+      try { await api('/redacoes/anexo', { body: { id: r.id, nome: arq.nome, mime: arq.mime, base64: arq.base64 } }); if (RED.arquivo === arq) RED.arquivo = null; }
+      catch (ea) { avisoArq = ' (O arquivo original não pôde ser guardado: ' + ea.message + ')'; }
     }
-    $('redMsg').textContent = status === 'finalizada' ? 'Redação finalizada e guardada em Minhas redações.' : 'Rascunho salvo.';
+    $('redMsg').textContent = (status === 'finalizada' ? 'Redação finalizada e guardada em Minhas redações.' : 'Rascunho salvo.') + avisoArq;
     return true;
   } catch (e) { $('redMsg').textContent = e.message; return false; }
 }
