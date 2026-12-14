@@ -701,7 +701,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
           // Só o que o aluno realmente vê: questões publicadas e apostilas publicadas (inclui as compartilhadas entre cursos).
           db.from('cx_questoes').select('id', { count: 'exact', head: true }).eq('publicado', true).eq('status', 'publicada'),
           db.from('cx_simulados_drive').select('id', { count: 'exact', head: true }),
-          db.from('cx_apostilas').select('id', { count: 'exact', head: true }).not('publicado_em', 'is', null),
+          db.from('cx_apostilas').select('assunto_id', { count: 'exact', head: true }).not('publicado_em', 'is', null),
         ]);
         return json({ questoes: q.count ?? 0, simulados: s.count ?? 0, apostilas: a.count ?? 0 });
       } catch (e) { return fail('Não foi possível carregar os números agora.', 500); }
