@@ -1390,7 +1390,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       if (path === '/cron/encerrar') {
         const liq = liquido(s, agora.getTime());
         const pausas = s.pausado_em ? s.pausas_s + Math.floor((agora.getTime() - Date.parse(s.pausado_em)) / 1000) : s.pausas_s;
-        upd = { fim: agora.toISOString(), pausado_em: null, pausas_s: pausas, liquido_s: liq, ativa: false };
+        upd = { fim: agora.toISOString(), pausado_em: null, pausas_s: pausas, liquido_s: liq < 60 ? 0 : liq, ativa: false }; // menos de 1 minuto não conta como estudo
       }
       const { data } = await db.from('cx_sessoes').update(upd).eq('id', s.id).select('*').single();
       return json({ sessao: { ...data, liquido_s: data.liquido_s ?? liquido(data) } });

@@ -167,7 +167,7 @@ async function iniciar() {
   if (S.admin) { $('admNavSec').classList.remove('hidden'); $('admNavBtn').classList.remove('hidden'); }
   else ['v-admin', 'admNavSec', 'admNavBtn'].forEach((id) => { const el = $(id); if (el) el.remove(); });
   $('xpPill').textContent = (S.metrics.xp || 0) + ' XP';
-  $('painelNome').textContent = (S.perfil.full_name || '').split(' ')[0] || 'Candidato';
+  $('painelNome').textContent = nomePainel();
   $('painelData').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   renderCursoSwitch();
   await Promise.all([carregarEstrutura(), carregarDominio()]);
@@ -198,9 +198,15 @@ function escolherCurso() {
   ov.querySelector('[data-c]').focus();
 }
 // Usa o perfil de preparação (se preenchido) para sugerir tempo de estudo e rotina; nada é obrigatório.
+function nomePainel() {
+  const ap = S.prep && S.prep.apelido ? String(S.prep.apelido).trim() : '';
+  const nm = String((S.prep && S.prep.nome) || S.perfil.full_name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join(' ');
+  const em = (S.email || '').split('@')[0];
+  return ap || nm || (em ? em.charAt(0).toUpperCase() + em.slice(1) : 'Candidato');
+}
 async function aplicarPerfilPreparacao() {
   try {
-    const p = (await api('/perfil/dados')).perfil || {}; S.prep = p;
+    const p = (await api('/perfil/dados')).perfil || {}; S.prep = p; $('painelNome').textContent = nomePainel();
     if (p.foto) { /* foto só aparece em Minha conta */ }
     if (p.horas_dia > 0) {
       $('eaTempo').value = Math.max(20, Math.min(480, Math.round(p.horas_dia * 60 / 5) * 5));
@@ -449,7 +455,7 @@ function desenharEA(s, an, t) {
   const fracos = []; an.discs.forEach((d) => d.assuntos.forEach((x) => { if (x.tipo === 'fraco') fracos.push(x); }));
   fracos.sort((x, y) => x.acc - y.acc);
   const novos = an.discs.reduce((n, d) => n + d.novos, 0);
-  const sit = resp ? `Seu acerto geral é de ${Math.round((ac / resp) * 100)}% em ${resp} questões · ${fracos.length} ponto(s) fraco(s) · ${novos} assunto(s) ainda não estudado(s).`
+  const sit = resp ? `Seu acerto geral é de ${Math.round((ac / resp) * 100)}% em ${resp} questões · ${plural(fracos.length, 'ponto fraco', 'pontos fracos')} · ${plural(novos, 'assunto ainda não estudado', 'assuntos ainda não estudados')}.`
     : `Você ainda não respondeu questões, então o plano começa pelo que mais pesa na prova (${novos} assuntos ainda não estudados). Resolva as questões dos passos para o plano passar a focar nos seus erros.`;
   const foco = s.blocos.filter((b) => b.d).map((b) => b.d.di.nome).join(' + ');
   const maxG = Math.max(0.0001, ...an.discs.map((d) => d.ganho));
@@ -538,8 +544,9 @@ function estudarNoCronometro(id) { const a = S.ass[id]; showView('cronometro'); 
 function renderDomBtns(box, id) {
   box.innerHTML = NIVEIS.map((n, i) => `<button type="button" class="dom-btn d${Math.min(2, Math.floor(i / 2))}" aria-pressed="${(S.dom[id] || 0) === i}" data-n="${i}">${n}</button>`).join('');
   $$('.dom-btn', box).forEach((b) => b.addEventListener('click', async () => {
-    S.dom[id] = +b.dataset.n; renderDomBtns(box, id);
-    try { await api('/dominio', { body: { assunto_id: id, nivel: +b.dataset.n } }); } catch (e) { alert(e.message); }
+    const antes = S.dom[id] || 0; S.dom[id] = +b.dataset.n; renderDomBtns(box, id);
+    try { await api('/dominio', { body: { assunto_id: id, nivel: +b.dataset.n } }); $$(`[data-dom="${id}"]`).forEach((o) => { if (o !== box) renderDomBtns(o, id); }); if ($('stDom')) $('stDom').textContent = Object.keys(S.ass).filter((k) => (S.dom[k] || 0) >= 4).length; }
+    catch (e) { S.dom[id] = antes; renderDomBtns(box, id); alert(e.message); }
   }));
 }
 
@@ -681,7 +688,7 @@ function fcSessao(d) {
   const box = $('matlLista'); const fila = d.sessao.slice(); const total = fila.length; let feitos = 0, lembrei = 0, atual = 0;
   const mostrar = () => {
     if (!fila.length) {
-      box.innerHTML = `<div class="card fc-fim"><div class="card-title">Sessão concluída</div><p>${total} cartão(ões) revisado(s): <strong>${lembrei}</strong> lembrado(s) e <strong>${total - lembrei}</strong> para rever em breve.</p><button type="button" class="btn-blue btn-sm" id="btnFcVoltar">Voltar aos flashcards</button></div>`;
+      box.innerHTML = `<div class="card fc-fim"><div class="card-title">Sessão concluída</div><p>${plural(total, 'cartão revisado', 'cartões revisados')}: <strong>${lembrei}</strong> ${lembrei === 1 ? 'lembrado' : 'lembrados'} e <strong>${total - lembrei}</strong> para rever em breve.</p><button type="button" class="btn-blue btn-sm" id="btnFcVoltar">Voltar aos flashcards</button></div>`;
       $('btnFcVoltar').onclick = () => renderMaterial('flashcard'); return;
     }
     const c = fila[0]; const a = S.ass[c.assunto_id];
@@ -1113,7 +1120,7 @@ async function renderRevisoes() {
     const r = await api('/revisoes?' + cq()); badgeRev(r.total);
     // Uma só fonte: o selo do menu, o Painel e esta tela usam o mesmo total
     // (para hoje/vencidas). A lista mostra também as dos próximos 7 dias.
-    const resumo = `<p class="muted small mb2"><strong>${r.total || 0}</strong> para hoje ou vencida(s) · <strong>${r.total_proximas ?? r.revisoes.length}</strong> nos próximos 7 dias</p>`;
+    const resumo = `<p class="muted small mb2"><strong>${r.total || 0}</strong> para hoje ou ${(r.total || 0) === 1 ? 'vencida' : 'vencidas'} · <strong>${r.total_proximas ?? r.revisoes.length}</strong> nos próximos 7 dias</p>`;
     box.innerHTML = r.revisoes.length ? resumo + r.revisoes.map(revCard).join('') : resumo + emp('Nenhuma revisão pendente', 'As revisões são criadas automaticamente quando você resolve questões de um assunto.');
   } catch (e) { box.innerHTML = emp(e.message); }
 }
@@ -1255,7 +1262,7 @@ async function transcreverRedacao(arqs) {
     const r = await api('/redacoes/transcrever', { body: { arquivos: arquivos.map(({ mime, base64 }) => ({ mime, base64 })) } });
     $('redTexto').value = r.texto; contarRed();
     RED.arquivo = { nome: arquivos[0].nome, mime: arquivos[0].mime, base64: arquivos[0].base64 };
-    info.innerHTML = `<strong>Texto transcrito.</strong> Confira com a sua folha e corrija o que a IA tiver lido errado${r.ilegiveis ? ` (há ${r.ilegiveis} trecho(s) marcados como [ilegível])` : ''}. Os erros de português que você cometeu foram mantidos de propósito, para a correção apontar. Depois clique em “Corrigir com IA” (1 correção por semana).`;
+    info.innerHTML = `<strong>Texto transcrito.</strong> Confira com a sua folha e corrija o que a IA tiver lido errado${r.ilegiveis ? ` (há ${plural(r.ilegiveis, 'trecho marcado', 'trechos marcados')} como [ilegível])` : ''}. Os erros de português que você cometeu foram mantidos de propósito, para a correção apontar. Depois clique em “Corrigir com IA” (1 correção por semana).`;
     $('redTexto').focus();
   } catch (e) { info.textContent = e.message; }
   finally { $('redFoto').disabled = false; }
@@ -1332,7 +1339,9 @@ async function renderDesempenho() {
 }
 
 /* ---------------- DOMÍNIO ---------------- */
-function renderDominio() {
+async function renderDominio() {
+  const box0 = $('domLista'); if (!box0.children.length) box0.innerHTML = skel(3);
+  await carregarDominio();
   const f = $('domDisc').value; const box = $('domLista');
   box.innerHTML = S.est.filter((di) => !f || di.id === f).map((di) => `<div class="card"><div class="card-title">${esc(di.nome)}</div>${di.assuntos.map((a) => `<div class="dom-item"><div class="link-row" onclick="showView('assunto','${a.id}')"><strong>${esc(a.nome)}</strong></div><div class="flex gap1 mt1" style="flex-wrap:wrap" data-dom="${a.id}"></div></div>`).join('')}</div>`).join('');
   $$('#domLista [data-dom]').forEach((b) => renderDomBtns(b, b.dataset.dom));
@@ -1459,7 +1468,7 @@ $('cronoContainer').addEventListener('click', (e) => {
 let CAL = { ano: new Date().getFullYear(), mes: new Date().getMonth(), sel: diaISO(new Date()), eventos: [] };
 async function renderCalendario() {
   const ini = new Date(CAL.ano, CAL.mes, 1), fim = new Date(CAL.ano, CAL.mes + 1, 0);
-  $('calMes').textContent = ini.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  $('calMes').textContent = ini.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
   try { CAL.eventos = (await api(`/eventos?de=${diaISO(new Date(CAL.ano, CAL.mes, -6))}&ate=${diaISO(new Date(CAL.ano, CAL.mes + 1, 7))}`)).eventos; } catch (e) { CAL.eventos = []; }
   if (S.crono === undefined) { try { S.crono = (await api('/cronograma?' + cq())).cronograma; } catch (e) { S.crono = null; } }
   const plano = {}; ((S.crono && S.crono.plano) || []).forEach((d) => { if (d.itens.length) plano[d.data] = d; });
@@ -1480,7 +1489,7 @@ function renderDia(plano) {
   $('calDiaTitulo').textContent = nomeDia(CAL.sel, { weekday: 'long', day: '2-digit', month: 'long' });
   const evs = CAL.eventos.filter((e) => e.data === CAL.sel);
   const p = plano[CAL.sel];
-  $('calDiaLista').innerHTML = (p ? `<div class="ev-row"><span class="badge">cronograma</span><span class="grow">${p.itens.length} bloco(s) planejado(s)</span><button type="button" class="btn-ghost btn-sm" data-go="cronograma">Ver</button></div>` : '') +
+  $('calDiaLista').innerHTML = (p ? `<div class="ev-row"><span class="badge">cronograma</span><span class="grow">${plural(p.itens.length, 'bloco planejado', 'blocos planejados')}</span><button type="button" class="btn-ghost btn-sm" data-go="cronograma">Ver</button></div>` : '') +
     (evs.map((e) => `<div class="ev-row${e.feito ? ' feito' : ''}"><input type="checkbox" ${e.feito ? 'checked' : ''} data-feito="${e.id}" aria-label="Concluído"><span class="badge">${esc(e.tipo)}</span><span class="grow">${esc(e.titulo)}</span><button type="button" class="btn-ghost btn-sm" data-del="${e.id}">Excluir</button></div>`).join('') || (p ? '' : '<p class="muted small">Nenhum compromisso neste dia.</p>'));
   $$('#calDiaLista [data-feito]').forEach((c) => c.addEventListener('change', async () => { const e = CAL.eventos.find((x) => x.id === c.dataset.feito); await api('/eventos/salvar', { body: { ...e, feito: c.checked } }).catch(() => {}); renderCalendario(); }));
   $$('#calDiaLista [data-del]').forEach((b) => b.addEventListener('click', async () => { await api('/eventos/excluir', { body: { id: b.dataset.del } }).catch(() => {}); renderCalendario(); }));
@@ -1522,7 +1531,7 @@ function cronUI() {
   cronTick();
 }
 async function cronRecuperar() { try { const d = await api('/cron/ativa'); CRON = d.sessao; CRON_OFF = Date.parse(d.agora) - Date.now(); } catch (e) { CRON = null; } cronUI(); }
-async function cronAcao(p, body) { $('cronMsg').textContent = ''; try { const d = await api('/cron/' + p, { body: body || {} }); CRON = d.sessao && d.sessao.ativa ? d.sessao : null; if (p === 'encerrar') $('cronMsg').textContent = 'Sessão registrada: ' + hm(d.sessao.liquido_s) + ' de estudo líquido.'; cronUI(); carregarCronometro(true); } catch (e) { $('cronMsg').textContent = e.message; } }
+async function cronAcao(p, body) { $('cronMsg').textContent = ''; try { const d = await api('/cron/' + p, { body: body || {} }); CRON = d.sessao && d.sessao.ativa ? d.sessao : null; if (p === 'encerrar') $('cronMsg').textContent = (d.sessao.liquido_s || 0) < 60 ? 'Sessão com menos de 1 minuto: não entra no seu tempo de estudo.' : 'Sessão registrada: ' + hm(d.sessao.liquido_s) + ' de estudo líquido.'; cronUI(); carregarCronometro(true); } catch (e) { $('cronMsg').textContent = e.message; } }
 $('btnCronIniciar').addEventListener('click', () => cronAcao('iniciar', { curso_id: S.curso.id, disciplina_id: $('cronDisc').value || null, assunto_id: $('cronAss').value || null, atividade: $('cronAtiv').value }));
 $('btnCronPausar').addEventListener('click', () => cronAcao('pausar'));
 $('btnCronRetomar').addEventListener('click', () => cronAcao('retomar'));
@@ -1532,7 +1541,7 @@ async function carregarCronometro(soResumo) {
   try {
     const r = await api('/cron/resumo');
     $('cronKHoje').textContent = hm(r.hoje_s); $('cronKSess').textContent = r.sessoes_hoje; $('cronKSem').textContent = hm(r.semana_s); $('cronKTotal').textContent = hm(r.total_s);
-    const fe = r.sessoes.filter((s) => !s.ativa);
+    const fe = r.sessoes.filter((s) => !s.ativa && (s.liquido_s || 0) >= 60); // mínimo de 1 minuto
     $('cronHist').innerHTML = fe.length ? fe.map((s) => { const a = S.ass[s.assunto_id], d = S.disc[s.disciplina_id]; return `<div class="crono-sess"><span class="crono-t">${hm(s.liquido_s)}</span><span>${esc(new Date(s.inicio).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · ${esc([a ? a.disciplina : d ? d.nome : 'Sem disciplina', a ? a.nome : '', s.atividade].filter(Boolean).join(' · '))}</span></div>`; }).join('') : emp('Nenhuma sessão registrada ainda');
   } catch (e) { $('cronHist').innerHTML = emp(e.message); }
 }
@@ -1613,7 +1622,7 @@ $('btnSalvarPessoais').addEventListener('click', async () => {
   const m = $('msgPessoais'); if (!CONTA.carregado) { m.textContent = 'Aguarde o carregamento dos seus dados.'; return; } m.textContent = 'Salvando...';
   try {
     await api('/perfil', { body: { nome: $('cNome').value, apelido: $('cApelido').value, celular: $('cCelular').value, escolaridade: $('cEscolaridade').value, cidade: $('cCidade').value, estado: $('cEstado').value } });
-    S.perfil.full_name = $('cNome').value; $('painelNome').textContent = ($('cApelido').value || $('cNome').value).split(' ')[0] || 'Candidato';
+    S.perfil.full_name = $('cNome').value; S.prep = { ...(S.prep || {}), nome: $('cNome').value, apelido: $('cApelido').value }; $('painelNome').textContent = nomePainel();
     m.textContent = 'Dados pessoais salvos.';
   } catch (e) { m.textContent = e.message; }
 });
@@ -1722,7 +1731,7 @@ async function renderAdmFeedback() {
   try {
     const fs = (await api('/admin/feedback')).feedback;
     const abertos = fs.filter((f) => !f.resolvido).length;
-    box.innerHTML = `<div class="card mb2"><div class="card-title">Feedback dos alunos</div><p class="muted small">${abertos} em aberto · ${fs.length - abertos} resolvido(s). As mensagens chegam pelo botão "Feedback" no topo do site.</p></div>` +
+    box.innerHTML = `<div class="card mb2"><div class="card-title">Feedback dos alunos</div><p class="muted small">${abertos} em aberto · ${plural(fs.length - abertos, 'resolvido', 'resolvidos')}. As mensagens chegam pelo botão "Feedback" no topo do site.</p></div>` +
       (fs.length ? `<div class="card tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Aluno</th><th>Tipo</th><th>Tela</th><th>Mensagem</th><th></th></tr></thead><tbody>${fs.map((f) => `<tr${f.resolvido ? ' style="opacity:.55"' : ''}><td>${esc(new Date(f.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }))}</td><td>${esc(f.email || '—')}</td><td>${esc(FB_TIPO[f.tipo] || f.tipo)}</td><td>${esc(f.tela || '—')}${f.curso_id ? `<div class="muted small">${esc(f.curso_id)}</div>` : ''}</td><td style="white-space:pre-wrap;min-width:240px">${esc(f.mensagem)}</td><td><button type="button" class="btn-ghost btn-sm" data-fb="${esc(f.id)}" data-v="${f.resolvido ? '0' : '1'}">${f.resolvido ? 'Reabrir' : 'Resolvido'}</button></td></tr>`).join('')}</tbody></table></div>` : emp('Nenhuma mensagem ainda.'));
     $$('#admFeedback [data-fb]').forEach((b) => b.addEventListener('click', async () => { await api('/admin/feedback', { body: { id: b.dataset.fb, resolvido: b.dataset.v === '1' } }).catch(() => {}); renderAdmFeedback(); }));
   } catch (e) { box.innerHTML = emp(e.message); }
@@ -1851,7 +1860,7 @@ async function carregarRev() {
   const box = $('admRevLista'); box.innerHTML = ld();
   try {
     const r = await api(`/admin/banco/revisao?${cq()}&status=${ADM_REV.status}&pagina=${ADM_REV.pagina}`);
-    box.innerHTML = `<p class="muted small">${r.total} questão(ões) · página ${ADM_REV.pagina + 1}</p>` + (r.questoes.length ? r.questoes.map((q) => `<div class="qcard" data-q="${q.id}"><div class="qmeta"><span class="badge ${q.tipo === 'real' ? 'q-real' : 'q-aut'}">${q.tipo === 'real' ? '🟦 REAL' : '🟨 AUTORAL'}</span><span class="badge">${esc(q.concurso || q.origem || '')}${q.numero_questao ? ' · Q' + q.numero_questao : ''}</span><span class="badge">${esc(q.disciplina)} › ${esc(q.assunto)}</span></div>
+    box.innerHTML = `<p class="muted small">${plural(r.total, 'questão', 'questões')} · página ${ADM_REV.pagina + 1}</p>` + (r.questoes.length ? r.questoes.map((q) => `<div class="qcard" data-q="${q.id}"><div class="qmeta"><span class="badge ${q.tipo === 'real' ? 'q-real' : 'q-aut'}">${q.tipo === 'real' ? '🟦 REAL' : '🟨 AUTORAL'}</span><span class="badge">${esc(q.concurso || q.origem || '')}${q.numero_questao ? ' · Q' + q.numero_questao : ''}</span><span class="badge">${esc(q.disciplina)} › ${esc(q.assunto)}</span></div>
       <div class="qenunciado small">${esc((q.enunciado || '').slice(-600))}</div><ol type="A" class="small">${(q.opcoes || []).map((o, i) => `<li${i === q.gabarito ? ' class="bold"' : ''}>${esc(o)}</li>`).join('')}</ol>
       <p class="small"><strong>Motivo:</strong> ${esc(q.motivo_status || '—')}</p>${q.legislacao_considerada ? `<p class="small muted">Legislação considerada: ${esc(q.legislacao_considerada)}</p>` : ''}
       <div class="sim-acoes"><button type="button" class="btn-blue btn-sm" data-st="publicada">Publicar</button><button type="button" class="btn-ghost btn-sm" data-st="revisao">Revisão</button><button type="button" class="btn-ghost btn-sm" data-st="desatualizada">Desatualizada</button><button type="button" class="btn-ghost btn-sm" data-st="anulada">Anulada</button><button type="button" class="btn-ghost btn-sm" data-st="excluir">Excluir</button></div></div>`).join('') : emp('Nada nesta fila')) +
@@ -1912,7 +1921,7 @@ async function renderAdmVideos() {
     box.innerHTML = `<div class="card mb2"><div class="card-title">Adicionar vídeo do YouTube — ${esc(S.curso.nome)}</div><p class="muted small">Só vídeos reais, que permitem incorporação. O vídeo é validado no YouTube antes de salvar; nada é baixado nem hospedado aqui.</p>
       <div class="filters"><div class="fgroup"><label for="avAss">Assunto</label><select id="avAss">${S.est.map((d) => `<optgroup label="${esc(d.nome)}">${d.assuntos.map((x) => `<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</optgroup>`).join('')}</select></div>
       <div class="fgroup"><label for="avUrl">Link do vídeo</label><input id="avUrl" placeholder="https://www.youtube.com/watch?v=..."></div><div class="fgroup"><label for="avOrd">Ordem</label><input id="avOrd" type="number" min="1" value="1"></div><button type="button" class="btn-blue" id="avAdd">Adicionar</button></div><div class="muted small" id="avMsg" role="status"></div></div>
-    <div class="card tbl-wrap"><div class="card-title">${vs.length} vídeo(s) neste curso</div><table class="tbl"><thead><tr><th>Disciplina / assunto</th><th>Vídeo</th><th>Status</th><th></th></tr></thead><tbody>${vs.map((v) => `<tr><td>${esc(v.disciplina)}<br><span class="muted small">${esc(v.assunto)}</span></td><td><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener noreferrer">${esc(v.titulo)}</a><br><span class="muted small">${esc(v.canal || '')}</span></td><td>${v.publicado ? '<span class="badge bok">Publicado</span>' : '<span class="badge">Oculto</span>'}</td><td class="adm-acts"><button type="button" class="btn-ghost btn-sm" data-pub="${v.id}" data-v="${v.publicado ? 0 : 1}">${v.publicado ? 'Ocultar' : 'Publicar'}</button><button type="button" class="btn-ghost btn-sm" data-del="${v.id}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
+    <div class="card tbl-wrap"><div class="card-title">${plural(vs.length, 'vídeo', 'vídeos')} neste curso</div><table class="tbl"><thead><tr><th>Disciplina / assunto</th><th>Vídeo</th><th>Status</th><th></th></tr></thead><tbody>${vs.map((v) => `<tr><td>${esc(v.disciplina)}<br><span class="muted small">${esc(v.assunto)}</span></td><td><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener noreferrer">${esc(v.titulo)}</a><br><span class="muted small">${esc(v.canal || '')}</span></td><td>${v.publicado ? '<span class="badge bok">Publicado</span>' : '<span class="badge">Oculto</span>'}</td><td class="adm-acts"><button type="button" class="btn-ghost btn-sm" data-pub="${v.id}" data-v="${v.publicado ? 0 : 1}">${v.publicado ? 'Ocultar' : 'Publicar'}</button><button type="button" class="btn-ghost btn-sm" data-del="${v.id}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
     $('avAdd').addEventListener('click', async () => { $('avMsg').textContent = 'Validando...'; try { await api('/admin/videos', { body: { acao: 'criar', assunto_id: $('avAss').value, url: $('avUrl').value.trim(), ordem: $('avOrd').value } }); renderAdmVideos(); } catch (e) { $('avMsg').textContent = e.message; } });
     $$('#admVideos [data-pub]').forEach((b) => b.addEventListener('click', async () => { await api('/admin/videos', { body: { acao: 'publicar', id: b.dataset.pub, publicado: b.dataset.v === '1' } }).catch((e) => alert(e.message)); renderAdmVideos(); }));
     $$('#admVideos [data-del]').forEach((b) => b.addEventListener('click', async () => { if (confirm('Excluir este vídeo?')) { await api('/admin/videos', { body: { acao: 'excluir', id: b.dataset.del } }).catch((e) => alert(e.message)); renderAdmVideos(); } }));
