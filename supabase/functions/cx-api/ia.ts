@@ -75,6 +75,14 @@ export function iaStatus() {
   };
 }
 const limite = (f: Funcao) => Number(env('IA_LIMITE_' + f.toUpperCase())) || LIMITE_PADRAO[f];
+// Quanto o aluno já usou de cada função de IA no período (dia ou semana, horário de Brasília).
+// deno-lint-ignore no-explicit-any
+export async function iaUsoAluno(db: any, uid: string) {
+  return await Promise.all((['chatx', 'redacao', 'transcricao', 'explicar'] as Funcao[]).map(async (f) => {
+    const { count } = await db.from('cx_ia_uso').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('funcao', f).eq('ok', true).gte('criado_em', inicioDoPeriodoBR(f));
+    return { funcao: f, usado: count ?? 0, limite: limite(f), periodo: PERIODO[f], disponivel: iaDisponivel(f) };
+  }));
+}
 function inicioDoPeriodoBR(f: Funcao) {
   const base = new Date(Date.now() - 3 * 3600e3); base.setUTCHours(0, 0, 0, 0);
   if (PERIODO[f] === 'semana') base.setUTCDate(base.getUTCDate() - ((base.getUTCDay() + 6) % 7)); // volta até a segunda-feira

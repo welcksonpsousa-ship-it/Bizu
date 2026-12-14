@@ -789,9 +789,20 @@ async function renderMeuResumo() {
   const box = $('mrLista'); box.innerHTML = ld();
   try {
     const ns = (await api('/notas')).notas.filter((n) => S.ass[n.assunto_id] && n.texto.trim());
-    box.innerHTML = ns.length ? ns.map((n) => `<div class="cob-tema-row link-row" data-ass="${n.assunto_id}"><span><strong>${esc(S.ass[n.assunto_id].nome)}</strong><br><span class="muted small">${esc(n.texto)}</span></span><span class="badge">${esc(S.ass[n.assunto_id].disciplina)}</span></div>`).join('') : emp('Você ainda não escreveu resumos neste curso');
+    box.innerHTML = ns.length ? ns.map((n) => `<div class="cob-tema-row link-row" data-ass="${n.assunto_id}"><span><strong>${esc(S.ass[n.assunto_id].nome)}</strong><br><span class="muted small">${esc(n.texto)}</span></span><span class="flex gap1 center"><span class="badge">${esc(S.ass[n.assunto_id].disciplina)}</span><button type="button" class="btn-ghost btn-sm" data-mrdel="${n.assunto_id}" aria-label="Excluir o resumo de ${esc(S.ass[n.assunto_id].nome)}">Excluir</button></span></div>`).join('')
+      : emp('Você ainda não escreveu nenhum resumo', 'Escolha a disciplina e o assunto nos filtros acima, escreva o seu resumo com as suas palavras e clique em Salvar. Ele aparece aqui para você revisar quando quiser.');
+    $$('#mrLista [data-mrdel]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); excluirResumo(b.dataset.mrdel); }));
     $$('#mrLista [data-ass]').forEach((el) => el.addEventListener('click', () => { const a = S.ass[el.dataset.ass]; selecionar(CASCATAS[2], a.disciplina_id, a.id); abrirResumo(); }));
   } catch (e) { box.innerHTML = emp(e.message); }
+}
+async function excluirResumo(id) {
+  const a = S.ass[id];
+  if (!id || !confirm(`Excluir o seu resumo de "${a ? a.nome : 'este assunto'}"? Essa ação não pode ser desfeita.`)) return;
+  try {
+    await api('/notas', { body: { assunto_id: id, excluir: true } });
+    if ($('mrAss').value === id) { $('mrTexto').value = ''; }
+    $('mrMsg').textContent = 'Resumo excluído'; renderMeuResumo();
+  } catch (e) { $('mrMsg').textContent = e.message; }
 }
 async function abrirResumo() {
   const id = $('mrAss').value;
@@ -800,6 +811,7 @@ async function abrirResumo() {
   $('mrTexto').value = '';
   try { const n = (await api('/notas?assunto_id=' + id)).nota; $('mrTexto').value = n ? n.texto : ''; } catch (e) {}
 }
+$('btnMrExcluir').addEventListener('click', () => excluirResumo($('mrAss').value));
 $('btnMrSalvar').addEventListener('click', async () => {
   try { await api('/notas', { body: { assunto_id: $('mrAss').value, texto: $('mrTexto').value } }); $('mrMsg').textContent = 'Salvo'; renderMeuResumo(); } catch (e) { $('mrMsg').textContent = e.message; }
 });
@@ -993,7 +1005,8 @@ function chatAdd(papel, texto, acoes) {
     const extra = []; const est = acoes.find((x) => x.tipo === 'estudar' && x.assunto_id);
     if (est && !acoes.some((x) => x.tipo === 'lei')) extra.push({ tipo: 'lei', rotulo: 'ABRIR LEI SECA', assunto_id: est.assunto_id });
     if (est && !acoes.some((x) => x.tipo === 'aula')) extra.push({ tipo: 'aula', rotulo: 'ABRIR AULA', assunto_id: est.assunto_id });
-    [...acoes, ...extra].forEach((ac) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost btn-sm'; b.textContent = ac.rotulo; b.addEventListener('click', () => chatAcao(ac)); w.appendChild(b); });
+    const vistos = new Set(); // nunca mostra o mesmo botão duas vezes
+    [...acoes, ...extra].filter((ac) => { const k = String(ac.rotulo).trim().toUpperCase(); if (vistos.has(k)) return false; vistos.add(k); return true; }).forEach((ac) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost btn-sm'; b.textContent = ac.rotulo; b.addEventListener('click', () => chatAcao(ac)); w.appendChild(b); });
     d.appendChild(w);
   }
   log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
@@ -1018,12 +1031,22 @@ async function chatEnviar(txt) {
   chatAdd('user', txt); const esp = chatAdd('x', 'Analisando seus dados...');
   try {
     const r = await api('/chatx', { body: { curso_id: S.curso.id, mensagem: txt, historico: CHAT.hist.slice(-6) } });
-    esp.remove(); chatAdd('x', r.texto, r.acoes);
+    esp.remove(); chatAdd('x', r.texto, r.acoes); chatLimites();
     CHAT.hist.push({ role: 'user', content: txt }, { role: 'assistant', content: r.texto });
   } catch (e) { esp.textContent = e.message || 'Não consegui responder agora.'; }
   CHAT.ocupado = false; $('chatSend').disabled = false; $('chatInp').focus();
 }
+// Mostra ao aluno quanto já usou da IA: Chat X 10 mensagens por dia; correção de redação 1 por semana.
+async function chatLimites() {
+  const el = $('chatLim'); if (!el) return;
+  try {
+    const l = (await api('/ia/limites')).limites || []; const g = (f) => l.find((x) => x.funcao === f);
+    const c = g('chatx'), r = g('redacao');
+    el.textContent = [c ? `Chat X: ${c.usado} de ${c.limite} mensagens com IA hoje (renova à meia-noite)` : '', r ? `Correção de redação: ${r.usado} de ${r.limite} nesta semana (renova na segunda-feira)` : ''].filter(Boolean).join(' · ');
+  } catch (e) { el.textContent = 'Limites: Chat X 10 mensagens por dia · correção de redação 1 por semana.'; }
+}
 function renderChatX() {
+  chatLimites();
   if (CHAT.curso !== S.curso.id) { CHAT.curso = S.curso.id; CHAT.hist = []; $('chatLog').innerHTML = ''; chatAdd('x', `Olá! Sou o Chat X, seu mentor no ${S.curso.nome}. Posso dizer o que estudar hoje, onde você mais erra, sua matéria mais fraca, suas revisões e montar seu plano ou cronograma — sempre com os seus dados reais. Como posso ajudar?`); }
   $('chatSug').innerHTML = CHAT_SUG.map((s) => `<button type="button" class="btn-ghost btn-sm">${esc(s)}</button>`).join('');
   $$('#chatSug button').forEach((b) => b.addEventListener('click', () => chatEnviar(b.textContent)));
@@ -1123,6 +1146,7 @@ $$('#notCard [data-not]').forEach((b) => b.addEventListener('click', () => {
 let RED = { id: null, tema_id: null, arquivo: null };
 const IA = { status: null };
 function renderRedacao() {
+  api('/ia/limites').then((d) => { const r = (d.limites || []).find((x) => x.funcao === 'redacao'); if (r && $('redLim')) $('redLim').textContent = `Correção de redação por IA: você usou ${r.usado} de ${r.limite} nesta semana (renova na segunda-feira).`; }).catch(() => {});
   const c = S.curso;
   if (!c) { $('redSub').textContent = 'Carregando o curso...'; return; } // curso ainda não carregado após o login
   $('redSub').textContent = `${c.nome} — escreva, guarde e acompanhe suas redações`;

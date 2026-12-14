@@ -4,7 +4,7 @@
 // apenas o que foi publicado. O conteúdo entra pelas rotas /admin/* (importação por
 // assunto, montagem de simulados e temas de redação), restritas a administradores.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { iaGerar, iaDisponivel, iaStatus, iaTestar, type Anexo } from './ia.ts';
+import { iaGerar, iaDisponivel, iaStatus, iaTestar, iaUsoAluno, type Anexo } from './ia.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -466,7 +466,7 @@ function respostaChatX(msg: string, D: any, curso: string) {
     const ds = D.disciplinas.filter((d: any) => d.tent >= 5).sort((x: any, y: any) => x.acerto - y.acerto);
     if (!ds.length) return { texto: 'Tenho poucas respostas por disciplina (mínimo 5 em cada). Responda mais questões para eu apontar sua matéria mais fraca.', acoes: [acao('treino', 'FAZER QUESTÕES', { modo: 'edital', qtd: 30 })], dados: false };
     const w = ds[0]; const aw = [...w.assuntos].filter((a: any) => a.tentativas >= 3).sort((x: any, y: any) => x.acerto_pct - y.acerto_pct)[0];
-    return { texto: `Sua matéria mais fraca hoje é ${w.nome}: ${w.acerto}% de acerto em ${w.tent} questões.${aw ? ` O pior assunto dela é ${aw.assunto} (${aw.acerto_pct}%).` : ''}\nRanking: ${ds.slice(0, 5).map((d: any) => `${d.nome} ${d.acerto}%`).join(' · ')}.`, acoes: [aw ? acao('estudar', 'REVISAR ASSUNTO', { assunto_id: aw.assunto_id }) : acao('treino', 'FAZER QUESTÕES', { modo: 'desempenho', qtd: 20 }), acao('treino', 'FAZER QUESTÕES', { modo: 'desempenho', qtd: 20 })], dados: true };
+    return { texto: `Sua matéria mais fraca hoje é ${w.nome}: ${w.acerto}% de acerto em ${w.tent} questões.${aw ? ` O pior assunto dela é ${aw.assunto} (${aw.acerto_pct}%).` : ''}\nRanking completo (da mais fraca para a mais forte):\n${ds.map((d: any, i: number) => `${i + 1}. ${d.nome}: ${d.acerto}% em ${d.tent} questões`).join('\n')}${D.disciplinas.length > ds.length ? `\n(${D.disciplinas.length - ds.length} disciplina(s) ainda com menos de 5 respostas ficam fora do ranking.)` : ''}`, acoes: [...(aw ? [acao('estudar', 'REVISAR ASSUNTO', { assunto_id: aw.assunto_id })] : []), acao('treino', 'FAZER QUESTÕES', { modo: 'desempenho', qtd: 20 })], dados: true };
   }
   if (tem('abaixo', 'nivel da prova', 'estou bem') || /\bmeta\b/.test(n)) {
     if (poucos) return { texto: faltaDados, acoes: [acao('treino', 'FAZER QUESTÕES', { modo: 'adaptativo', qtd: 20 })], dados: false };
@@ -1208,6 +1208,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     }
 
     // ----- meu resumo (anotações do aluno) -----
+    // Limites de IA do aluno (Chat X por dia, redação por semana...), para mostrar na tela antes de usar.
+    if (path === '/ia/limites' && req.method === 'GET') return json({ limites: await iaUsoAluno(db, uid) });
     if (path === '/notas' && req.method === 'GET') {
       if (uuidOk(q.get('assunto_id'))) {
         const { data } = await db.from('cx_notas').select('texto,atualizado_em').eq('user_id', uid).eq('assunto_id', q.get('assunto_id')).maybeSingle();
@@ -1218,6 +1220,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     }
     if (path === '/notas' && req.method === 'POST') {
       if (!uuidOk(body.assunto_id)) return fail('Assunto inválido');
+      if (body.excluir === true) { await db.from('cx_notas').delete().eq('user_id', uid).eq('assunto_id', body.assunto_id); return json({ ok: true, excluida: true }); }
       await db.from('cx_notas').upsert({ user_id: uid, assunto_id: body.assunto_id, texto: String(body.texto ?? '').slice(0, 50000), atualizado_em: new Date().toISOString() });
       return json({ ok: true });
     }

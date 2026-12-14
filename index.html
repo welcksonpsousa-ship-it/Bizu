@@ -434,7 +434,7 @@
           <div class="fgroup"><label for="mrDisc">Disciplina</label><select id="mrDisc"></select></div>
           <div class="fgroup"><label for="mrAss">Assunto</label><select id="mrAss"></select></div>
         </div>
-        <div class="card mb2 hidden" id="mrEditor"><textarea id="mrTexto" rows="12" placeholder="Escreva seu resumo deste assunto"></textarea><div class="flex gap1 mt2 center"><button type="button" class="btn-blue" id="btnMrSalvar">Salvar</button><span class="muted small" id="mrMsg"></span></div></div>
+        <div class="card mb2 hidden" id="mrEditor"><textarea id="mrTexto" rows="12" placeholder="Escreva seu resumo deste assunto"></textarea><div class="flex gap1 mt2 center"><button type="button" class="btn-blue" id="btnMrSalvar">Salvar</button><button type="button" class="btn-ghost" id="btnMrExcluir">Excluir resumo</button><span class="muted small" id="mrMsg"></span></div></div>
         <div class="card"><div class="card-title">Resumos já escritos</div><div id="mrLista"></div></div>
       </section>
 
@@ -508,6 +508,7 @@
           <div class="chat-sug" id="chatSug"></div>
           <form class="chat-form" id="chatForm" autocomplete="off"><input id="chatInp" maxlength="1000" placeholder="Pergunte: o que estudar hoje? onde mais erro? tenho 2 horas..." aria-label="Mensagem para o Chat X"><button type="submit" class="btn-blue" id="chatSend">Enviar</button></form>
           <div class="muted small">O Chat X usa apenas os seus dados reais; quando não tiver informação suficiente, ele avisa em vez de inventar.</div>
+          <div class="muted small mt1" id="chatLim" role="status">Limites: Chat X 10 mensagens por dia · correção de redação 1 por semana.</div>
         </div>
       </section>
 
@@ -538,6 +539,7 @@
       <!-- REDAÇÃO -->
       <section id="v-redacao" class="view">
         <div class="view-hdr"><div><h1 class="view-title">Redação</h1><div class="view-sub" id="redSub"></div></div></div>
+        <p class="muted small mb2" id="redLim" role="status">Correção de redação por IA: 1 por semana (renova na segunda-feira).</p>
         <div class="tabs" role="tablist" id="redTabs">
           <button type="button" class="tab on" data-rt="escrever" role="tab">Escrever</button>
           <button type="button" class="tab" data-rt="temas" role="tab">Temas propostos</button>
