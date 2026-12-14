@@ -1082,3 +1082,12 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
 @keyframes cxgira{to{transform:rotate(360deg)}}
 .mat-mais{display:flex;justify-content:center;margin:16px 0}
 .mat-mais:empty{display:none}
+/* Central Administrativa: tabelas e abas nunca estouram a largura da tela (rolam dentro do cartão) */
+#v-admin{min-width:0;max-width:100%}
+#v-admin .card{min-width:0;max-width:100%}
+#v-admin .tbl-wrap,#v-admin .card:has(> .tbl),#v-admin .card:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+#v-admin .tbl td{overflow-wrap:anywhere}
+#v-admin .tbl td.small,#v-admin .tbl td .btn-sm{white-space:nowrap}
+#admTabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+#admTabs .tab{flex:0 0 auto}
+#v-admin .qmeta{flex-wrap:wrap}

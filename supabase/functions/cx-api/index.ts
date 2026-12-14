@@ -1748,6 +1748,12 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         }
         const sum = (f: (c: any) => number) => Object.values(out.cursos).reduce((a: number, c: any) => a + f(c), 0);
         out.totais = { total: sum((c) => c.total), reais: sum((c) => c.reais), autorais: sum((c) => c.autorais), revisao: sum((c) => c.sem_classificacao), desatualizadas: sum((c) => c.desatualizadas), duplicadas_possiveis: sum((c) => c.duplicadas_possiveis) };
+        // Total geral = soma de TODOS os cursos, mesmo quando a tela pediu um curso só (antes repetia o total do curso aberto).
+        if (curso) {
+          const conta = async (c: string, tipo?: string) => { let qb = porCurso(db.from('cx_questoes').select('id' + JOIN_CURSO, { count: 'exact', head: true }), c); if (tipo) qb = qb.eq('tipo', tipo); const { count } = await qb; return count ?? 0; };
+          const ts = await Promise.all(['pm-sp-soldado', 'gcm-geral'].map(async (c) => ({ curso: c, total: await conta(c), reais: await conta(c, 'real'), autorais: await conta(c, 'autoral') })));
+          out.totais = { ...out.totais, total: ts.reduce((a, x) => a + x.total, 0), reais: ts.reduce((a, x) => a + x.reais, 0), autorais: ts.reduce((a, x) => a + x.autorais, 0), por_curso: ts };
+        }
         return json(out);
       }
       if (path === '/admin/banco/revisao') {
