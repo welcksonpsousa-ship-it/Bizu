@@ -26,7 +26,7 @@ function emp(txt, sub) { return `<div class="empty"><div class="empty-icon"></di
 function ld(t) { return `<div style="padding:16px;color:var(--text-2);display:flex;align-items:center;gap:8px"><div class="ldots"><span></span><span></span><span></span></div>${t ? `<span>${esc(t)}</span>` : ''}</div>`; }
 // Esqueleto de carregamento: mostra a forma do conteúdo em vez de só o texto
 // "Carregando..." nas telas lentas (Cronograma, Aulas, Simulados, Temas, Chat X).
-function skel(n) { let h = '<div style="padding:16px" aria-hidden="true"><div class="skel skel-lg"></div>'; for (let i = 0; i < (n || 3); i++) h += '<div class="skel"></div>'; return h + '</div>'; }
+function skel(n) { let h = '<div style="padding:16px" aria-hidden="true"><div class="skel skel-lg"></div>'; for (let i = 0; i < Math.min(n || 3, 3); i++) h += '<div class="skel"></div>'; return h + '</div>'; }
 // Plural correto: plural(1, 'questão', 'questões') -> '1 questão'; plural(3, ...) -> '3 questões'.
 const plural = (n, um, varios) => `${Number(n || 0).toLocaleString('pt-BR')} ${Number(n) === 1 ? um : varios}`;
 const EM_PREPARO = 'Conteúdo em preparação';
@@ -619,21 +619,48 @@ async function renderMaterial(tipo) {
       if (sem.length) avisoSub += `<p class="muted small mat-aviso-sub">Ainda não há apostila ${sem.length === 1 ? 'desta matéria' : 'destas matérias'} — em produção: <strong>${esc(sem.map((d) => d.nome).join(' · '))}</strong>.</p>`;
     }
     if (tipo === 'flashcard') {
-      box.innerHTML = `<div class="card fc-leitner mb2"><div><div class="card-title">Revisão espaçada (caixas de Leitner)</div><div class="muted small" id="fcResumo">Carregando...</div></div><button type="button" class="btn-blue btn-sm" id="btnFcRevisar" disabled>Revisar agora</button></div>` + avisoSub + `<div class="res-grid" id="fcGrid">${itens.map((f) => `<div class="fccard" tabindex="0"><span class="badge">${esc(S.ass[f.assunto_id]?.nome || '')}</span><div class="fcfront">${esc(f.conteudo.pergunta || f.titulo)}</div><div class="fcback">${esc(f.conteudo.resposta || '')}</div></div>`).join('')}</div>`;
-      $$('#fcGrid .fccard').forEach((c) => c.addEventListener('click', () => c.classList.toggle('flip')));
+      box.innerHTML = `<div class="card fc-leitner mb2"><div><div class="card-title">Revisão espaçada (caixas de Leitner)</div><div class="muted small" id="fcResumo">Carregando...</div></div><button type="button" class="btn-blue btn-sm" id="btnFcRevisar" disabled>Revisar agora</button></div>` + avisoSub + `<div class="res-grid" id="fcGrid"></div><div id="matMais" class="mat-mais"></div>`;
+      paginar(itens, 48, (f) => `<div class="fccard" tabindex="0"><span class="badge">${esc(S.ass[f.assunto_id]?.nome || '')}</span><div class="fcfront">${esc(f.conteudo.pergunta || f.titulo)}</div><div class="fcback">${esc(f.conteudo.resposta || '')}</div></div>`,
+        $('fcGrid'), (c) => c.addEventListener('click', () => c.classList.toggle('flip')), 'cartões');
       fcLeitnerBarra(seq);
       return;
     }
     const aberto = !!$('matlAss').value;
     let ultDisc = '';
-    box.innerHTML = avisoSub + itens.map((m) => { const cab = jur && !sd.value && S.ass[m.assunto_id] && S.ass[m.assunto_id].disciplina !== ultDisc ? `<h2 class="jur-disc">${esc((ultDisc = S.ass[m.assunto_id].disciplina))}</h2>` : ''; return cab + (() => { const a = S.ass[m.assunto_id]; return `<details class="card mat-item"${aberto ? ' open' : ''}><summary><span class="card-title">${esc(m.titulo)}</span><span class="muted small">${esc(a ? a.disciplina + ' › ' + a.nome : '')}</span>${selo(m)}${seloSo(m)}</summary><div class="mat-corpo">${tipo === 'aula' ? `<div class="vid-box" data-ass="${m.assunto_id}" data-mat="${m.id}"></div>` : ''}${corpoMaterial(m)}</div></details>`; })(); }).join('');
-    if (tipo === 'aula') {
-      for (const k in VID_CACHE) delete VID_CACHE[k];
-      $$('#matlLista details.mat-item').forEach((d) => { const vb = $$('.vid-box', d)[0]; const go = () => { if (vb.dataset.ok) return; vb.dataset.ok = '1'; carregarVideos(vb); }; if (d.open) go(); d.addEventListener('toggle', () => { if (d.open) go(); }); });
-    }
+    if (tipo === 'aula') for (const k in VID_CACHE) delete VID_CACHE[k];
+    // Lista paginada (30 por vez) e corpo do material montado só quando o aluno abre o item: a tela abre rápido mesmo com centenas de itens.
+    box.innerHTML = avisoSub + '<div id="matItens"></div><div id="matMais" class="mat-mais"></div>';
+    paginar(itens, 30, (m) => { const cab = jur && !sd.value && S.ass[m.assunto_id] && S.ass[m.assunto_id].disciplina !== ultDisc ? `<h2 class="jur-disc">${esc((ultDisc = S.ass[m.assunto_id].disciplina))}</h2>` : ''; const a = S.ass[m.assunto_id];
+      return cab + `<details class="card mat-item" data-mid="${esc(m.id)}"${aberto ? ' open' : ''}><summary><span class="card-title">${esc(m.titulo)}</span><span class="muted small">${esc(a ? a.disciplina + ' › ' + a.nome : '')}</span>${selo(m)}${seloSo(m)}</summary><div class="mat-corpo"></div></details>`; },
+      $('matItens'), (d) => {
+        if (!d.matches('details.mat-item')) return;
+        const m = itens.find((x) => String(x.id) === d.dataset.mid); if (!m) return;
+        const enche = () => {
+          if (d.dataset.ok) return; d.dataset.ok = '1';
+          d.querySelector('.mat-corpo').innerHTML = (tipo === 'aula' ? `<div class="vid-box" data-ass="${m.assunto_id}" data-mat="${m.id}"></div>` : '') + corpoMaterial(m);
+          const vb = d.querySelector('.vid-box'); if (vb) carregarVideos(vb);
+        };
+        if (d.open) enche(); d.addEventListener('toggle', () => { if (d.open) enche(); });
+      }, 'itens');
   } catch (e) { if (seq === S.matSeq) box.innerHTML = emp(e.message); }
 }
 
+
+// Mostra a lista aos poucos: 'n' por vez, com o botão "Mostrar mais" no fim (Lei Seca, Flashcards, Aulas...).
+function paginar(itens, n, html, alvo, ligar, nome) {
+  let pos = 0; const mais = $('matMais');
+  const passo = () => {
+    const fim = Math.min(itens.length, pos + n);
+    const antes = alvo.children.length;
+    alvo.insertAdjacentHTML('beforeend', itens.slice(pos, fim).map(html).join(''));
+    [...alvo.children].slice(antes).forEach((el) => ligar && ligar(el));
+    pos = fim;
+    const rest = itens.length - pos;
+    mais.innerHTML = rest > 0 ? `<button type="button" class="btn-ghost">Mostrar mais ${Math.min(n, rest)} (${plural(rest, nome === 'cartões' ? 'restante' : 'restante', 'restantes')} de ${itens.length.toLocaleString('pt-BR')})</button>` : '';
+    const b = mais.querySelector('button'); if (b) b.addEventListener('click', passo);
+  };
+  passo();
+}
 
 /* ---------------- FLASHCARDS: revisão espaçada (caixas de Leitner) ---------------- */
 // Caixa 1 a 5; o cartão volta em 1, 3, 7, 14 e 30 dias. "Lembrei" sobe uma caixa; "Não lembrei" volta para a 1.

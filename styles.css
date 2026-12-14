@@ -1080,3 +1080,5 @@ body.leitor-aberto{overflow:hidden}
 html.cx-sess #gate{display:none!important}
 html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid rgba(255,255,255,.15);border-top-color:var(--primary,#0f8a5f);border-radius:50%;animation:cxgira .8s linear infinite;z-index:9}
 @keyframes cxgira{to{transform:rotate(360deg)}}
+.mat-mais{display:flex;justify-content:center;margin:16px 0}
+.mat-mais:empty{display:none}
