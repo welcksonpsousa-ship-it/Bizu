@@ -27,6 +27,8 @@ function ld(t) { return `<div style="padding:16px;color:var(--text-2);display:fl
 // Esqueleto de carregamento: mostra a forma do conteúdo em vez de só o texto
 // "Carregando..." nas telas lentas (Cronograma, Aulas, Simulados, Temas, Chat X).
 function skel(n) { let h = '<div style="padding:16px" aria-hidden="true"><div class="skel skel-lg"></div>'; for (let i = 0; i < (n || 3); i++) h += '<div class="skel"></div>'; return h + '</div>'; }
+// Plural correto: plural(1, 'questão', 'questões') -> '1 questão'; plural(3, ...) -> '3 questões'.
+const plural = (n, um, varios) => `${Number(n || 0).toLocaleString('pt-BR')} ${Number(n) === 1 ? um : varios}`;
 const EM_PREPARO = 'Conteúdo em preparação';
 const EM_PREPARO_SUB = 'Nesta primeira etapa o Bizu do Concurseiro X tem apenas a estrutura do edital. O material será publicado aqui assim que estiver pronto.';
 
@@ -51,7 +53,7 @@ function mostrarAcessoBloqueado(msg) {
   $('acessoBloqMsg').textContent = msg || 'Seu acesso está encerrado. Procure o administrador.';
   $('acessoBloq').classList.remove('hidden');
 }
-$('btnAcessoSair').addEventListener('click', () => { api('/logout', { method: 'POST' }).catch(() => {}).finally(() => location.reload()); });
+$('btnAcessoSair').addEventListener('click', () => { lsSet('cx-sess', '0'); api('/logout', { method: 'POST' }).catch(() => {}).finally(() => location.reload()); });
 $('btnAcessoConta').addEventListener('click', () => { $('acessoBloq').classList.add('hidden'); showView('conta'); });
 $('btnBannerSenha').addEventListener('click', () => { showView('conta'); setTimeout(() => $('contaSenhaAtual').focus(), 200); });
 const cq = () => 'curso=' + encodeURIComponent(S.curso ? S.curso.id : '');
@@ -150,12 +152,13 @@ $('btnWaitlist').addEventListener('click', async () => {
   } catch (e) { el.textContent = ''; }
 })();
 renderPlanos();
-$('btnLogout').addEventListener('click', () => { api('/logout', { method: 'POST' }).catch(() => {}).finally(() => location.reload()); });
+$('btnLogout').addEventListener('click', () => { lsSet('cx-sess', '0'); api('/logout', { method: 'POST' }).catch(() => {}).finally(() => location.reload()); });
 
 /* ---------------- INÍCIO ---------------- */
 async function iniciar() {
   const d = await api('/bootstrap');
   $('gate').style.display = 'none'; $('shell').classList.add('on');
+  lsSet('cx-sess', '1'); document.documentElement.classList.remove('cx-sess');
   S.cursos = d.cursos || []; S.admin = !!d.admin; S.perfil = d.profile || {}; S.email = d.profile?.email || '';
   S.metrics = d.metrics || {}; S.acesso = d.acesso || null;
   if (S.acesso && S.acesso.bloqueado) { mostrarAcessoBloqueado(S.acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : S.acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.' : 'Seu acesso ao Bizu do Concurseiro X terminou em ' + new Date(S.acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '. Procure o administrador para renovar. Seus dados e histórico foram preservados.'); return; }
@@ -170,6 +173,7 @@ async function iniciar() {
   await Promise.all([carregarEstrutura(), carregarDominio()]);
   cronRecuperar();
   aplicarPerfilPreparacao();
+  api('/revisoes?' + cq()).then((r) => badgeRev(r.total || 0)).catch(() => {});
   const v = (location.hash.match(/^#v=([\w-]+)/) || [])[1];
   showView(v && $('v-' + (v.startsWith('m-') ? 'material' : v)) ? v : S.view || 'painel'); // mantém a tela que o aluno abriu durante o carregamento
   if (d.curso_escolhido === false && S.cursos.length > 1) escolherCurso();
@@ -233,6 +237,7 @@ async function trocarCurso(id) {
   S.carregando = carregarEstrutura();
   try { await S.carregando; } finally { S.carregando = null; }
   showView(S.view.startsWith('assunto') ? 'materias' : S.view);
+  api('/revisoes?' + cq()).then((r) => badgeRev(r.total || 0)).catch(() => badgeRev(0));
 }
 
 /* ---------------- NAVEGAÇÃO ---------------- */
@@ -776,8 +781,9 @@ $('btnMrSalvar').addEventListener('click', async () => {
 let QF = null;
 const subNome = (q) => { const as = S.ass[q.assunto_id]; const s = as && q.subassunto_id ? as.subassuntos.find((x) => x.id === q.subassunto_id) : null; return s ? s.nome : ''; };
 async function renderQuestoes() {
-  $('qContainer').innerHTML = emp('Escolha a matéria e clique em Começar, ou use um dos treinos rápidos');
-  $('qInfo').textContent = ''; $('trDesc').textContent = '';
+  const tr = treinoLer();
+  if (tr) mostrarLote(tr.questoes, tr.info, tr.desc, '', tr.resp); // continua o treino que estava aberto antes de recarregar
+  else { $('qContainer').innerHTML = emp('Escolha a matéria e clique em Começar, ou use um dos treinos rápidos'); $('qInfo').textContent = ''; $('trDesc').textContent = ''; }
   try { QF = await api('/questoes/filtros?' + cq()); } catch (e) { QF = null; }
   const op = (m, vazio, ord) => `<option value="">${vazio}</option>` + Object.keys(m || {}).sort(ord).map((k) => `<option value="${esc(k)}">${esc(k)} (${m[k]})</option>`).join('');
   const sel = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some((o) => o.value === v)) $(id).value = v; };
@@ -806,21 +812,30 @@ async function buscarQuestoes() {
   const box = $('qContainer'); box.innerHTML = ld('Buscando...'); $('trDesc').textContent = '';
   try {
     const r = await api('/questoes?limit=' + $('qQtd').value + '&' + paramsQ().join('&'));
-    $('qInfo').textContent = `${r.candidatas} questão(ões) disponíveis com estes filtros · exibindo ${r.questoes.length} · banca-alvo do curso: ${r.banca_alvo || '—'}`;
-    box.innerHTML = r.questoes.length ? r.questoes.map(qCard).join('') : emp('Nenhuma questão publicada para este filtro', 'Tente remover algum filtro ou use “Todos os níveis”.');
-    ligarQuestoes(box);
+    mostrarLote(r.questoes, `${plural(r.candidatas, 'questão disponível', 'questões disponíveis')} com estes filtros · exibindo ${r.questoes.length} · banca-alvo do curso: ${r.banca_alvo || '—'}`, '',
+      emp('Nenhuma questão publicada para este filtro', 'Tente remover algum filtro ou use “Todos os níveis”.'));
   } catch (e) { box.innerHTML = emp(e.message); }
 }
 $('btnTreino').addEventListener('click', async () => {
   const box = $('qContainer'); box.innerHTML = ld('Montando seu treino...'); $('trDesc').textContent = '';
   try {
     const r = await api('/treino?modo=' + $('trModo').value + '&qtd=' + $('trQtd').value + '&' + [filtroQS(CASCATAS[0]), ...(($('qCompat').value ? ['compat=' + $('qCompat').value] : []))].join('&'));
-    $('trDesc').textContent = r.descricao + (r.aviso ? ' — ' + r.aviso : '');
-    $('qInfo').textContent = `Treino com ${r.questoes.length} questões (de ${r.candidatas} candidatas) · banca-alvo: ${r.banca_alvo || '—'}`;
-    box.innerHTML = r.questoes.length ? r.questoes.map(qCard).join('') : emp('Nenhuma questão disponível para este objetivo', 'Tente outro objetivo de treino.');
-    ligarQuestoes(box);
+    mostrarLote(r.questoes, `Treino com ${plural(r.questoes.length, 'questão', 'questões')} (de ${plural(r.candidatas, 'candidata', 'candidatas')}) · banca-alvo: ${r.banca_alvo || '—'}`, r.descricao + (r.aviso ? ' — ' + r.aviso : ''),
+      emp('Nenhuma questão disponível para este objetivo', 'Tente outro objetivo de treino.'));
   } catch (e) { box.innerHTML = emp(e.message); }
 });
+// Treino em andamento guardado na aba (sessionStorage): sobrevive ao recarregar a página.
+const TREINO_K = 'cx-treino';
+function treinoLer() { try { const x = JSON.parse(sessionStorage.getItem(TREINO_K) || 'null'); return x && S.curso && x.curso === S.curso.id ? x : null; } catch (e) { return null; } }
+function treinoGravar(x) { try { if (x) sessionStorage.setItem(TREINO_K, JSON.stringify(x)); else sessionStorage.removeItem(TREINO_K); } catch (e) {} }
+function mostrarLote(qs, info, desc, vazio, resp) {
+  const box = $('qContainer');
+  $('qInfo').textContent = info || ''; $('trDesc').textContent = desc || '';
+  box.innerHTML = qs.length ? qs.map(qCard).join('') : vazio;
+  ligarQuestoes(box);
+  treinoGravar(qs.length ? { curso: S.curso && S.curso.id, info, desc, questoes: qs, resp: resp || {} } : null);
+  Object.entries(resp || {}).forEach(([id, x]) => { const card = box.querySelector(`.qcard[data-q="${id}"]`); if (card) aplicarResposta(card, x.i, x.r); });
+}
 function qCard(q) {
   const a = S.ass[q.assunto_id], real = q.tipo === 'real', sub = subNome(q);
   const i = (q.enunciado || '').lastIndexOf('\n\n— — —\n');
@@ -850,6 +865,26 @@ function ligarQuestoes(box) {
       $$('.opcao', card).forEach((x) => { x.disabled = true; });
       try {
         const r = await api('/responder', { body: { questao_id: card.dataset.q, resposta: +b.dataset.i } });
+        aplicarResposta(card, +b.dataset.i, r);
+        // XP e números do painel atualizam na hora, sem recarregar a página
+        const m = S.metrics || (S.metrics = {});
+        const n0 = m.questions || 0, ac0 = Math.round(((m.accuracy || 0) / 100) * n0);
+        m.questions = n0 + 1; m.accuracy = ((ac0 + (r.correta ? 1 : 0)) / m.questions) * 100;
+        if (typeof r.xp === 'number') { m.xp = r.xp; if (r.nivel) m.nivel = r.nivel; } else m.xp = (m.xp || 0) + (r.correta ? 10 : 2);
+        $('xpPill').textContent = m.xp + ' XP';
+        const tr = treinoLer(); if (tr && box.id === 'qContainer' && tr.questoes.some((q) => q.id === card.dataset.q)) { tr.resp[card.dataset.q] = { i: +b.dataset.i, r }; treinoGravar(tr); }
+      } catch (e) { alert(e.message); $$('.opcao', card).forEach((x) => { x.disabled = false; }); }
+    }));
+    const bc = $$('.btn-com', card)[0]; if (bc) bc.addEventListener('click', () => alternarComentarios(card, bc));
+    const sv = $$('.btn-salvar', card)[0];
+    sv.addEventListener('click', () => { const rem = sv.textContent.startsWith('Remover'); api('/questoes/salvar', { body: { questao_id: card.dataset.q, salvar: rem ? false : true } }).then(() => { sv.textContent = rem ? 'Salvar questão' : 'Remover dos salvos'; }).catch((er) => alert(er.message)); });
+  });
+}
+// Mostra o gabarito e o comentário de uma questão respondida (também ao restaurar o treino depois de recarregar).
+function aplicarResposta(card, marcada, r) {
+  {
+        $$('.opcao', card).forEach((x) => { x.disabled = true; });
+        const b = $$('.opcao', card)[marcada] || $$('.opcao', card)[0];
         $$('.opcao', card)[r.gabarito].classList.add('certa'); if (!r.correta) b.classList.add('errada');
         const g = $$('.gab-box', card)[0];
         const ex = [r.lei_relacionada ? `Lei relacionada: ${esc(r.lei_relacionada)}` : '', r.juris_relacionada ? `Jurisprudência: ${esc(r.juris_relacionada)}` : '', r.legislacao_considerada ? `Legislação considerada: ${esc(r.legislacao_considerada)}` : ''].filter(Boolean);
@@ -857,12 +892,7 @@ function ligarQuestoes(box) {
         if (!r.correta) g.insertAdjacentHTML('beforeend', `<div class="expl"><button type="button" class="btn-blue btn-sm btn-explicar" data-r="${+b.dataset.i}">EXPLICAR POR QUE ERREI</button><div class="expl-box hidden" role="status" aria-live="polite"></div></div>`);
         g.classList.remove('hidden');
         const be = $$('.btn-explicar', g)[0]; if (be) be.addEventListener('click', () => explicarErro(card, be));
-      } catch (e) { alert(e.message); $$('.opcao', card).forEach((x) => { x.disabled = false; }); }
-    }));
-    const bc = $$('.btn-com', card)[0]; if (bc) bc.addEventListener('click', () => alternarComentarios(card, bc));
-    const sv = $$('.btn-salvar', card)[0];
-    sv.addEventListener('click', () => { const rem = sv.textContent.startsWith('Remover'); api('/questoes/salvar', { body: { questao_id: card.dataset.q, salvar: rem ? false : true } }).then(() => { sv.textContent = rem ? 'Salvar questão' : 'Remover dos salvos'; }).catch((er) => alert(er.message)); });
-  });
+  }
 }
 
 /* ---------------- EXPLICAR POR QUE ERREI (IA, só com os dados da questão) ---------------- */
@@ -1928,7 +1958,7 @@ window.showView = showView; window.estudarNoCronometro = estudarNoCronometro;
 if (location.hash.includes('type=recovery') && location.hash.includes('access_token')) {
   $('loginPanel').classList.add('hidden'); $('resetPanel').classList.remove('hidden');
 } else {
-  api('/session').then(() => iniciar()).catch(() => {});
+  api('/session').then(() => iniciar()).catch(() => { lsSet('cx-sess', '0'); document.documentElement.classList.remove('cx-sess'); });
 }
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 

@@ -961,14 +961,15 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       const correta = Number(body.resposta) === qt.gabarito;
       await db.from('cx_tentativas').insert({ user_id: uid, questao_id: qt.id, resposta: Number(body.resposta), correta });
       const { data: p } = await db.from('cx_perfis').select('xp').eq('user_id', uid).maybeSingle();
-      await db.from('cx_perfis').upsert({ user_id: uid, xp: (p?.xp ?? 0) + (correta ? 10 : 2) }, { onConflict: 'user_id' });
+      const xpNovo = (p?.xp ?? 0) + (correta ? 10 : 2);
+      await db.from('cx_perfis').upsert({ user_id: uid, xp: xpNovo }, { onConflict: 'user_id' });
       const hoje = hojeISO();
       await db.from('cx_revisoes').upsert([
         { user_id: uid, assunto_id: qt.assunto_id, tipo: '24h', vence_em: addDias(hoje, 1) },
         { user_id: uid, assunto_id: qt.assunto_id, tipo: '7dias', vence_em: addDias(hoje, 7) },
         { user_id: uid, assunto_id: qt.assunto_id, tipo: '30dias', vence_em: addDias(hoje, 30) },
       ], { onConflict: 'user_id,assunto_id,tipo', ignoreDuplicates: true });
-      return json({ correta, gabarito: qt.gabarito, comentario: qt.comentario, lei_relacionada: qt.lei_relacionada, juris_relacionada: qt.juris_relacionada, legislacao_considerada: qt.legislacao_considerada, tipo: qt.tipo, origem: qt.origem, fonte: qt.fonte });
+      return json({ correta, xp: xpNovo, nivel: nivelDe(xpNovo), gabarito: qt.gabarito, comentario: qt.comentario, lei_relacionada: qt.lei_relacionada, juris_relacionada: qt.juris_relacionada, legislacao_considerada: qt.legislacao_considerada, tipo: qt.tipo, origem: qt.origem, fonte: qt.fonte });
     }
     // ----- "Explicar por que errei": a IA explica o erro SÓ com os dados já cadastrados da questão (nada é gravado como material) -----
     if (path === '/questoes/explicar' && req.method === 'POST') {
