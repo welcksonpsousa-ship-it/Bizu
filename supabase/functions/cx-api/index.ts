@@ -78,7 +78,15 @@ async function getUser(req: Request, ck: Ck, limpar = true) {
   setSession(ck, data.session);
   return data.user;
 }
-const ehAdmin = (u: { email?: string }) => ADMIN_EMAILS.includes((u.email ?? '').toLowerCase());
+// Admin só por papel explícito (tabela cx_papeis). O e-mail sozinho não dá acesso à administração.
+// ADMIN_EMAILS continua só como proteção: esses e-mails não podem ser usados por contas de aluno.
+async function ehAdmin(uid: string): Promise<boolean> {
+  return await emCache('papel:' + uid, async () => {
+    const { data, error } = await db.from('cx_papeis').select('papel').eq('user_id', uid).maybeSingle();
+    if (error) throw error;
+    return data?.papel === 'admin';
+  });
+}
 const nivelDe = (xp: number) => Math.floor(xp / 500) + 1;
 const hojeISO = (d = new Date()) => new Date(d.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10); // Brasília
 const addDias = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -335,8 +343,8 @@ async function gravarQuestoes(curso: string, lote: any[], padrao: any = {}) {
       assunto_id: a.id, subassunto_id: q.subassunto ? (a.subs[q.subassunto] ?? null) : null, enunciado: String(q.enunciado), opcoes: q.opcoes.map(String), gabarito: q.gabarito,
       comentario: q.comentario ?? null, banca: q.banca ?? padrao.banca ?? 'Bizu do Concurseiro X (inédita)', ano: q.ano ?? null, orgao: q.orgao ?? null,
       dificuldade: ['facil', 'media', 'dificil'].includes(q.dificuldade) ? q.dificuldade : null,
-      tipo: q.tipo === 'real' ? 'real' : 'autoral', cargo: q.cargo ?? CARGO_CURSO[curso] ?? null, banca_ref: q.banca_ref ?? BANCA_ALVO[curso] ?? null, concurso: q.concurso ?? null,
-      numero_questao: q.numero_questao ?? null, nivel: NIVEIS.includes(q.nivel) ? q.nivel : 'Médio', nivel_compat: ['Compatível', 'Abaixo', 'Acima'].includes(q.nivel_compat) ? q.nivel_compat : 'Compatível',
+      tipo: q.tipo === 'real' || /quest[aã]o real/i.test(String(q.origem ?? '')) ? 'real' : 'autoral', cargo: q.cargo ?? CARGO_CURSO[curso] ?? null, banca_ref: q.banca_ref ?? BANCA_ALVO[curso] ?? null, concurso: q.concurso ?? null,
+      numero_questao: q.numero_questao ?? null, nivel: NIVEIS.includes(q.nivel) ? q.nivel : 'Médio', nivel_compat: q.nivel === 'Superior' || (curso === 'pm-sp-soldado' && q.opcoes.length !== 5) ? 'Acima' : ['Compatível', 'Abaixo', 'Acima'].includes(q.nivel_compat) ? q.nivel_compat : 'Compatível',
       fonte: q.fonte ?? null, origem: q.origem ?? null, arquivo_id: q.arquivo_id ?? null, lei_relacionada: q.lei_relacionada ?? null, juris_relacionada: q.juris_relacionada ?? null,
       legislacao_considerada: q.legislacao_considerada ?? null, status, motivo_status: q.motivo_status ?? null, publicado: status === 'publicada' && q.publicado !== false, hash: h,
       imagens: limparImagens(q.imagens),
@@ -587,7 +595,7 @@ async function carregarAcesso(uid: string) {
   const situacao = data.situacao === 'suspenso' ? 'suspenso' : vencido ? 'expirado' : 'ativo';
   return { ...data, situacao, bloqueado, dias_restantes: exp !== null ? Math.ceil((exp - Date.now()) / 86400000) : null };
 }
-const acessoPublico = (a: any) => a ? { situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha, plano: a.plano ?? null, cancelamento_solicitado_em: a.cancelamento_solicitado_em ?? null } : null;
+const acessoPublico = (a: any) => a ? { situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha, plano: a.plano ?? null, cursos: Array.isArray(a.cursos) && a.cursos.length ? a.cursos : null, cancelamento_solicitado_em: a.cancelamento_solicitado_em ?? null } : null;
 const somarMeses = (base: Date, n: number) => { const d = new Date(base.getTime()); const dia = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); const ult = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(dia, ult)); return d; };
 
 // ---------- perfil do aluno ----------
@@ -690,9 +698,10 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     if (path === '/public/stats' && req.method === 'GET') {
       try {
         const [q, s, a] = await Promise.all([
-          db.from('cx_questoes').select('id', { count: 'exact', head: true }),
+          // Só o que o aluno realmente vê: questões publicadas e apostilas publicadas (inclui as compartilhadas entre cursos).
+          db.from('cx_questoes').select('id', { count: 'exact', head: true }).eq('publicado', true).eq('status', 'publicada'),
           db.from('cx_simulados_drive').select('id', { count: 'exact', head: true }),
-          db.from('cx_materiais').select('id', { count: 'exact', head: true }).eq('tipo', 'pdf').eq('publicado', true),
+          db.from('cx_apostilas').select('id', { count: 'exact', head: true }).not('publicado_em', 'is', null),
         ]);
         return json({ questoes: q.count ?? 0, simulados: s.count ?? 0, apostilas: a.count ?? 0 });
       } catch (e) { return fail('Não foi possível carregar os números agora.', 500); }
@@ -702,7 +711,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     const user = await getUser(req, ck, path === '/session');
     if (!user) return fail('Sessão expirada. Entre novamente.', 401);
     const uid = user.id;
-    const admin = ehAdmin(user);
+    const admin = await ehAdmin(uid);
     // Validade de acesso: aplicada aqui, no backend, a todas as rotas protegidas (admin nunca é bloqueado).
     const acesso = admin ? null : await carregarAcesso(uid);
     if (acesso?.bloqueado && !ROTAS_LIVRES_SEM_ACESSO.includes(path)) {
@@ -712,6 +721,9 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`;
       return json({ error: true, codigo: 'acesso_expirado', message: msg, acesso: acessoPublico(acesso) }, 403);
     }
+    // Cursos do plano: NULL/vazio = todos. Aluno não acessa curso fora da assinatura (admin vê tudo).
+    const cursosPlano: string[] | null = !admin && Array.isArray(acesso?.cursos) && acesso.cursos.length ? acesso.cursos : null;
+    const cursoNegado = (c: unknown) => !!cursosPlano && typeof c === 'string' && c !== '' && !cursosPlano.includes(c);
 
     if (path === '/session') return json({ user: { id: uid, email: user.email }, admin, acesso: acessoPublico(acesso) });
 
@@ -725,7 +737,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       // Uma só fonte para o acerto: o Painel usa as mesmas tentativas do curso
       // selecionado que a tela de Desempenho (antes o Painel contava todos os
       // cursos juntos e os números não batiam entre as telas).
-      const cursoAtual = perfil?.curso_id ?? null;
+      const cursosVisiveis = (cursos ?? []).filter((c: any) => !cursoNegado(c.id));
+      const cursoAtual = perfil?.curso_id && !cursoNegado(perfil.curso_id) ? perfil.curso_id : null;
       let tentCurso = tent ?? [];
       if (cursoAtual) {
         const ids = new Set((await assuntosDoCurso(cursoAtual)).map((a: any) => a.id));
@@ -735,9 +748,9 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       const xp = perfil?.xp ?? 0;
       return json({
         profile: { full_name: perfil?.nome ?? (user.user_metadata as any)?.full_name ?? null, email: user.email },
-        curso_id: perfil?.curso_id ?? cursos?.[0]?.id ?? null,
-        curso_escolhido: !!perfil?.curso_id,
-        cursos: cursos ?? [], admin, acesso: acessoPublico(acesso),
+        curso_id: (perfil?.curso_id && !cursoNegado(perfil.curso_id) ? perfil.curso_id : null) ?? cursosVisiveis[0]?.id ?? null,
+        curso_escolhido: !!perfil?.curso_id && !cursoNegado(perfil.curso_id),
+        cursos: cursosVisiveis, admin, acesso: acessoPublico(acesso),
         metrics: { questions: total, accuracy: total ? (acertos / total) * 100 : 0, xp, nivel: nivelDe(xp) },
       });
     }
@@ -753,7 +766,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     }
     if (path === '/perfil' && req.method === 'POST') {
       const upd: any = { user_id: uid };
-      if (body.curso_id !== undefined) { if (!(await cursoValido(body.curso_id))) return fail('Curso inválido'); upd.curso_id = body.curso_id; }
+      if (body.curso_id !== undefined) { if (!(await cursoValido(body.curso_id))) return fail('Curso inválido'); if (cursoNegado(body.curso_id)) return fail('Seu plano não inclui este curso.', 403); upd.curso_id = body.curso_id; }
       const r = limparPerfil(body); if (r.erro) return fail(r.erro);
       Object.assign(upd, r.upd, { atualizado_em: new Date().toISOString() });
       const { error } = await db.from('cx_perfis').upsert(upd, { onConflict: 'user_id' });
@@ -799,6 +812,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
 
     // ----- estrutura, busca -----
     const curso = q.get('curso') ?? body.curso_id ?? '';
+    if (cursoNegado(curso) || cursoNegado(body.curso_id)) return fail('Seu plano não inclui este curso.', 403);
     if (path === '/estrutura') {
       if (!(await cursoValido(curso))) return fail('Curso inválido');
       return json({ curso, disciplinas: await carregarEstrutura(curso), tipos: ['questoes', ...TIPOS_MATERIAL] });
@@ -1476,7 +1490,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         const { data: ja } = await db.from('cx_acessos').select('user_id').eq('user_id', uidNovo!).maybeSingle();
         if (!ja) {
           const agora = new Date(), fim = somarMeses(agora, meses);
-          const { error: ae } = await db.from('cx_acessos').insert({ user_id: uidNovo, papel: 'aluno', ativado_em: agora.toISOString(), expira_em: fim.toISOString(), situacao: 'ativo', trocar_senha: body.trocar_senha !== false,
+          const cursosNovo = Array.isArray(body.cursos) ? (await Promise.all(body.cursos.map(async (c: any) => ((await cursoValido(c)) ? String(c) : null)))).filter(Boolean) : [];
+          const { error: ae } = await db.from('cx_acessos').insert({ user_id: uidNovo, papel: 'aluno', ativado_em: agora.toISOString(), expira_em: fim.toISOString(), situacao: 'ativo', trocar_senha: body.trocar_senha !== false, cursos: cursosNovo.length ? cursosNovo : null,
             historico: [{ evento: 'criacao', em: agora.toISOString(), ate: fim.toISOString(), meses, por: user.email }] });
           if (ae) return fail('Usuário criado, mas o acesso por prazo não foi gravado: ' + ae.message, 500);
         }
@@ -1495,6 +1510,10 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
           upd.expira_em = fim.toISOString(); upd.situacao = 'ativo'; hist.push({ evento: 'renovacao', em: agora.toISOString(), de: a.expira_em, ate: fim.toISOString(), meses, por: user.email });
         } else if (body.acao === 'suspender') { upd.situacao = 'suspenso'; hist.push({ evento: 'suspensao', em: agora.toISOString(), por: user.email }); }
         else if (body.acao === 'reativar') { upd.situacao = 'ativo'; hist.push({ evento: 'reativacao', em: agora.toISOString(), por: user.email }); }
+        else if (body.acao === 'cursos') {
+          const lista = Array.isArray(body.cursos) ? (await Promise.all(body.cursos.map(async (c: any) => ((await cursoValido(c)) ? String(c) : null)))).filter(Boolean) : [];
+          upd.cursos = lista.length ? lista : null; hist.push({ evento: 'cursos_do_plano', em: agora.toISOString(), cursos: lista.length ? lista : 'todos', por: user.email });
+        }
         else if (body.acao === 'senha') {
           // Senha temporária definida pelo admin (contas de teste não recebem e-mail): o aluno troca no próximo acesso.
           const nova = String(body.senha ?? '');
