@@ -1100,3 +1100,11 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
 .dlg-acoes:empty{display:none}
 .btn-perigo{background:#c0392b!important;border-color:#c0392b!important}
 .escolha-op.on{border-color:var(--accent-line);background:var(--accent-soft)}
+/* Auditoria 15/12 — celular sem rolagem horizontal */
+.wrap{flex-wrap:wrap}
+@media (max-width:700px){
+  #eaContainer .prow,#cronoPesos .prow{flex-wrap:wrap;row-gap:4px}
+  #eaContainer .prow .pbar-bg,#cronoPesos .prow .pbar-bg{flex:1 1 120px;min-width:0}
+  #eaContainer .ppct,#cronoPesos .ppct{min-width:0}
+}
+#v-admin .badge{white-space:normal;max-width:100%;overflow-wrap:anywhere}
