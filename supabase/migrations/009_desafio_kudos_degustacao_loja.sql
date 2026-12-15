@@ -1,0 +1,4 @@
+-- Aplicada em 15/12/2026 via apply_migration (cx_desafio_kudos_degustacao_loja).
+-- Tabelas: cx_desafios, cx_kudos, cx_degustacao, cx_loja_produtos, cx_loja_pedidos, cx_loja_avaliacoes.
+-- Todas com RLS ligada e sem acesso para anon/authenticated (só a cx-api, com a chave de serviço, lê e grava).
+-- Ver o conteúdo completo no histórico de migrações do Supabase.

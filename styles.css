@@ -1108,3 +1108,12 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
   #eaContainer .ppct,#cronoPesos .ppct{min-width:0;width:auto}
 }
 #v-admin .badge{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+/* Desafio do dia */
+.ds-painel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ds-rank tr.ds-eu td{background:var(--accent-soft)}
+/* Landing: conteúdo gratuito */
+.gh-gratis{margin:28px 0 8px}
+.gh-gratis-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.gh-gratis-lista a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);text-decoration:none}
+.gh-gratis-lista a:hover,.gh-gratis-lista a:focus-visible{border-color:var(--accent-line);background:var(--accent-soft)}
+.gh-gratis-lista span{font-size:13px;color:var(--text-2)}

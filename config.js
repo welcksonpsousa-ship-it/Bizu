@@ -24,6 +24,10 @@ window.BIZU_CONFIG = {
     { id: 'pos-edital', nome: 'Plano Pós-Edital', descricao: 'Para a reta final depois que o edital sai: 4 meses de acesso completo, com foco no que cai na prova.' },
   ],
 
+  // Passe de 24 h (degustação paga): ESTRUTURA PRONTA E DESLIGADA. Só liga depois de o dono definir o
+  // provedor Pix, o preço e o CNPJ dos Termos. Enquanto `ativo` for false, nada é cobrado nem exibido.
+  passe24h: { ativo: false, horas: 24, preco: null },
+
   // Editais que o curso GCM Geral consolida (fonte: auditoria do site).
   gcmEditais: [
     { municipio: 'São Paulo (capital)', banca: 'VUNESP', questoes: 60, redacao: true, edital: '20/01/2026' },

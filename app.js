@@ -305,7 +305,7 @@ function showView(name, arg) {
     materias: renderMaterias, assunto: () => renderAssunto(arg), busca: () => { $('buscaInp').focus(); buscar(); },
     material: () => renderMaterial(name.slice(2)), meuresumo: renderMeuResumo, questoes: renderQuestoes,
     chatx: renderChatX, simulados: renderSimulados, salvas: renderSalvas, revisoes: renderRevisoes, redacao: renderRedacao,
-    desempenho: renderDesempenho, dominio: renderDominio, conta: renderConta, admin: renderAdmin,
+    desempenho: renderDesempenho, dominio: renderDominio, conta: renderConta, admin: renderAdmin, desafio: renderDesafio,
   }[alvo];
   if (fn) fn();
 }
@@ -387,6 +387,7 @@ async function renderPainel() {
   const c = S.curso;
   const m = S.metrics || {};
   carregarNoticias();
+  api('/desafio?' + cq()).then((d) => { const m = d.meu; $('dsPainelInfo').textContent = !m ? `${d.total} questões esperando por você hoje.` : m.concluido_em ? `Concluído hoje: ${m.acertos} de ${d.total} acertos. Veja sua posição no ranking.` : `Em andamento: ${m.respondidas} de ${d.total} respondidas.`; }).catch(() => { $('dsPainelInfo').textContent = 'Indisponível agora.'; });
   $('stQ').textContent = m.questions || 0; $('stA').textContent = Math.round(m.accuracy || 0) + '%';
   $('stXP').textContent = m.xp || 0; $('stNivel').textContent = m.nivel || 1;
   $('stAssuntos').textContent = totalAssuntos();
@@ -1025,6 +1026,51 @@ async function carregarComentarios(card) {
 async function renderSalvas() {
   const box = $('salvasLista'); box.innerHTML = ld();
   try { const qs = (await api('/questoes/salvas')).questoes; box.innerHTML = qs.length ? qs.map(qCard).join('') : emp('Nenhuma questão salva'); ligarQuestoes(box); } catch (e) { box.innerHTML = emp(e.message); }
+}
+
+/* ---------------- DESAFIO DO DIA + RANKING + KUDOS ---------------- */
+const fmtTempo = (s) => (s >= 60 ? Math.floor(s / 60) + ' min ' : '') + (s % 60) + ' s';
+async function renderDesafio() {
+  const lista = $('dsLista'); lista.innerHTML = ld('Carregando o desafio de hoje...'); $('dsMsg').textContent = '';
+  try {
+    const d = await api('/desafio?' + cq());
+    const resp = (d.meu && d.meu.respostas) || {};
+    $('dsTit').textContent = `Desafio de hoje — ${S.curso.nome}`;
+    const info = () => { const n = Object.keys(resp).length, ac = Object.values(resp).filter((x) => x.ok).length; $('dsInfo').textContent = n >= d.total ? `Concluído: ${ac} de ${d.total} acertos. Volte amanhã para um novo desafio.` : `${n} de ${d.total} respondidas${n ? ` · ${ac} ${ac === 1 ? 'acerto' : 'acertos'}` : ''}. O tempo conta da primeira resposta até a última.`; };
+    info();
+    lista.innerHTML = d.questoes.map(qCard).join('');
+    $$('#dsLista .qcard').forEach((card) => {
+      ['.btn-salvar', '.btn-com'].forEach((s) => { const e = card.querySelector(s); if (e) e.remove(); });
+      const marcar = (i, r) => aplicarResposta(card, i, { ...r, correta: r.correta });
+      if (resp[card.dataset.q]) {
+        api('/desafio/responder', { body: { curso_id: S.curso.id, questao_id: card.dataset.q, resposta: resp[card.dataset.q].r } }).then((r) => marcar(resp[card.dataset.q].r, r)).catch(() => {});
+      }
+      $$('.opcao', card).forEach((b) => b.addEventListener('click', async () => {
+        $$('.opcao', card).forEach((x) => { x.disabled = true; });
+        try {
+          const r = await api('/desafio/responder', { body: { curso_id: S.curso.id, questao_id: card.dataset.q, resposta: +b.dataset.i } });
+          marcar(+b.dataset.i, r); resp[card.dataset.q] = { r: +b.dataset.i, ok: r.correta }; info();
+          if (typeof r.xp === 'number') { S.metrics.xp = r.xp; $('xpPill').textContent = r.xp + ' XP'; }
+          if (r.concluido) carregarRankingDesafio();
+        } catch (e) { $$('.opcao', card).forEach((x) => { x.disabled = false; }); avisar(e.message); }
+      }));
+    });
+  } catch (e) { lista.innerHTML = emp(e.message); }
+  carregarRankingDesafio();
+}
+async function carregarRankingDesafio() {
+  const box = $('dsRanking'); box.innerHTML = ld();
+  try {
+    const r = await api('/desafio/ranking?' + cq());
+    $('dsKudosInfo').textContent = `Reconheça o esforço dos colegas com um kudos: até ${r.kudos_limite} por dia, 1 por pessoa. Você ainda tem ${r.kudos_restam} hoje.`;
+    box.innerHTML = r.ranking.length ? `<div class="tbl-wrap"><table class="tbl ds-rank"><thead><tr><th>#</th><th>Aluno</th><th>Acertos</th><th>Tempo</th><th>Kudos</th><th></th></tr></thead><tbody>${r.ranking.map((x) => `<tr${x.eu ? ' class="ds-eu"' : ''}><td>${x.pos}º</td><td>${esc(x.nome)}${x.eu ? ' <span class="badge bgold">você</span>' : ''}</td><td>${x.acertos}/${x.total}</td><td>${fmtTempo(x.tempo_s)}</td><td>${x.kudos}</td><td>${x.eu ? '' : `<button type="button" class="btn-ghost btn-sm" data-kudos="${esc(x.id)}" ${x.ja_dei || !r.kudos_restam ? 'disabled' : ''}>${x.ja_dei ? 'Kudos enviado' : 'Dar kudos'}</button>`}</td></tr>`).join('')}</tbody></table></div>`
+      : emp('Ninguém concluiu o desafio de hoje ainda', 'Seja o primeiro: responda as 5 questões acima.');
+    $$('#dsRanking [data-kudos]').forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await api('/kudos', { body: { curso_id: S.curso.id, para: b.dataset.kudos } }); $('dsMsg').textContent = 'Kudos enviado!'; carregarRankingDesafio(); }
+      catch (e) { $('dsMsg').textContent = e.message; b.disabled = false; }
+    }));
+  } catch (e) { box.innerHTML = emp(e.message); }
 }
 
 /* ---------------- CHAT X (mentor) ---------------- */
@@ -1722,7 +1768,7 @@ $('btnContaSenha').addEventListener('click', async () => {
 $$('#admTabs .tab').forEach((t) => t.addEventListener('click', () => {
   $$('#admTabs .tab').forEach((x) => x.classList.toggle('on', x === t));
   $$('#v-admin [data-ap]').forEach((p) => p.classList.toggle('hidden', p.dataset.ap !== t.dataset.at));
-  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback, lixeira: renderAdmLixeira })[t.dataset.at]();
+  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback, lixeira: renderAdmLixeira, loja: renderAdmLoja })[t.dataset.at]();
 }));
 async function renderAdmNoticias() {
   const box = $('admNoticias'); box.innerHTML = ld();
@@ -2008,6 +2054,34 @@ async function renderAdmAcessos() {
       if (ac === 'renovar' && !(await confirmar('Renovar o acesso por mais 6 meses?'))) return;
       if (ac === 'suspender' && !(await confirmar('Suspender o acesso desta conta?'))) return;
       try { await api('/admin/acessos', { body: { user_id: uid, acao: ac, meses: 6 } }); renderAdmAcessos(); } catch (e) { $('acMsg').textContent = e.message; }
+    }));
+  } catch (e) { box.innerHTML = emp(e.message); }
+}
+async function renderAdmLoja() {
+  const box = $('admLoja'); box.innerHTML = ld();
+  try {
+    const ps = (await api('/admin/loja')).produtos;
+    const reais = (c) => (c ? (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'a definir');
+    box.innerHTML = `<div class="card mb2"><div class="card-title">Loja avulsa</div><p class="muted small">Produtos avulsos aparecem em /loja.html só quando estiverem ativos. "Vendidos" e "avaliação" só aparecem quando existirem pedidos pagos e avaliações de quem comprou — nunca números inventados. A venda fica fechada até o provedor Pix, os preços e o CNPJ dos Termos serem definidos.</p>
+      <div class="filters"><div class="fgroup fgrow"><label for="ljNome">Nome</label><input id="ljNome" maxlength="120"></div><div class="fgroup fgroup-sm"><label for="ljPreco">Preço (R$, opcional)</label><input id="ljPreco" inputmode="decimal" placeholder="a definir"></div>
+      <div class="fgroup"><label for="ljCurso">Curso</label><select id="ljCurso"><option value="">Os dois</option>${S.cursos.map((c) => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select></div></div>
+      <div class="fgroup mt1"><label for="ljDesc">Descrição</label><textarea id="ljDesc" rows="2" maxlength="1000"></textarea></div>
+      <label class="small mt1" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ljAtivo"> Mostrar na loja pública</label>
+      <div class="flex gap1 mt1"><button type="button" class="btn-blue" id="ljSalvar">Salvar produto</button><button type="button" class="btn-ghost hidden" id="ljNovo">Novo produto</button></div><p class="muted small" id="ljMsg" role="status"></p></div>
+      <div class="card tbl-wrap"><table class="tbl"><thead><tr><th>Produto</th><th>Curso</th><th>Preço</th><th>Na loja</th><th></th></tr></thead><tbody>${ps.map((x) => `<tr data-id="${x.id}"><td>${esc(x.nome)}</td><td class="small">${esc(x.curso_id ? ((S.cursos.find((c) => c.id === x.curso_id) || {}).nome || x.curso_id) : 'Os dois')}</td><td>${reais(x.preco_centavos)}</td><td>${x.ativo ? 'sim' : 'não'}</td><td><button type="button" class="btn-ghost btn-sm" data-lj="editar">Editar</button> <button type="button" class="btn-ghost btn-sm" data-lj="excluir">Excluir</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhum produto cadastrado.</td></tr>'}</tbody></table></div>`;
+    let editando = null;
+    const preencher = (x) => { editando = x ? x.id : null; $('ljNome').value = x ? x.nome : ''; $('ljPreco').value = x && x.preco_centavos ? (x.preco_centavos / 100).toFixed(2).replace('.', ',') : ''; $('ljCurso').value = x ? x.curso_id || '' : ''; $('ljDesc').value = x ? x.descricao || '' : ''; $('ljAtivo').checked = !!(x && x.ativo); $('ljNovo').classList.toggle('hidden', !x); };
+    $('ljNovo').addEventListener('click', () => preencher(null));
+    $('ljSalvar').addEventListener('click', async () => {
+      const pr = $('ljPreco').value.trim().replace(/\./g, '').replace(',', '.');
+      try { await api('/admin/loja', { body: { id: editando, nome: $('ljNome').value, preco_centavos: pr ? Math.round(parseFloat(pr) * 100) : null, curso_id: $('ljCurso').value || null, descricao: $('ljDesc').value, ativo: $('ljAtivo').checked } }); renderAdmLoja(); }
+      catch (e) { $('ljMsg').textContent = e.message; }
+    });
+    $$('#admLoja [data-lj]').forEach((b) => b.addEventListener('click', async () => {
+      const x = ps.find((y) => y.id === b.closest('tr').dataset.id);
+      if (b.dataset.lj === 'editar') { preencher(x); $('ljNome').focus(); return; }
+      if (!(await confirmar(`Excluir o produto "${x.nome}"?`, 'Excluir'))) return;
+      try { await api('/admin/loja', { body: { acao: 'excluir', id: x.id } }); renderAdmLoja(); } catch (e) { $('ljMsg').textContent = e.message; }
     }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }

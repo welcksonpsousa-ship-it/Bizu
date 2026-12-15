@@ -209,6 +209,36 @@ const questoesDoCurso = (curso: string, cols: string, soPublicadas = true) => to
   if (soPublicadas) qb = qb.eq('publicado', true).eq('status', 'publicada');
   return qb.order('id').range(a, b);
 });
+// Questões "do dia" (desafio e degustação): mesmas para todos no dia, escolhidas por sorteio fixo (hash do dia + id),
+// só publicadas e de nível compatível (na PM, todas com 5 alternativas), variando as disciplinas.
+async function questoesDoDia(curso: string, dia: string, semente: string, n: number): Promise<string[]> {
+  return await emCache(`dia:${semente}:${curso}:${dia}`, async () => {
+    const meta = (await metaQuestoes(curso)).filter((x: any) => x.nivel_compat === 'Compatível');
+    const comHash = await Promise.all(meta.map(async (x: any) => ({ x, h: await sha1(semente + '|' + dia + '|' + x.id) })));
+    comHash.sort((a, b) => (a.h < b.h ? -1 : 1));
+    const out: string[] = []; const discs = new Set<string>();
+    for (const { x } of comHash) { if (out.length >= n) break; if (!discs.has(x.disciplina_id)) { discs.add(x.disciplina_id); out.push(x.id); } }
+    for (const { x } of comHash) { if (out.length >= n) break; if (!out.includes(x.id)) out.push(x.id); }
+    return out;
+  });
+}
+async function lerQuestoes(ids: string[]) {
+  if (!ids.length) return [];
+  const { data } = await db.from('cx_questoes').select(COLS_Q).in('id', ids).eq('publicado', true);
+  const m: Record<string, any> = {}; (data ?? []).forEach((q: any) => m[q.id] = q);
+  return ids.map((id) => m[id]).filter(Boolean);
+}
+// Nome mostrado a outros alunos (ranking): apelido, ou primeiro nome + inicial do sobrenome. Nunca o e-mail.
+function nomePublico(p: any) {
+  const ap = String(p?.apelido ?? '').trim(); if (ap) return ap.slice(0, 30);
+  const ps = String(p?.nome ?? '').trim().split(/\s+/).filter(Boolean);
+  return ps.length ? ps[0] + (ps.length > 1 ? ' ' + ps[ps.length - 1][0] + '.' : '') : 'Aluno';
+}
+const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 5; const DEGUSTACAO_IP_MAX = 15;
+// Passe de 24 h: estrutura pronta e DESLIGADA. A cobrança só é ligada depois do provedor Pix, preço e CNPJ definidos
+// pelo dono. Quando ligar, a compra paga cria um acesso em cx_acessos com plano 'passe_24h' e expira_em = agora + 24 h
+// (o controle de acesso por prazo já existe e vale para qualquer plano).
+const PASSE_24H = { ativo: false, horas: 24, preco_centavos: null as number | null };
 // Metadados de todas as questões publicadas do curso (sem enunciado), em cache: os filtros são aplicados em memória.
 const META_Q = 'id,assunto_id,subassunto_id,tipo,banca_ref,banca,ano,dificuldade,nivel,nivel_compat,cargo';
 const metaQuestoes = (curso: string): Promise<any[]> => emCache('metaq:' + curso, async () =>
@@ -429,7 +459,28 @@ async function dadosChatX(curso: string, uid: string) {
   const disciplinas = Object.values(discs).map((d: any) => ({ ...d, acerto: d.tent ? Math.round(100 * d.ac / d.tent) : null }));
   const semana = (ini: number, fim: number) => { const t = tent.filter((x: any) => { const age = (Date.now() - Date.parse(x.criado_em)) / 86400000; return age >= ini && age < fim; }); return { n: t.length, pct: t.length ? Math.round(100 * t.filter((x: any) => x.correta).length / t.length) : null }; };
   const sem = sess.filter((x: any) => x.curso_id === curso).reduce((acc: number, x: any) => acc + (x.liquido_s ?? liquido(x)), 0);
-  return { ins, porAss, disciplinas, totalTent: tent.length, sem1: semana(0, 7), sem0: semana(7, 14), revs, hoje, amanha, estudoSemanaS: sem, simr, est };
+  return { curso, ins, porAss, disciplinas, totalTent: tent.length, sem1: semana(0, 7), sem0: semana(7, 14), revs, hoje, amanha, estudoSemanaS: sem, simr, est };
+}
+// Ranking do desafio do dia: quem concluiu, por acertos e depois pelo menor tempo. Administradores ficam de fora.
+async function rankingDesafio(curso: string, dia: string, uid: string) {
+  const [{ data: ds }, { data: adms }, { data: ks }] = await Promise.all([
+    db.from('cx_desafios').select('user_id,acertos,respondidas,iniciado_em,concluido_em').eq('curso_id', curso).eq('dia', dia).not('concluido_em', 'is', null),
+    db.from('cx_papeis').select('user_id'),
+    db.from('cx_kudos').select('de,para').eq('curso_id', curso).eq('dia', dia),
+  ]);
+  const adm = new Set((adms ?? []).map((a: any) => a.user_id));
+  const lista = (ds ?? []).filter((d: any) => !adm.has(d.user_id)).map((d: any) => ({ ...d, tempo_s: Math.max(1, Math.round((Date.parse(d.concluido_em) - Date.parse(d.iniciado_em)) / 1000)) }))
+    .sort((a: any, b: any) => b.acertos - a.acertos || a.tempo_s - b.tempo_s);
+  const ids = lista.map((d: any) => d.user_id);
+  const { data: ps } = ids.length ? await db.from('cx_perfis').select('user_id,nome,apelido').in('user_id', ids) : { data: [] as any[] };
+  const pm: Record<string, any> = {}; (ps ?? []).forEach((p: any) => pm[p.user_id] = p);
+  const recebidos: Record<string, number> = {}; (ks ?? []).forEach((k: any) => recebidos[k.para] = (recebidos[k.para] ?? 0) + 1);
+  const dados = new Set((ks ?? []).filter((k: any) => k.de === uid).map((k: any) => k.para));
+  const { count: dei } = await db.from('cx_kudos').select('para', { count: 'exact', head: true }).eq('de', uid).eq('dia', dia);
+  return {
+    dia, kudos_limite: KUDOS_DIA, kudos_restam: Math.max(0, KUDOS_DIA - (dei ?? 0)),
+    ranking: lista.map((d: any, i: number) => ({ pos: i + 1, id: d.user_id, nome: nomePublico(pm[d.user_id]), acertos: d.acertos, total: d.respondidas, tempo_s: d.tempo_s, kudos: recebidos[d.user_id] ?? 0, eu: d.user_id === uid, ja_dei: dados.has(d.user_id) })),
+  };
 }
 // Ranking completo: todas as disciplinas com resposta (da mais fraca para a mais forte) e a posição do aluno entre os alunos por XP.
 async function rankingChatX(D: any, uid: string) {
@@ -442,7 +493,10 @@ async function rankingChatX(D: any, uid: string) {
   const meu = alunos.find((p: any) => p.user_id === uid)?.xp ?? 0;
   const pos = 1 + alunos.filter((p: any) => (p.xp ?? 0) > meu).length;
   const linhas = ds.map((d: any, i: number) => `${i + 1}. ${d.nome}: ${d.acerto}% de acerto em ${d.tent} ${d.tent === 1 ? 'questão' : 'questões'}${d.tent < 5 ? ' (poucas respostas, número ainda instável)' : ''}`);
-  const texto = `Sua posição entre os alunos: ${pos}º de ${alunos.length} (por XP; você tem ${meu} XP).\n\n`
+  const rd = await rankingDesafio(D.curso ?? '', hojeISO(), uid).catch(() => null);
+  const eu = rd?.ranking.find((r: any) => r.eu);
+  const linhaDesafio = eu ? `Desafio do dia: você está em ${eu.pos}º de ${rd!.ranking.length} (${eu.acertos} de ${eu.total} acertos, ${eu.kudos} kudos).\n` : 'Desafio do dia: você ainda não concluiu o de hoje (menu "Desafio do dia").\n';
+  const texto = `Sua posição entre os alunos: ${pos}º de ${alunos.length} (por XP; você tem ${meu} XP).\n` + linhaDesafio + '\n'
     + (ds.length ? `Ranking das suas disciplinas, da mais fraca para a mais forte (${D.totalTent} ${D.totalTent === 1 ? 'questão respondida' : 'questões respondidas'} neste curso):\n${linhas.join('\n')}` : 'Você ainda não respondeu questões neste curso, então ainda não há ranking por disciplina.')
     + (sem.length ? `\n\nAinda sem respostas: ${sem.join(', ')}.` : '');
   const pior = ds[0] && [...ds[0].assuntos].filter((a: any) => a.tentativas > 0).sort((x: any, y: any) => x.acerto_pct - y.acerto_pct)[0];
@@ -724,6 +778,69 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       } catch (e) { return fail('Não foi possível carregar os números agora.', 500); }
     }
 
+    // ----- Radar gratuito PM/GCM (público): só notícias oficiais publicadas; nada é prometido além do que a fonte diz -----
+    if (path === '/public/radar' && req.method === 'GET') {
+      const { data } = await db.from('cx_noticias').select('id,curso_id,concurso,tipo,titulo,resumo,fonte_nome,fonte_url,oficial,publicado_em').eq('publicado', true).order('publicado_em', { ascending: false }).limit(60);
+      return json({ itens: data ?? [], cursos: [{ id: 'pm-sp-soldado', sigla: 'PM' }, { id: 'gcm-geral', sigla: 'GCM' }] });
+    }
+    // ----- Edital verticalizado público -----
+    if (path === '/public/edital' && req.method === 'GET') {
+      const c = q.get('curso') ?? '';
+      if (!(await cursoValido(c))) return fail('Curso inválido');
+      const est = await carregarEstrutura(c);
+      const { data: cur } = await db.from('cx_cursos').select('id,nome,banca,edital_ref').eq('id', c).maybeSingle();
+      return json({ curso: cur, disciplinas: est.map((d: any) => ({ id: d.id, nome: d.nome, questoes: d.questoes, assuntos: d.assuntos.map((a: any) => ({ id: a.id, nome: a.nome, subassuntos: a.subassuntos.map((s: any) => s.nome) })) })) });
+    }
+    // ----- Loja avulsa (pública): vendidos e avaliações só aparecem quando existem de verdade -----
+    if (path === '/public/loja' && req.method === 'GET') {
+      const { data: ps } = await db.from('cx_loja_produtos').select('id,nome,descricao,curso_id,preco_centavos,ordem').eq('ativo', true).order('ordem').order('criado_em');
+      const ids = (ps ?? []).map((p: any) => p.id);
+      const [{ data: ped }, { data: av }] = ids.length ? await Promise.all([
+        db.from('cx_loja_pedidos').select('produto_id').eq('status', 'pago').in('produto_id', ids),
+        db.from('cx_loja_avaliacoes').select('produto_id,nota').in('produto_id', ids),
+      ]) : [{ data: [] }, { data: [] }] as any;
+      const vend: Record<string, number> = {}; (ped ?? []).forEach((x: any) => vend[x.produto_id] = (vend[x.produto_id] ?? 0) + 1);
+      const avs: Record<string, number[]> = {}; (av ?? []).forEach((x: any) => (avs[x.produto_id] ??= []).push(x.nota));
+      return json({ vendas_abertas: false, produtos: (ps ?? []).map((p: any) => {
+        const n = avs[p.id] ?? []; const v = vend[p.id] ?? 0;
+        return { ...p, vendidos: v > 0 ? v : null, avaliacoes: n.length ? { media: Math.round((n.reduce((a, b) => a + b, 0) / n.length) * 10) / 10, total: n.length } : null };
+      }) });
+    }
+    // ----- Degustação diária (visitante sem login): 5 questões por dia; a cota só consome ao RESPONDER -----
+    if (path.startsWith('/public/degustacao')) {
+      const c = q.get('curso') ?? body.curso_id ?? 'pm-sp-soldado';
+      if (!(await cursoValido(c))) return fail('Curso inválido');
+      let vis = readCookie(req, 'cx_vis');
+      if (!vis || !/^[a-f0-9]{32}$/.test(vis)) { vis = crypto.randomUUID().replace(/-/g, ''); setCookie(ck, 'cx_vis', vis, 60 * 60 * 24 * 365); }
+      const dia = hojeISO();
+      const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'sem-ip';
+      const ipHash = (await sha1('cx-deg|' + dia + '|' + ip)).slice(0, 24); // muda todo dia; o IP não é guardado
+      const ids = await questoesDoDia(c, dia, 'degustacao', DEGUSTACAO_N);
+      const [{ data: feitas }, { count: porIp }] = await Promise.all([
+        db.from('cx_degustacao').select('questao_id,correta').eq('visitante', vis).eq('dia', dia),
+        db.from('cx_degustacao').select('questao_id', { count: 'exact', head: true }).eq('ip_hash', ipHash).eq('dia', dia),
+      ]);
+      const usadas = (feitas ?? []).length;
+      const restam = Math.max(0, Math.min(DEGUSTACAO_N - usadas, DEGUSTACAO_IP_MAX - (porIp ?? 0)));
+      if (path === '/public/degustacao' && req.method === 'GET') {
+        const qs = await lerQuestoes(ids);
+        const resp: Record<string, boolean> = {}; (feitas ?? []).forEach((f: any) => resp[f.questao_id] = f.correta);
+        return json({ curso: c, dia, limite: DEGUSTACAO_N, usadas, restam, respondidas: resp, questoes: qs.map(({ comentario: _c, ...x }: any) => x), passe_24h: PASSE_24H });
+      }
+      if (path === '/public/degustacao/responder' && req.method === 'POST') {
+        if (!uuidOk(body.questao_id) || !ids.includes(body.questao_id)) return fail('Esta questão não faz parte da degustação de hoje.');
+        const ja = (feitas ?? []).find((f: any) => f.questao_id === body.questao_id);
+        if (!ja && restam <= 0) return fail('Você já usou as ' + DEGUSTACAO_N + ' questões grátis de hoje. Volte amanhã ou entre na lista de espera.', 429);
+        const { data: qt } = await db.from('cx_questoes').select('id,gabarito,comentario').eq('id', body.questao_id).eq('publicado', true).maybeSingle();
+        if (!qt) return fail('Questão não encontrada', 404);
+        const correta = Number(body.resposta) === qt.gabarito;
+        if (!ja) await db.from('cx_degustacao').insert({ visitante: vis, ip_hash: ipHash, dia, questao_id: qt.id, correta });
+        const comentario = String(qt.comentario ?? '').replace(/^\s*Gabarito( oficial)?( VUNESP)?\s*:\s*[A-E]\.?\s*/i, '');
+        return json({ correta: ja ? ja.correta : correta, gabarito: qt.gabarito, comentario, usadas: usadas + (ja ? 0 : 1), restam: ja ? restam : Math.max(0, restam - 1) });
+      }
+      return fail('Rota não encontrada', 404);
+    }
+
     // ----- autenticadas -----
     const user = await getUser(req, ck, path === '/session');
     if (!user) return fail('Sessão expirada. Entre novamente.', 401);
@@ -830,6 +947,54 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     // ----- estrutura, busca -----
     const curso = q.get('curso') ?? body.curso_id ?? '';
     if (cursoNegado(curso) || cursoNegado(body.curso_id)) return fail('Seu plano não inclui este curso.', 403);
+    // ----- Desafio do dia: 5 questões do curso, iguais para todos; resultado entra no ranking do dia -----
+    if (path === '/desafio' && req.method === 'GET') {
+      if (!(await cursoValido(curso))) return fail('Curso inválido');
+      const dia = hojeISO();
+      const ids = await questoesDoDia(curso, dia, 'desafio', DESAFIO_N);
+      const [qs, { data: meu }] = await Promise.all([lerQuestoes(ids), db.from('cx_desafios').select('respostas,acertos,respondidas,concluido_em').eq('user_id', uid).eq('curso_id', curso).eq('dia', dia).maybeSingle()]);
+      return json({ dia, total: ids.length, questoes: qs, meu: meu ?? null });
+    }
+    if (path === '/desafio/responder' && req.method === 'POST') {
+      if (!(await cursoValido(curso))) return fail('Curso inválido');
+      const dia = hojeISO();
+      const ids = await questoesDoDia(curso, dia, 'desafio', DESAFIO_N);
+      if (!uuidOk(body.questao_id) || !ids.includes(body.questao_id)) return fail('Esta questão não é do desafio de hoje.');
+      const { data: d0 } = await db.from('cx_desafios').select('respostas,acertos,respondidas,iniciado_em,concluido_em').eq('user_id', uid).eq('curso_id', curso).eq('dia', dia).maybeSingle();
+      const resp: Record<string, any> = { ...(d0?.respostas ?? {}) };
+      const { data: qt } = await db.from('cx_questoes').select('id,gabarito,comentario').eq('id', body.questao_id).maybeSingle();
+      if (!qt) return fail('Questão não encontrada', 404);
+      const comentario = String(qt.comentario ?? '').replace(/^\s*Gabarito( oficial)?( VUNESP)?\s*:\s*[A-E]\.?\s*/i, '');
+      if (resp[qt.id]) return json({ correta: resp[qt.id].ok, gabarito: qt.gabarito, comentario, ja_respondida: true, acertos: d0?.acertos ?? 0, respondidas: d0?.respondidas ?? 0, concluido: !!d0?.concluido_em });
+      const correta = Number(body.resposta) === qt.gabarito;
+      resp[qt.id] = { r: Number(body.resposta), ok: correta };
+      const respondidas = Object.keys(resp).length, acertos = Object.values(resp).filter((x: any) => x.ok).length;
+      const concluido = respondidas >= ids.length;
+      await db.from('cx_desafios').upsert({ user_id: uid, curso_id: curso, dia, respostas: resp, acertos, respondidas, iniciado_em: d0?.iniciado_em ?? new Date().toISOString(), concluido_em: concluido ? new Date().toISOString() : null }, { onConflict: 'user_id,curso_id,dia' });
+      // conta como questão respondida normal (desempenho, revisões e XP)
+      await db.from('cx_tentativas').insert({ user_id: uid, questao_id: qt.id, resposta: Number(body.resposta), correta });
+      const { data: p } = await db.from('cx_perfis').select('xp').eq('user_id', uid).maybeSingle();
+      const xpNovo = (p?.xp ?? 0) + (correta ? 10 : 2);
+      await db.from('cx_perfis').upsert({ user_id: uid, xp: xpNovo }, { onConflict: 'user_id' });
+      return json({ correta, gabarito: qt.gabarito, comentario, acertos, respondidas, concluido, xp: xpNovo, nivel: nivelDe(xpNovo) });
+    }
+    if (path === '/desafio/ranking' && req.method === 'GET') {
+      if (!(await cursoValido(curso))) return fail('Curso inválido');
+      return json(await rankingDesafio(curso, hojeISO(), uid));
+    }
+    if (path === '/kudos' && req.method === 'POST') {
+      if (!(await cursoValido(curso))) return fail('Curso inválido');
+      const para = String(body.para ?? ''); const dia = hojeISO();
+      if (!uuidOk(para)) return fail('Aluno inválido');
+      if (para === uid) return fail('Kudos é para reconhecer outro aluno.');
+      const { data: alvo } = await db.from('cx_desafios').select('user_id').eq('user_id', para).eq('curso_id', curso).eq('dia', dia).not('concluido_em', 'is', null).maybeSingle();
+      if (!alvo) return fail('Só dá para mandar kudos para quem está no ranking de hoje.');
+      const { count } = await db.from('cx_kudos').select('para', { count: 'exact', head: true }).eq('de', uid).eq('dia', dia);
+      if ((count ?? 0) >= KUDOS_DIA) return fail(`Você já mandou os ${KUDOS_DIA} kudos de hoje. Amanhã tem mais.`, 429);
+      const { error } = await db.from('cx_kudos').insert({ de: uid, para, curso_id: curso, dia });
+      if (error) return fail(/duplicate|unique/i.test(error.message) ? 'Você já mandou kudos para este aluno hoje.' : 'Não foi possível mandar o kudos agora.');
+      return json({ ok: true, restam: KUDOS_DIA - (count ?? 0) - 1 });
+    }
     if (path === '/estrutura') {
       if (!(await cursoValido(curso))) return fail('Curso inválido');
       return json({ curso, disciplinas: await carregarEstrutura(curso), tipos: ['questoes', ...TIPOS_MATERIAL] });
@@ -1485,6 +1650,23 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         if (error) return fail(error.message.includes('already') ? 'Este e-mail já está cadastrado.' : 'Não foi possível criar o usuário.');
         await db.from('cx_perfis').upsert({ user_id: data.user.id, nome: body.nome ? String(body.nome).slice(0, 120) : null, curso_id: (await cursoValido(body.curso_id)) ? body.curso_id : null });
         return json({ ok: true, id: data.user.id });
+      }
+      // ----- Loja avulsa (admin): cadastro de produtos. Preço é opcional e só o dono define; sem cobrança até o Pix -----
+      if (path === '/admin/loja' && req.method === 'GET') {
+        const { data } = await db.from('cx_loja_produtos').select('*').order('ordem').order('criado_em');
+        return json({ produtos: data ?? [] });
+      }
+      if (path === '/admin/loja' && req.method === 'POST') {
+        const nome = String(body.nome ?? '').trim();
+        if (body.acao === 'excluir') { if (!uuidOk(body.id)) return fail('Produto inválido'); const { count } = await db.from('cx_loja_pedidos').select('id', { count: 'exact', head: true }).eq('produto_id', body.id); if (count) return fail('Produto com pedidos não pode ser excluído; desative-o.'); await db.from('cx_loja_produtos').delete().eq('id', body.id); return json({ ok: true }); }
+        if (nome.length < 3) return fail('Informe o nome do produto (mínimo 3 letras).');
+        const preco = body.preco_centavos === null || body.preco_centavos === '' || body.preco_centavos === undefined ? null : Math.round(Number(body.preco_centavos));
+        if (preco !== null && !(preco > 0)) return fail('Preço inválido.');
+        if (body.curso_id && !(await cursoValido(body.curso_id))) return fail('Curso inválido');
+        const row = { nome: nome.slice(0, 120), descricao: body.descricao ? String(body.descricao).slice(0, 1000) : null, curso_id: body.curso_id || null, preco_centavos: preco, ativo: !!body.ativo, ordem: parseInt(body.ordem) || 0 };
+        const r = uuidOk(body.id) ? await db.from('cx_loja_produtos').update(row).eq('id', body.id).select('id').single() : await db.from('cx_loja_produtos').insert(row).select('id').single();
+        if (r.error) return fail('Não foi possível salvar: ' + r.error.message);
+        return json({ ok: true, id: r.data.id });
       }
       // ----- acessos por prazo (contas de aluno) -----
       if (path === '/admin/acessos' && req.method === 'GET') {
