@@ -328,7 +328,7 @@ function setCollapsed(v) {
 $('uiCollapse').addEventListener('click', () => setCollapsed(!$('shell').classList.contains('ui-collapsed')));
 if (lsGet('cx_sb_collapsed', '0') === '1') setCollapsed(true);
 $('uiTrilhaChip').addEventListener('click', async () => {
-  if (!S.cursos || S.cursos.length < 2) return;
+  if (!S.cursos || S.cursos.length < 2) { avisar(`Seu plano inclui só o curso ${S.curso ? S.curso.nome : ''}. Para estudar outro curso, fale com o administrador.`); return; }
   const r = await dialogo({ titulo: 'Trocar curso', texto: 'Todo o conteúdo do site passa a seguir o edital do curso escolhido.', opcoes: S.cursos.map((c) => ({ v: c.id, t: c.nome, sub: c.banca || '' })), atual: S.curso && S.curso.id });
   if (r && (!S.curso || r !== S.curso.id)) trocarCurso(r);
 });
