@@ -431,6 +431,23 @@ async function dadosChatX(curso: string, uid: string) {
   const sem = sess.filter((x: any) => x.curso_id === curso).reduce((acc: number, x: any) => acc + (x.liquido_s ?? liquido(x)), 0);
   return { ins, porAss, disciplinas, totalTent: tent.length, sem1: semana(0, 7), sem0: semana(7, 14), revs, hoje, amanha, estudoSemanaS: sem, simr, est };
 }
+// Ranking completo: todas as disciplinas com resposta (da mais fraca para a mais forte) e a posição do aluno entre os alunos por XP.
+async function rankingChatX(D: any, uid: string) {
+  const acao = (tipo: string, rotulo: string, extra: any = {}) => ({ tipo, rotulo, ...extra });
+  const ds = D.disciplinas.filter((d: any) => d.tent > 0).sort((x: any, y: any) => x.acerto - y.acerto || y.tent - x.tent);
+  const sem = D.disciplinas.filter((d: any) => !d.tent).map((d: any) => d.nome);
+  const [{ data: perfis }, { data: adms }] = await Promise.all([db.from('cx_perfis').select('user_id,xp'), db.from('cx_papeis').select('user_id')]);
+  const adm = new Set((adms ?? []).map((a: any) => a.user_id));
+  const alunos = (perfis ?? []).filter((p: any) => !adm.has(p.user_id));
+  const meu = alunos.find((p: any) => p.user_id === uid)?.xp ?? 0;
+  const pos = 1 + alunos.filter((p: any) => (p.xp ?? 0) > meu).length;
+  const linhas = ds.map((d: any, i: number) => `${i + 1}. ${d.nome}: ${d.acerto}% de acerto em ${d.tent} ${d.tent === 1 ? 'questão' : 'questões'}${d.tent < 5 ? ' (poucas respostas, número ainda instável)' : ''}`);
+  const texto = `Sua posição entre os alunos: ${pos}º de ${alunos.length} (por XP; você tem ${meu} XP).\n\n`
+    + (ds.length ? `Ranking das suas disciplinas, da mais fraca para a mais forte (${D.totalTent} ${D.totalTent === 1 ? 'questão respondida' : 'questões respondidas'} neste curso):\n${linhas.join('\n')}` : 'Você ainda não respondeu questões neste curso, então ainda não há ranking por disciplina.')
+    + (sem.length ? `\n\nAinda sem respostas: ${sem.join(', ')}.` : '');
+  const pior = ds[0] && [...ds[0].assuntos].filter((a: any) => a.tentativas > 0).sort((x: any, y: any) => x.acerto_pct - y.acerto_pct)[0];
+  return { texto, acoes: [...(pior ? [acao('estudar', 'REVISAR ASSUNTO', { assunto_id: pior.assunto_id })] : []), acao('treino', 'FAZER QUESTÕES', { modo: 'desempenho', qtd: 20 })], dados: true };
+}
 function respostaChatX(msg: string, D: any, curso: string) {
   const n = normCh(msg); const tem = (...ws: string[]) => ws.some((w) => n.includes(w));
   const A = D.ins.assuntos as any[]; const nomeAss = (a: any) => `${a.assunto} (${a.disciplina})`;
@@ -1132,6 +1149,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       const msg = String(body.mensagem ?? '').trim().slice(0, 1000);
       if (!msg) return fail('Escreva sua pergunta');
       const D = await dadosChatX(cid, uid);
+      if (/ranking|posicao|colocacao|classificacao|comparad|outros alunos/.test(normCh(msg))) return json({ ...(await rankingChatX(D, uid)), llm: false });
       const regra = respostaChatX(msg, D, cid);
       if (regra) return json({ ...regra, llm: false });
       // pergunta livre: usa o modelo de IA quando configurado, com os dados do aluno como contexto
@@ -1141,7 +1159,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         disciplinas: D.disciplinas.map((d: any) => ({ nome: d.nome, peso: d.peso, acerto_pct: d.acerto, respondidas: d.tent })),
         prioridades: [...D.ins.assuntos].sort((x: any, y: any) => y.prioridade - x.prioridade).slice(0, 8).map((a: any) => ({ assunto: a.assunto, disciplina: a.disciplina, motivos: a.motivos })),
         simulados: D.simr.map((r: any) => ({ titulo: r.cx_simulados_drive.titulo, acertos: r.acertos, total: r.total })) };
-      const ia = await iaGerar(db, uid, 'chatx', { system: PROMPT_CHATX + '\n\nDADOS DO ALUNO (JSON):\n' + JSON.stringify(ctx), mensagens: [...hist, { role: 'user', content: msg }], maxTokens: 800, timeoutMs: 25000 });
+      const ia = await iaGerar(db, uid, 'chatx', { system: PROMPT_CHATX + '\n\nDADOS DO ALUNO (JSON):\n' + JSON.stringify(ctx), mensagens: [...hist, { role: 'user', content: msg }], maxTokens: 800, timeoutMs: 12000, orcamentoMs: 30000 });
       if (!ia.ok && (ia.motivo === 'limite' || ia.motivo === 'orcamento')) return json({ texto: ia.mensagem, acoes: [], llm: false });
       let txt = ia.ok ? limparRespostaChatX(ia.texto, msg, JSON.stringify(ctx) + ' ' + msg + ' ' + hist.map((h: any) => h.content).join(' ')) : null;
       if (txt) return json({ texto: txt, acoes: [{ tipo: 'treino', rotulo: 'FAZER QUESTÕES', modo: 'adaptativo', qtd: 20 }, { tipo: 'plano', rotulo: 'O QUE ESTUDAR HOJE', minutos: 90 }], llm: true, dados: true });
@@ -1180,7 +1198,10 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       if (!(await cursoValido(curso))) return fail('Curso inválido');
       const as = await assuntosDoCurso(curso); const mapa: Record<string, any> = {}; as.forEach((a) => mapa[a.id] = a);
       const hoje = hojeISO();
-      const { data } = await db.from('cx_revisoes').select('id,assunto_id,tipo,vence_em').eq('user_id', uid).is('feita_em', null).lte('vence_em', addDias(hoje, 7)).order('vence_em');
+      const de = /^\d{4}-\d{2}-\d{2}$/.test(q.get('de') ?? '') ? q.get('de')! : null, ate = /^\d{4}-\d{2}-\d{2}$/.test(q.get('ate') ?? '') ? q.get('ate')! : null;
+      let qr = db.from('cx_revisoes').select('id,assunto_id,tipo,vence_em').eq('user_id', uid).is('feita_em', null).lte('vence_em', ate ?? addDias(hoje, 7)).order('vence_em');
+      if (de) qr = qr.gte('vence_em', de); // Calendário: revisões agendadas no mês exibido
+      const { data } = await qr;
       const revs = (data ?? []).filter((r: any) => mapa[r.assunto_id]).map((r: any) => ({ ...r, assunto: mapa[r.assunto_id].nome, disciplina: mapa[r.assunto_id].disciplina, disciplina_id: mapa[r.assunto_id].disciplina_id, vencida: r.vence_em < hoje, hoje: r.vence_em === hoje }));
       // Uma só fonte para as revisões: `total` (para hoje/vencidas) é o mesmo
       // número do selo do menu e do Painel; `total_proximas` é tudo que a
@@ -1405,7 +1426,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       (data ?? []).forEach((s: any) => {
         const l = s.liquido_s ?? liquido(s); const dia = hojeISO(new Date(s.inicio));
         porDia[dia] = (porDia[dia] ?? 0) + l;
-        if (dia === hoje) { hojeS += l; sessHoje++; }
+        if (dia === hoje) { hojeS += l; if (s.ativa || l >= 60) sessHoje++; } // menos de 1 minuto não conta como sessão
         if (dia >= semana) semS += l;
       });
       const totalS = (tot ?? []).reduce((a: number, s: any) => a + (s.liquido_s ?? 0), 0);
@@ -1753,6 +1774,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
           const conta = async (c: string, tipo?: string) => { let qb = porCurso(db.from('cx_questoes').select('id' + JOIN_CURSO, { count: 'exact', head: true }), c); if (tipo) qb = qb.eq('tipo', tipo); const { count } = await qb; return count ?? 0; };
           const ts = await Promise.all(['pm-sp-soldado', 'gcm-geral'].map(async (c) => ({ curso: c, total: await conta(c), reais: await conta(c, 'real'), autorais: await conta(c, 'autoral') })));
           out.totais = { ...out.totais, total: ts.reduce((a, x) => a + x.total, 0), reais: ts.reduce((a, x) => a + x.reais, 0), autorais: ts.reduce((a, x) => a + x.autorais, 0), por_curso: ts };
+        }
+        { const { count } = await db.from('cx_questoes').select('id', { count: 'exact', head: true }).eq('publicado', true).eq('status', 'publicada'); out.totais.publicadas = count ?? 0; // mesmo número da página pública
         }
         return json(out);
       }

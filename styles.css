@@ -1091,3 +1091,12 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
 #admTabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
 #admTabs .tab{flex:0 0 auto}
 #v-admin .qmeta{flex-wrap:wrap}
+/* Caixas de diálogo da página (substituem confirm/prompt do navegador) */
+.dlg{z-index:1200}
+.dlg .escolha-box{max-width:460px}
+.dlg-txt{margin:6px 0 0;white-space:pre-line;color:var(--text-2,var(--text))}
+.dlg-inp{width:100%;margin-top:14px}
+.dlg-acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.dlg-acoes:empty{display:none}
+.btn-perigo{background:#c0392b!important;border-color:#c0392b!important}
+.escolha-op.on{border-color:var(--accent-line);background:var(--accent-soft)}

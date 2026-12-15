@@ -30,6 +30,32 @@ function skel(n) { let h = '<div style="padding:16px" aria-hidden="true"><div cl
 // Plural correto: plural(1, 'questão', 'questões') -> '1 questão'; plural(3, ...) -> '3 questões'.
 const plural = (n, um, varios) => `${Number(n || 0).toLocaleString('pt-BR')} ${Number(n) === 1 ? um : varios}`;
 const EM_PREPARO = 'Conteúdo em preparação';
+// Caixas de diálogo da própria página (substituem confirm/prompt/alert do navegador, que alguns navegadores e
+// aplicativos bloqueiam sem avisar — aí o botão parecia "não fazer nada").
+function dialogo(o) {
+  return new Promise((fim) => {
+    const ov = document.createElement('div'); ov.className = 'escolha-curso dlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    const foco = document.activeElement;
+    ov.innerHTML = `<div class="escolha-box">${o.titulo ? `<h2>${esc(o.titulo)}</h2>` : ''}${o.texto ? `<p class="dlg-txt">${esc(o.texto)}</p>` : ''}
+      ${o.campo ? `<input class="dlg-inp" type="${o.senha ? 'password' : 'text'}" value="${esc(o.padrao || '')}" aria-label="${esc(o.texto || o.titulo || 'Resposta')}">` : ''}
+      ${o.opcoes ? `<div class="escolha-ops">${o.opcoes.map((x) => `<button type="button" class="escolha-op${x.v === o.atual ? ' on' : ''}" data-v="${esc(x.v)}"><strong>${esc(x.t)}</strong>${x.sub ? `<span class="muted small">${esc(x.sub)}</span>` : ''}</button>`).join('')}</div>` : ''}
+      <div class="dlg-acoes">${o.cancelar === null ? '' : `<button type="button" class="btn-ghost" data-r="nao">${esc(o.cancelar || 'Cancelar')}</button>`}${o.opcoes ? '' : `<button type="button" class="${o.perigo ? 'btn-blue btn-perigo' : 'btn-blue'}" data-r="sim">${esc(o.ok || 'OK')}</button>`}</div></div>`;
+    document.body.appendChild(ov);
+    const inp = ov.querySelector('.dlg-inp');
+    const sair = (v) => { ov.remove(); document.removeEventListener('keydown', tecla, true); if (foco && foco.focus) foco.focus(); fim(v); };
+    const valorSim = () => (o.campo ? inp.value : true), valorNao = () => (o.campo || o.opcoes ? null : false);
+    const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); sair(valorNao()); } else if (e.key === 'Enter' && !o.opcoes && (inp ? document.activeElement === inp : true)) { e.preventDefault(); sair(valorSim()); } };
+    document.addEventListener('keydown', tecla, true);
+    ov.addEventListener('click', (e) => { if (e.target === ov) sair(valorNao()); });
+    ov.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => sair(b.dataset.v)));
+    const bs = ov.querySelector('[data-r="sim"]'), bn = ov.querySelector('[data-r="nao"]');
+    if (bs) bs.addEventListener('click', () => sair(valorSim())); if (bn) bn.addEventListener('click', () => sair(valorNao()));
+    setTimeout(() => (inp || ov.querySelector('.escolha-op.on') || ov.querySelector('[data-v]') || bs || bn).focus(), 30);
+  });
+}
+const confirmar = (texto, ok) => dialogo({ titulo: 'Confirmar', texto, ok: ok || 'Confirmar', perigo: /excluir|suspender|cancelar|denunciar/i.test(texto) });
+const pedir = (texto, padrao) => dialogo({ texto, campo: true, padrao, ok: 'Salvar', senha: /senha/i.test(texto) });
+const avisar = (texto) => { dialogo({ titulo: 'Aviso', texto: String(texto || ''), cancelar: null, ok: 'OK' }); };
 const EM_PREPARO_SUB = 'Nesta primeira etapa o Bizu do Concurseiro X tem apenas a estrutura do edital. O material será publicado aqui assim que estiver pronto.';
 
 async function api(path, opts = {}) {
@@ -200,7 +226,7 @@ function escolherCurso() {
 // Usa o perfil de preparação (se preenchido) para sugerir tempo de estudo e rotina; nada é obrigatório.
 function nomePainel() {
   const ap = S.prep && S.prep.apelido ? String(S.prep.apelido).trim() : '';
-  const nm = String((S.prep && S.prep.nome) || S.perfil.full_name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join(' ');
+  const nm = String((S.prep && S.prep.nome) || S.perfil.full_name || '').trim().replace(/\s+/g, ' ');
   const em = (S.email || '').split('@')[0];
   return ap || nm || (em ? em.charAt(0).toUpperCase() + em.slice(1) : 'Candidato');
 }
@@ -239,6 +265,7 @@ async function trocarCurso(id) {
   NOT.filtro = 'curso';
   $$('#notCard [data-not]').forEach((x) => { const on = x.dataset.not === 'curso'; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
   renderCursoSwitch();
+  if (S.view === 'painel' && $('painelCurso')) $('painelCurso').innerHTML = `<div class="now-mat">${esc(S.curso.nome)}</div><div class="now-meta">Carregando o curso...</div>`;
   api('/perfil', { body: { curso_id: id } }).catch(() => {});
   S.carregando = carregarEstrutura();
   try { await S.carregando; } finally { S.carregando = null; }
@@ -300,7 +327,11 @@ function setCollapsed(v) {
 }
 $('uiCollapse').addEventListener('click', () => setCollapsed(!$('shell').classList.contains('ui-collapsed')));
 if (lsGet('cx_sb_collapsed', '0') === '1') setCollapsed(true);
-$('uiTrilhaChip').addEventListener('click', () => { if (isMobile()) abrirDrawer(); else setCollapsed(false); const on = document.querySelector('#cursoSwitch .career-btn.on'); if (on) setTimeout(() => on.focus(), 250); });
+$('uiTrilhaChip').addEventListener('click', async () => {
+  if (!S.cursos || S.cursos.length < 2) return;
+  const r = await dialogo({ titulo: 'Trocar curso', texto: 'Todo o conteúdo do site passa a seguir o edital do curso escolhido.', opcoes: S.cursos.map((c) => ({ v: c.id, t: c.nome, sub: c.banca || '' })), atual: S.curso && S.curso.id });
+  if (r && (!S.curso || r !== S.curso.id)) trocarCurso(r);
+});
 
 /* ---------------- FILTROS EM CASCATA (Disciplina → Assunto → Subassunto) ---------------- */
 const CASCATAS = [
@@ -546,7 +577,7 @@ function renderDomBtns(box, id) {
   $$('.dom-btn', box).forEach((b) => b.addEventListener('click', async () => {
     const antes = S.dom[id] || 0; S.dom[id] = +b.dataset.n; renderDomBtns(box, id);
     try { await api('/dominio', { body: { assunto_id: id, nivel: +b.dataset.n } }); $$(`[data-dom="${id}"]`).forEach((o) => { if (o !== box) renderDomBtns(o, id); }); if ($('stDom')) $('stDom').textContent = Object.keys(S.ass).filter((k) => (S.dom[k] || 0) >= 4).length; }
-    catch (e) { S.dom[id] = antes; renderDomBtns(box, id); alert(e.message); }
+    catch (e) { S.dom[id] = antes; renderDomBtns(box, id); avisar(e.message); }
   }));
 }
 
@@ -804,7 +835,7 @@ async function renderMeuResumo() {
 }
 async function excluirResumo(id) {
   const a = S.ass[id];
-  if (!id || !confirm(`Excluir o seu resumo de "${a ? a.nome : 'este assunto'}"? Essa ação não pode ser desfeita.`)) return;
+  if (!id || !(await confirmar(`Excluir o seu resumo de "${a ? a.nome : 'este assunto'}"? Essa ação não pode ser desfeita.`, 'Excluir resumo'))) return;
   try {
     await api('/notas', { body: { assunto_id: id, excluir: true } });
     if ($('mrAss').value === id) { $('mrTexto').value = ''; }
@@ -919,11 +950,11 @@ function ligarQuestoes(box) {
         if (typeof r.xp === 'number') { m.xp = r.xp; if (r.nivel) m.nivel = r.nivel; } else m.xp = (m.xp || 0) + (r.correta ? 10 : 2);
         $('xpPill').textContent = m.xp + ' XP';
         const tr = treinoLer(); if (tr && box.id === 'qContainer' && tr.questoes.some((q) => q.id === card.dataset.q)) { tr.resp[card.dataset.q] = { i: +b.dataset.i, r }; treinoGravar(tr); }
-      } catch (e) { alert(e.message); $$('.opcao', card).forEach((x) => { x.disabled = false; }); }
+      } catch (e) { avisar(e.message); $$('.opcao', card).forEach((x) => { x.disabled = false; }); }
     }));
     const bc = $$('.btn-com', card)[0]; if (bc) bc.addEventListener('click', () => alternarComentarios(card, bc));
     const sv = $$('.btn-salvar', card)[0];
-    sv.addEventListener('click', () => { const rem = sv.textContent.startsWith('Remover'); api('/questoes/salvar', { body: { questao_id: card.dataset.q, salvar: rem ? false : true } }).then(() => { sv.textContent = rem ? 'Salvar questão' : 'Remover dos salvos'; }).catch((er) => alert(er.message)); });
+    sv.addEventListener('click', () => { const rem = sv.textContent.startsWith('Remover'); api('/questoes/salvar', { body: { questao_id: card.dataset.q, salvar: rem ? false : true } }).then(() => { sv.textContent = rem ? 'Salvar questão' : 'Remover dos salvos'; }).catch((er) => avisar(er.message)); });
   });
 }
 // Mostra o gabarito e o comentário de uma questão respondida (também ao restaurar o treino depois de recarregar).
@@ -984,10 +1015,10 @@ async function carregarComentarios(card) {
       const id = b.closest('.com').dataset.c, ac = b.dataset.a;
       try {
         if (ac === 'resp') { parent = id; ta.focus(); msg.textContent = 'Respondendo a ' + b.closest('.com').querySelector('strong').textContent; }
-        else if (ac === 'del') { if (confirm('Excluir este comentário?')) { await api('/questoes/comentarios/excluir', { body: { id } }); await carregarComentarios(card); } }
-        else if (ac === 'edit') { const atual = b.closest('.com').querySelector('.com-tx').textContent; const t = prompt('Editar comentário:', atual); if (t && t.trim() && t !== atual) { await api('/questoes/comentarios/editar', { body: { id, texto: t } }); await carregarComentarios(card); } }
-        else if (ac === 'rep') { if (confirm('Denunciar este comentário como inadequado?')) { await api('/questoes/comentarios/denunciar', { body: { id } }); b.textContent = 'Denunciado'; b.disabled = true; } }
-      } catch (er) { alert(er.message); }
+        else if (ac === 'del') { if ((await confirmar('Excluir este comentário?'))) { await api('/questoes/comentarios/excluir', { body: { id } }); await carregarComentarios(card); } }
+        else if (ac === 'edit') { const atual = b.closest('.com').querySelector('.com-tx').textContent; const t = (await pedir('Editar comentário:', atual)); if (t && t.trim() && t !== atual) { await api('/questoes/comentarios/editar', { body: { id, texto: t } }); await carregarComentarios(card); } }
+        else if (ac === 'rep') { if ((await confirmar('Denunciar este comentário como inadequado?'))) { await api('/questoes/comentarios/denunciar', { body: { id } }); b.textContent = 'Denunciado'; b.disabled = true; } }
+      } catch (er) { avisar(er.message); }
     }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }
@@ -1103,7 +1134,7 @@ async function renderSimulados() {
     }));
     const nome = {}; d.simulados.forEach((s) => { nome[s.id] = s.titulo; });
     $('simHist').innerHTML = d.resultados.length ? d.resultados.map((h) => `<div class="cob-tema-row"><span>${esc(nome[h.simulado_id] || 'Simulado')} · ${new Date(h.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</span><span><span class="badge">${h.acertos}/${h.total} · ${Math.round(h.acertos / h.total * 100)}%</span> <button type="button" class="btn-ghost btn-sm" data-delres="${h.id}">Excluir</button></span></div>`).join('') : emp('Nenhum simulado registrado ainda');
-    $$('#simHist [data-delres]').forEach((b) => b.addEventListener('click', async () => { if (confirm('Excluir este resultado?')) { await api('/simulados-drive/resultado/excluir', { body: { id: b.dataset.delres } }).catch((e) => alert(e.message)); renderSimulados(); } }));
+    $$('#simHist [data-delres]').forEach((b) => b.addEventListener('click', async () => { if ((await confirmar('Excluir este resultado?'))) { await api('/simulados-drive/resultado/excluir', { body: { id: b.dataset.delres } }).catch((e) => avisar(e.message)); renderSimulados(); } }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }
 
@@ -1319,8 +1350,8 @@ async function carregarMinhasRed() {
     const rs = (await api('/redacoes?' + cq())).redacoes; S.redacoes = rs;
     box.innerHTML = rs.length ? `<div class="card">${rs.map((r) => `<div class="cob-tema-row"><span><strong>${esc(r.titulo || r.tema_livre || 'Sem título')}</strong><br><span class="muted small">${new Date(r.atualizado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })} · ${(r.texto.match(/\S+/g) || []).length} palavras${r.arquivo_nome ? ' · arquivo: ' + esc(r.arquivo_nome) : ''}${r.correcao ? ' · nota estimada ' + esc(String(r.correcao.nota_total)) + '/' + esc(String(r.correcao.nota_maxima)) : ''}</span></span><span class="badge ${r.status === 'finalizada' ? 'bok' : ''}">${r.status === 'finalizada' ? 'Finalizada' : 'Rascunho'}</span><button type="button" class="btn-ghost btn-sm" data-abrir="${r.id}">Abrir</button>${r.arquivo_nome ? `<button type="button" class="btn-ghost btn-sm" data-baixar="${r.id}">Baixar arquivo</button>` : ''}<button type="button" class="btn-ghost btn-sm" data-excluir="${r.id}">Excluir</button></div>`).join('')}</div>` : emp('Você ainda não escreveu redações neste curso');
     $$('#redMinhas [data-abrir]').forEach((b) => b.addEventListener('click', () => { const r = S.redacoes.find((x) => x.id === b.dataset.abrir); RED = { id: r.id, tema_id: r.tema_id, arquivo: null }; $('redCorrecao').innerHTML = htmlCorrecao(r.correcao); $('redTema').value = r.tema_livre || ''; $('redTituloInp').value = r.titulo || ''; $('redTexto').value = r.texto; $('redMsg').textContent = ''; contarRed(); abaRed('escrever'); }));
-    $$('#redMinhas [data-baixar]').forEach((b) => b.addEventListener('click', async () => { try { const r = await api('/redacoes/arquivo?id=' + b.dataset.baixar); window.open(r.url, '_blank', 'noopener'); } catch (e) { alert(e.message); } }));
-    $$('#redMinhas [data-excluir]').forEach((b) => b.addEventListener('click', async () => { if (!confirm('Excluir esta redação?')) return; await api('/redacoes/excluir', { body: { id: b.dataset.excluir } }).catch(() => {}); if (RED.id === b.dataset.excluir) RED.id = null; carregarMinhasRed(); }));
+    $$('#redMinhas [data-baixar]').forEach((b) => b.addEventListener('click', async () => { try { const r = await api('/redacoes/arquivo?id=' + b.dataset.baixar); window.open(r.url, '_blank', 'noopener'); } catch (e) { avisar(e.message); } }));
+    $$('#redMinhas [data-excluir]').forEach((b) => b.addEventListener('click', async () => { if (!(await confirmar('Excluir esta redação?'))) return; await api('/redacoes/excluir', { body: { id: b.dataset.excluir } }).catch(() => {}); if (RED.id === b.dataset.excluir) RED.id = null; carregarMinhasRed(); }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }
 
@@ -1469,7 +1500,15 @@ let CAL = { ano: new Date().getFullYear(), mes: new Date().getMonth(), sel: diaI
 async function renderCalendario() {
   const ini = new Date(CAL.ano, CAL.mes, 1), fim = new Date(CAL.ano, CAL.mes + 1, 0);
   $('calMes').textContent = ini.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
-  try { CAL.eventos = (await api(`/eventos?de=${diaISO(new Date(CAL.ano, CAL.mes, -6))}&ate=${diaISO(new Date(CAL.ano, CAL.mes + 1, 7))}`)).eventos; } catch (e) { CAL.eventos = []; }
+  const deC = diaISO(new Date(CAL.ano, CAL.mes, -6)), ateC = diaISO(new Date(CAL.ano, CAL.mes + 1, 7));
+  const [evs0, revs0] = await Promise.all([
+    api(`/eventos?de=${deC}&ate=${ateC}`).then((r) => r.eventos).catch(() => []),
+    api(`/revisoes?${cq()}&de=${deC}&ate=${ateC}`).then((r) => r.revisoes || []).catch(() => []),
+  ]);
+  CAL.eventos = evs0;
+  // Revisões agendadas (24h, 7 e 30 dias) entram no calendário como compromissos do dia (vencidas aparecem em hoje).
+  const hojeC = diaISO(new Date());
+  CAL.revs = revs0.map((r) => ({ ...r, dia: r.vence_em < hojeC ? hojeC : r.vence_em }));
   if (S.crono === undefined) { try { S.crono = (await api('/cronograma?' + cq())).cronograma; } catch (e) { S.crono = null; } }
   const plano = {}; ((S.crono && S.crono.plano) || []).forEach((d) => { if (d.itens.length) plano[d.data] = d; });
   const hoje = diaISO(new Date());
@@ -1478,7 +1517,7 @@ async function renderCalendario() {
   const semanas = Math.ceil((ini.getDay() + fim.getDate()) / 7);
   for (let i = 0; i < semanas * 7; i++) {
     const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), iso = diaISO(dt);
-    const evs = CAL.eventos.filter((e) => e.data === iso);
+    const evs = [...CAL.eventos.filter((e) => e.data === iso), ...(CAL.revs || []).filter((r) => r.dia === iso)];
     h += `<button type="button" class="cal-cell${dt.getMonth() !== CAL.mes ? ' fora' : ''}${iso === hoje ? ' hoje' : ''}${iso === CAL.sel ? ' sel' : ''}" data-dia="${iso}" aria-label="${esc(nomeDia(iso))}: ${evs.length} compromissos"><span class="n">${dt.getDate()}</span><span class="cal-dots">${plano[iso] ? '<span class="cal-dot t-plano" title="Cronograma"></span>' : ''}${evs.map((e) => `<span class="cal-dot t-${e.tipo}"></span>`).join('')}</span></button>`;
   }
   $('calGrid').innerHTML = h;
@@ -1488,9 +1527,12 @@ async function renderCalendario() {
 function renderDia(plano) {
   $('calDiaTitulo').textContent = nomeDia(CAL.sel, { weekday: 'long', day: '2-digit', month: 'long' });
   const evs = CAL.eventos.filter((e) => e.data === CAL.sel);
+  const revsDia = (CAL.revs || []).filter((r) => r.dia === CAL.sel);
   const p = plano[CAL.sel];
   $('calDiaLista').innerHTML = (p ? `<div class="ev-row"><span class="badge">cronograma</span><span class="grow">${plural(p.itens.length, 'bloco planejado', 'blocos planejados')}</span><button type="button" class="btn-ghost btn-sm" data-go="cronograma">Ver</button></div>` : '') +
-    (evs.map((e) => `<div class="ev-row${e.feito ? ' feito' : ''}"><input type="checkbox" ${e.feito ? 'checked' : ''} data-feito="${e.id}" aria-label="Concluído"><span class="badge">${esc(e.tipo)}</span><span class="grow">${esc(e.titulo)}</span><button type="button" class="btn-ghost btn-sm" data-del="${e.id}">Excluir</button></div>`).join('') || (p ? '' : '<p class="muted small">Nenhum compromisso neste dia.</p>'));
+    (evs.map((e) => `<div class="ev-row${e.feito ? ' feito' : ''}"><input type="checkbox" ${e.feito ? 'checked' : ''} data-feito="${e.id}" aria-label="Concluído"><span class="badge">${esc(e.tipo)}</span><span class="grow">${esc(e.titulo)}</span><button type="button" class="btn-ghost btn-sm" data-del="${e.id}">Excluir</button></div>`).join('') +
+    revsDia.map((r) => `<div class="ev-row"><span class="badge">revisão ${esc(r.tipo === '24h' ? '24 h' : r.tipo === '7dias' ? '7 dias' : r.tipo === '30dias' ? '30 dias' : r.tipo)}</span><span class="grow">${esc(r.assunto || '')}${r.disciplina ? ` <span class="muted small">· ${esc(r.disciplina)}</span>` : ''}${r.vence_em < diaISO(new Date()) ? ' <span class="badge berr">atrasada</span>' : ''}</span><button type="button" class="btn-ghost btn-sm" data-go="revisoes">Revisar</button></div>`).join('') ||
+    (p || evs.length ? '' : '<p class="muted small">Nenhum compromisso neste dia.</p>'));
   $$('#calDiaLista [data-feito]').forEach((c) => c.addEventListener('change', async () => { const e = CAL.eventos.find((x) => x.id === c.dataset.feito); await api('/eventos/salvar', { body: { ...e, feito: c.checked } }).catch(() => {}); renderCalendario(); }));
   $$('#calDiaLista [data-del]').forEach((b) => b.addEventListener('click', async () => { await api('/eventos/excluir', { body: { id: b.dataset.del } }).catch(() => {}); renderCalendario(); }));
 }
@@ -1498,7 +1540,7 @@ $('calPrev').addEventListener('click', () => { CAL.mes--; if (CAL.mes < 0) { CAL
 $('calNext').addEventListener('click', () => { CAL.mes++; if (CAL.mes > 11) { CAL.mes = 0; CAL.ano++; } renderCalendario(); });
 $('btnCalAdd').addEventListener('click', async () => {
   const t = $('calTitulo').value.trim(); if (!t) { $('calTitulo').focus(); return; }
-  try { await api('/eventos/salvar', { body: { data: CAL.sel, titulo: t, tipo: $('calTipo').value } }); $('calTitulo').value = ''; renderCalendario(); } catch (e) { alert(e.message); }
+  try { await api('/eventos/salvar', { body: { data: CAL.sel, titulo: t, tipo: $('calTipo').value } }); $('calTitulo').value = ''; renderCalendario(); } catch (e) { avisar(e.message); }
 });
 
 /* ---------------- CRONÔMETRO X ---------------- */
@@ -1602,7 +1644,7 @@ async function renderConta() {
           : `<div class="flex gap2 wrap mt1"><button type="button" class="btn-ghost btn-sm" id="btnAssinaturaCancelar">Cancelar assinatura</button><span class="muted small" id="assinaturaMsg" role="status"></span></div>`}`;
         const bc = $('btnAssinaturaCancelar');
         if (bc) bc.addEventListener('click', async () => {
-          if (!confirm('Cancelar a assinatura? Seu acesso continua até o fim do período já pago.')) return;
+          if (!(await confirmar('Cancelar a assinatura? Seu acesso continua até o fim do período já pago.'))) return;
           const m = $('assinaturaMsg'); m.textContent = 'Enviando...';
           try { await api('/assinatura/cancelar', { method: 'POST' }); renderConta(); }
           catch (e) { m.textContent = e.message; }
@@ -1805,10 +1847,10 @@ function renderAdmEstrutura() {
   $$('#admEstrutura [data-ae]').forEach((b) => b.addEventListener('click', async (e) => {
     e.stopPropagation();
     const { ae, nivel, id, pai } = b.dataset; let nome = '';
-    if (ae === 'criar') { nome = prompt(`Nome do novo ${nivel}:`); if (!nome) return; }
-    if (ae === 'renomear') { nome = prompt('Novo nome:', b.closest('.cob-hdr,.cob-tema-row,li').querySelector('span').textContent.replace(/^•\s*/, '')); if (!nome) return; }
-    if (ae === 'excluir' && !confirm(`Excluir este ${nivel} e tudo o que estiver dentro dele?`)) return;
-    try { await api('/admin/estrutura', { body: { acao: ae, nivel, id, pai_id: pai, nome } }); const abertos = $$('#admEstrutura .cob-mat.exp').map((m) => m.querySelector('.cob-nome').textContent); await carregarEstrutura(); renderAdmEstrutura(); $$('#admEstrutura .cob-mat').forEach((m) => { if (abertos.includes(m.querySelector('.cob-nome').textContent)) m.classList.add('exp'); }); } catch (er) { alert(er.message); }
+    if (ae === 'criar') { nome = (await pedir(`Nome do novo ${nivel}:`)); if (!nome) return; }
+    if (ae === 'renomear') { nome = (await pedir('Novo nome:', b.closest('.cob-hdr,.cob-tema-row,li').querySelector('span').textContent.replace(/^•\s*/, ''))); if (!nome) return; }
+    if (ae === 'excluir' && !(await confirmar(`Excluir este ${nivel} e tudo o que estiver dentro dele?`))) return;
+    try { await api('/admin/estrutura', { body: { acao: ae, nivel, id, pai_id: pai, nome } }); const abertos = $$('#admEstrutura .cob-mat.exp').map((m) => m.querySelector('.cob-nome').textContent); await carregarEstrutura(); renderAdmEstrutura(); $$('#admEstrutura .cob-mat').forEach((m) => { if (abertos.includes(m.querySelector('.cob-nome').textContent)) m.classList.add('exp'); }); } catch (er) { avisar(er.message); }
   }));
 }
 async function renderAdmCobertura() {
@@ -1847,7 +1889,7 @@ async function renderAdmBanco0() {
       <p class="small mt1"><strong>Edital:</strong> ${e.disciplinas_com_questoes_pct}% das disciplinas · ${e.assuntos_com_questoes_pct}% dos assuntos com questões · ${e.assuntos_banca_alvo_pct === null ? 'banca-alvo (' + esc(c.banca_alvo) + '): ainda sem provas reais da banca no banco' : e.assuntos_banca_alvo_pct + '% dos assuntos com questão real da banca-alvo (' + esc(c.banca_alvo) + ')'} · ${e.assuntos_precisam_complemento} assunto(s) precisam de complementação · 🟢 ${e.verde} 🟡 ${e.amarelo} 🔴 ${e.vermelho}</p>
       <p class="small">Por status: ${kv(c.por_status)}</p><p class="small">Por banca: ${kv(c.por_banca)}</p><p class="small">Por nível: ${kv(c.por_nivel)} · Compatibilidade: ${kv(c.por_compat)}</p><p class="small">Por ano (reais): ${kv(c.por_ano)}</p>
       <p class="small">Por disciplina: ${Object.entries(c.por_disciplina).map(([d, o]) => `<span class="badge">${esc(d)}: ${o.total} (${o.reais} reais · ${o.autorais} autorais)</span>`).join(' ')}</p>
-      <p class="muted small">Total geral (todos os cursos): ${t.total} questões — ${t.reais} reais, ${t.autorais} autorais${t.por_curso ? ' (' + t.por_curso.map((x) => `${esc((S.cursos.find((k) => k.id === x.curso) || {}).nome || x.curso)}: ${x.total}`).join(' + ') + ')' : ''}.</p></div>
+      <p class="muted small">Total geral no banco (todos os cursos): ${t.total} questões — ${t.reais} reais, ${t.autorais} autorais${typeof t.publicadas === 'number' ? `. Publicadas para os alunos: <strong>${t.publicadas}</strong> (é o número da página pública); as outras ${t.total - t.publicadas} estão anuladas, desatualizadas, duplicadas ou em revisão e não aparecem para o aluno` : ''}${t.por_curso ? ' (' + t.por_curso.map((x) => `${esc((S.cursos.find((k) => k.id === x.curso) || {}).nome || x.curso)}: ${x.total}`).join(' + ') + ')' : ''}.</p></div>
     <div class="card tbl-wrap mb2"><div class="card-title">Cobertura por assunto</div><table class="tbl"><thead><tr><th></th><th>Disciplina / assunto</th><th>Reais</th><th>Banca-alvo</th><th>Recentes</th><th>Autorais</th><th>Total</th><th>Revisão</th><th>Alertas</th></tr></thead><tbody>${c.cobertura.map((l) => `<tr><td>${FAIXA[l.faixa]}</td><td><span class="muted small">${esc(l.disciplina)}</span><br>${esc(l.assunto)}</td><td>${l.reais}</td><td>${l.reais_alvo}</td><td>${l.recentes}</td><td>${l.autorais}</td><td><strong>${l.total}</strong></td><td>${l.em_revisao + l.desatualizadas}</td><td class="small">${l.flags.map((f) => FLAG_TXT[f] || f).join('; ')}</td></tr>`).join('')}</tbody></table><p class="muted small mt1">🟢 boa (≥ 10 questões e questões reais da banca-alvo quando existem provas) · 🟡 média · 🔴 insuficiente (&lt; 6). Contam apenas questões publicadas, atualizadas e compatíveis com o nível do cargo.</p></div>
     <div class="card mb2"><div class="card-title">Fila de revisão administrativa</div><div class="filters"><div class="fgroup"><label for="admRevSt">Status</label><select id="admRevSt"><option value="revisao">Em revisão</option><option value="desatualizada">Desatualizadas</option><option value="anulada">Anuladas</option><option value="duplicada">Duplicadas</option></select></div></div><div id="admRevLista"></div></div>
     <div class="card tbl-wrap"><div class="card-title">Arquivos do Drive processados</div><div id="admFontes">${ld()}</div></div>`;
@@ -1868,10 +1910,10 @@ async function carregarRev() {
     $$('#admRevLista [data-st]').forEach((b) => b.addEventListener('click', async () => {
       const id = b.closest('.qcard').dataset.q, st = b.dataset.st;
       try {
-        if (st === 'excluir') { if (!confirm('Excluir definitivamente esta questão?')) return; await api('/admin/banco/questao', { body: { id, acao: 'excluir' } }); }
-        else { const motivo = st === 'publicada' ? null : prompt('Motivo (opcional):') || null; await api('/admin/banco/questao', { body: { id, acao: 'status', status: st, motivo } }); }
+        if (st === 'excluir') { if (!(await confirmar('Excluir definitivamente esta questão?'))) return; await api('/admin/banco/questao', { body: { id, acao: 'excluir' } }); }
+        else { const motivo = st === 'publicada' ? null : (await pedir('Motivo (opcional):')) || null; await api('/admin/banco/questao', { body: { id, acao: 'status', status: st, motivo } }); }
         carregarRev();
-      } catch (e) { alert(e.message); }
+      } catch (e) { avisar(e.message); }
     }));
     if ($('revAnt')) $('revAnt').addEventListener('click', () => { ADM_REV.pagina--; carregarRev(); });
     if ($('revProx')) $('revProx').addEventListener('click', () => { ADM_REV.pagina++; carregarRev(); });
@@ -1896,8 +1938,8 @@ async function renderAdmSimulados() {
       const s = l.find((x) => x.id === b.dataset.ed); ADM_SIM_ED = s.id; $('asTit').textContent = 'Editar simulado'; $('asCancel').classList.remove('hidden');
       [['asTitulo', 'titulo'], ['asCargo', 'cargo'], ['asBanca', 'banca'], ['asAno', 'ano'], ['asTipo', 'tipo'], ['asProva', 'prova_url'], ['asGab', 'gabarito_url'], ['asCom', 'comentario_url'], ['asDesc', 'descricao'], ['asNum', 'numero'], ['asData', 'data_prova']].forEach(([i, k]) => { $(i).value = s[k] || ''; }); $('asCat').value = s.categoria || 'prova_real'; $('asPub').checked = !!s.publicado; window.scrollTo(0, 0);
     }));
-    $$('#admSimulados [data-pub]').forEach((b) => b.addEventListener('click', async () => { await api('/admin/simulados', { body: { acao: 'publicar', id: b.dataset.pub, publicado: b.dataset.v === '1' } }).catch((e) => alert(e.message)); renderAdmSimulados(); }));
-    $$('#admSimulados [data-del]').forEach((b) => b.addEventListener('click', async () => { if (confirm('Excluir este simulado?')) { await api('/admin/simulados', { body: { acao: 'excluir', id: b.dataset.del } }).catch((e) => alert(e.message)); renderAdmSimulados(); } }));
+    $$('#admSimulados [data-pub]').forEach((b) => b.addEventListener('click', async () => { await api('/admin/simulados', { body: { acao: 'publicar', id: b.dataset.pub, publicado: b.dataset.v === '1' } }).catch((e) => avisar(e.message)); renderAdmSimulados(); }));
+    $$('#admSimulados [data-del]').forEach((b) => b.addEventListener('click', async () => { if ((await confirmar('Excluir este simulado?'))) { await api('/admin/simulados', { body: { acao: 'excluir', id: b.dataset.del } }).catch((e) => avisar(e.message)); renderAdmSimulados(); } }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }
 async function renderAdmComentarios() {
@@ -1909,8 +1951,8 @@ async function renderAdmComentarios() {
       <div class="card">${r.comentarios.length ? r.comentarios.map((c) => `<div class="cob-tema-row" data-id="${c.id}"><span><strong>${esc(c.autor)}</strong> ${c.oculto ? '<span class="badge berr">oculto</span>' : ''}${c.denuncias ? `<span class="badge">${c.denuncias} denúncia(s)</span>` : ''}<br>${esc(c.texto)}<br><span class="muted small">Questão: ${esc(c.enunciado)}…</span></span><span class="adm-acts">${c.oculto || c.denuncias ? '<button type="button" class="btn-ghost btn-sm" data-ac="liberar">Liberar</button>' : '<button type="button" class="btn-ghost btn-sm" data-ac="ocultar">Ocultar</button>'}<button type="button" class="btn-ghost btn-sm" data-ac="excluir">Excluir</button></span></div>`).join('') : emp('Nenhum comentário para moderar')}</div>`;
     $('acFiltro').addEventListener('change', () => { box.dataset.f = $('acFiltro').value; renderAdmComentarios(); });
     $$('#admComentarios [data-ac]', box).forEach((b) => b.addEventListener('click', async () => {
-      if (b.dataset.ac === 'excluir' && !confirm('Excluir este comentário?')) return;
-      await api('/admin/comentarios', { body: { id: b.closest('[data-id]').dataset.id, acao: b.dataset.ac } }).catch((e) => alert(e.message)); renderAdmComentarios();
+      if (b.dataset.ac === 'excluir' && !(await confirmar('Excluir este comentário?'))) return;
+      await api('/admin/comentarios', { body: { id: b.closest('[data-id]').dataset.id, acao: b.dataset.ac } }).catch((e) => avisar(e.message)); renderAdmComentarios();
     }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }
@@ -1923,8 +1965,8 @@ async function renderAdmVideos() {
       <div class="fgroup"><label for="avUrl">Link do vídeo</label><input id="avUrl" placeholder="https://www.youtube.com/watch?v=..."></div><div class="fgroup"><label for="avOrd">Ordem</label><input id="avOrd" type="number" min="1" value="1"></div><button type="button" class="btn-blue" id="avAdd">Adicionar</button></div><div class="muted small" id="avMsg" role="status"></div></div>
     <div class="card tbl-wrap"><div class="card-title">${plural(vs.length, 'vídeo', 'vídeos')} neste curso</div><table class="tbl"><thead><tr><th>Disciplina / assunto</th><th>Vídeo</th><th>Status</th><th></th></tr></thead><tbody>${vs.map((v) => `<tr><td>${esc(v.disciplina)}<br><span class="muted small">${esc(v.assunto)}</span></td><td><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener noreferrer">${esc(v.titulo)}</a><br><span class="muted small">${esc(v.canal || '')}</span></td><td>${v.publicado ? '<span class="badge bok">Publicado</span>' : '<span class="badge">Oculto</span>'}</td><td class="adm-acts"><button type="button" class="btn-ghost btn-sm" data-pub="${v.id}" data-v="${v.publicado ? 0 : 1}">${v.publicado ? 'Ocultar' : 'Publicar'}</button><button type="button" class="btn-ghost btn-sm" data-del="${v.id}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
     $('avAdd').addEventListener('click', async () => { $('avMsg').textContent = 'Validando...'; try { await api('/admin/videos', { body: { acao: 'criar', assunto_id: $('avAss').value, url: $('avUrl').value.trim(), ordem: $('avOrd').value } }); renderAdmVideos(); } catch (e) { $('avMsg').textContent = e.message; } });
-    $$('#admVideos [data-pub]').forEach((b) => b.addEventListener('click', async () => { await api('/admin/videos', { body: { acao: 'publicar', id: b.dataset.pub, publicado: b.dataset.v === '1' } }).catch((e) => alert(e.message)); renderAdmVideos(); }));
-    $$('#admVideos [data-del]').forEach((b) => b.addEventListener('click', async () => { if (confirm('Excluir este vídeo?')) { await api('/admin/videos', { body: { acao: 'excluir', id: b.dataset.del } }).catch((e) => alert(e.message)); renderAdmVideos(); } }));
+    $$('#admVideos [data-pub]').forEach((b) => b.addEventListener('click', async () => { await api('/admin/videos', { body: { acao: 'publicar', id: b.dataset.pub, publicado: b.dataset.v === '1' } }).catch((e) => avisar(e.message)); renderAdmVideos(); }));
+    $$('#admVideos [data-del]').forEach((b) => b.addEventListener('click', async () => { if ((await confirmar('Excluir este vídeo?'))) { await api('/admin/videos', { body: { acao: 'excluir', id: b.dataset.del } }).catch((e) => avisar(e.message)); renderAdmVideos(); } }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }
 /* ---- Admin: acessos por prazo, uso das questões e apostilas ---- */
@@ -1935,7 +1977,7 @@ async function renderAdmAcessos() {
     const f = (id, rot, v, tp) => `<div class="fgroup"><label for="${id}">${rot}</label><input id="${id}" type="${tp || 'text'}" value="${esc(v || '')}"></div>`;
     box.innerHTML = `<div class="card mb2"><div class="card-title">Nova conta de aluno com prazo</div><p class="muted small">Cria a conta no sistema de autenticação (somente perfil de aluno) e registra o prazo de acesso. O prazo é aplicado no servidor.</p>
       <div class="filters">${f('acEmail', 'E-mail', '', 'email')}${f('acSenha', 'Senha inicial', '', 'password')}${f('acNome', 'Nome')}<div class="fgroup fgroup-sm"><label for="acMeses">Meses</label><input id="acMeses" type="number" min="1" max="36" value="6"></div><div class="fgroup"><label for="acCursos">Cursos do plano</label><select id="acCursos"><option value="">Todos os cursos</option>${S.cursos.map((c) => `<option value="${esc(c.id)}">Só ${esc(c.nome)}</option>`).join('')}</select></div><button type="button" class="btn-blue" id="acCriar">Criar conta</button></div><div class="muted small" id="acMsg" role="status"></div></div>
-      <div class="card tbl-wrap"><table class="tbl adm-tbl-sm"><thead><tr><th>E-mail</th><th>Nome</th><th>Ativada em</th><th>Expira em</th><th>Dias</th><th>Situação</th><th>Cursos</th><th>Último acesso</th><th>Ações</th></tr></thead><tbody>${l.map((a) => `<tr data-u="${a.user_id}"><td>${esc(a.email || '—')}</td><td>${esc(a.nome || '—')}</td><td>${dtBR(a.ativado_em)}</td><td>${dtBR(a.expira_em)}</td><td>${a.dias_restantes ?? '—'}</td><td><span class="badge${a.situacao === 'ativo' ? ' bgold' : ''}">${esc(a.situacao)}</span></td><td class="small">${a.cursos && a.cursos.length ? a.cursos.map((c) => esc((S.cursos.find((x) => x.id === c) || {}).nome || c)).join(', ') : 'Todos'}</td><td>${a.ultimo_login ? dtBR(a.ultimo_login) : '—'}</td><td><button type="button" class="btn-ghost btn-sm" data-ac="renovar">Renovar +6m</button> <button type="button" class="btn-ghost btn-sm" data-ac="${a.situacao === 'suspenso' ? 'reativar' : 'suspender'}">${a.situacao === 'suspenso' ? 'Reativar' : 'Suspender'}</button> <button type="button" class="btn-ghost btn-sm" data-ac="historico">Histórico</button> <button type="button" class="btn-ghost btn-sm" data-ac="senha">Nova senha</button> <button type="button" class="btn-ghost btn-sm" data-ac="cursos">Cursos</button></td></tr>`).join('') || '<tr><td colspan="9" class="muted">Nenhuma conta com prazo.</td></tr>'}</tbody></table></div><div id="acHist"></div>`;
+      <div class="card tbl-wrap"><table class="tbl adm-tbl-sm"><thead><tr><th>E-mail</th><th>Nome</th><th>Ativada em</th><th>Expira em</th><th>Dias</th><th>Situação</th><th>Cursos</th><th>Último acesso</th><th>Ações</th></tr></thead><tbody>${l.map((a) => `<tr data-u="${a.user_id}"><td>${esc(a.email || '—')}</td><td>${esc(a.nome || '—')}</td><td>${dtBR(a.ativado_em)}</td><td>${dtBR(a.expira_em)}</td><td>${a.dias_restantes ?? '—'}</td><td><span class="badge${a.situacao === 'ativo' ? ' bgold' : ''}">${esc(a.situacao)}</span></td><td class="small td-cursos">${a.cursos && a.cursos.length ? a.cursos.map((c) => esc((S.cursos.find((x) => x.id === c) || {}).nome || c)).join(', ') : 'Todos'}</td><td>${a.ultimo_login ? dtBR(a.ultimo_login) : '—'}</td><td><button type="button" class="btn-ghost btn-sm" data-ac="renovar">Renovar +6m</button> <button type="button" class="btn-ghost btn-sm" data-ac="${a.situacao === 'suspenso' ? 'reativar' : 'suspender'}">${a.situacao === 'suspenso' ? 'Reativar' : 'Suspender'}</button> <button type="button" class="btn-ghost btn-sm" data-ac="historico">Histórico</button> <button type="button" class="btn-ghost btn-sm" data-ac="senha">Nova senha</button> <button type="button" class="btn-ghost btn-sm" data-ac="cursos">Cursos</button></td></tr>`).join('') || '<tr><td colspan="9" class="muted">Nenhuma conta com prazo.</td></tr>'}</tbody></table></div><div id="acHist"></div>`;
     $('acCriar').addEventListener('click', async () => {
       try { const r = await api('/admin/acessos/criar', { body: { email: $('acEmail').value, password: $('acSenha').value, nome: $('acNome').value, meses: +$('acMeses').value || 6, curso_id: $('acCursos').value || (S.curso && S.curso.id), cursos: $('acCursos').value ? [$('acCursos').value] : [] } }); $('acMsg').textContent = r.ja_existia ? 'Conta já existia; prazo registrado se ainda não havia.' : 'Conta criada.'; renderAdmAcessos(); } catch (e) { $('acMsg').textContent = e.message; }
     });
@@ -1944,22 +1986,26 @@ async function renderAdmAcessos() {
       if (ac === 'historico') { const a = l.find((x) => x.user_id === uid); $('acHist').innerHTML = `<div class="card"><div class="card-title">Histórico — ${esc(a.email)}</div>${(a.historico || []).map((h) => `<div class="small">${esc(new Date(h.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }))} · <strong>${esc(h.evento)}</strong>${h.ate ? ' · até ' + dtBR(h.ate) : ''}${h.motivo ? ' · ' + esc(h.motivo) : ''}${h.por ? ' · por ' + esc(h.por) : ''}</div>`).join('') || '<div class="muted small">Sem eventos.</div>'}</div>`; return; }
       if (ac === 'cursos') {
         const a = l.find((x) => x.user_id === uid);
-        const ops = S.cursos.map((c, i) => `${i + 1} = só ${c.nome}`).join('\n');
-        const r = prompt(`Cursos do plano de ${a ? a.email : 'este aluno'}:\n0 = todos os cursos\n${ops}\nDigite o número:`, '0');
+        const atual = a && a.cursos && a.cursos.length === 1 ? a.cursos[0] : '';
+        const r = await dialogo({ titulo: 'Cursos do plano', texto: `Escolha o que ${a ? a.email : 'este aluno'} pode acessar:`, opcoes: [{ v: '*', t: 'Todos os cursos' }, ...S.cursos.map((c) => ({ v: c.id, t: 'Só ' + c.nome }))], atual: atual || '*' });
         if (r === null) return;
-        const k = parseInt(r, 10); if (!(k >= 0 && k <= S.cursos.length)) { $('acMsg').textContent = 'Opção inválida.'; return; }
-        try { await api('/admin/acessos', { body: { user_id: uid, acao: 'cursos', cursos: k === 0 ? [] : [S.cursos[k - 1].id] } }); renderAdmAcessos(); } catch (e) { $('acMsg').textContent = e.message; }
+        try {
+          await api('/admin/acessos', { body: { user_id: uid, acao: 'cursos', cursos: r === '*' ? [] : [r] } });
+          if (a) a.cursos = r === '*' ? null : [r];
+          const td = b.closest('tr').querySelector('td.td-cursos'); if (td) td.textContent = r === '*' ? 'Todos' : ((S.cursos.find((x) => x.id === r) || {}).nome || r);
+          $('acMsg').textContent = 'Cursos do plano atualizados.';
+        } catch (e) { $('acMsg').textContent = e.message; }
         return;
       }
       if (ac === 'senha') {
         const a = l.find((x) => x.user_id === uid);
-        const nova = prompt(`Senha temporária para ${a ? a.email : 'este aluno'} (mínimo 8 caracteres). Ele será obrigado a trocá-la ao entrar:`);
+        const nova = (await pedir(`Senha temporária para ${a ? a.email : 'este aluno'} (mínimo 8 caracteres). Ele será obrigado a trocá-la ao entrar:`));
         if (!nova) return;
         try { await api('/admin/acessos', { body: { user_id: uid, acao: 'senha', senha: nova } }); $('acMsg').textContent = 'Senha temporária definida. Envie ao aluno; ele troca no próximo acesso.'; } catch (e) { $('acMsg').textContent = e.message; }
         return;
       }
-      if (ac === 'renovar' && !confirm('Renovar o acesso por mais 6 meses?')) return;
-      if (ac === 'suspender' && !confirm('Suspender o acesso desta conta?')) return;
+      if (ac === 'renovar' && !(await confirmar('Renovar o acesso por mais 6 meses?'))) return;
+      if (ac === 'suspender' && !(await confirmar('Suspender o acesso desta conta?'))) return;
       try { await api('/admin/acessos', { body: { user_id: uid, acao: ac, meses: 6 } }); renderAdmAcessos(); } catch (e) { $('acMsg').textContent = e.message; }
     }));
   } catch (e) { box.innerHTML = emp(e.message); }

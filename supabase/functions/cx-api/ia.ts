@@ -96,7 +96,9 @@ function custo(modelo: string, tin = 0, tout = 0): number | null {
 type Msg = { role: 'user' | 'assistant'; content: string };
 // anexos: imagens (JPEG/PNG/WEBP) ou PDF em base64, enviados junto com a última mensagem do aluno.
 export type Anexo = { mime: string; base64: string };
-type Pedido = { system: string; mensagens: Msg[]; maxTokens?: number; json?: boolean; timeoutMs?: number; anexos?: Anexo[] };
+type Pedido = { system: string; mensagens: Msg[]; maxTokens?: number; json?: boolean; timeoutMs?: number; orcamentoMs?: number; anexos?: Anexo[] };
+// Modelo que estourou o tempo fica fora da fila por 10 minutos (nesta instância): o próximo da cadeia responde sem esperar de novo.
+const LENTO: Record<string, number> = {};
 type Resposta = { texto: string; tin?: number; tout?: number };
 
 // Monta as mensagens no formato de cada provedor, com os anexos (se houver) na última mensagem do aluno.
@@ -152,15 +154,23 @@ export async function iaGerar(db: any, uid: string | null, f: Funcao, r: Pedido)
     const gasto = (data ?? []).reduce((s: number, x: any) => s + Number(x.custo_usd || 0), 0);
     if (gasto >= orc) return { ok: false, motivo: 'orcamento', mensagem: 'O orçamento diário de IA da plataforma foi atingido. Tente novamente amanhã.' };
   }
-  for (const [p, modelo] of lista) {
-    const t0 = Date.now();
+  // Ordem da cadeia mantida (Gemini → Groq → ...). Cada modelo tem um tempo máximo e a pergunta inteira tem um orçamento:
+  // um modelo lento não trava a resposta; passa para o próximo. Timeout não é repetido (só 429/500/503, se houver tempo).
+  const inicio = Date.now(); const orcT = r.orcamentoMs ?? Math.max(30000, (r.timeoutMs ?? 30000) * 2);
+  const ativos = lista.filter(([p, m]) => !(LENTO[p + ':' + m] > Date.now()));
+  for (const [p, modelo] of (ativos.length ? ativos : lista)) {
+    const resta = orcT - (Date.now() - inicio);
+    if (resta < 4000) break;
+    const t0 = Date.now(); const rr = { ...r, timeoutMs: Math.min(r.timeoutMs ?? 30000, resta) };
     try {
       let resp: Resposta;
-      try { resp = await chamar(p, modelo, r); }
+      try { resp = await chamar(p, modelo, rr); }
       catch (e1) {
-        if (!/HTTP (429|500|503)|timed out/i.test(String((e1 as Error)?.message ?? e1))) throw e1;
-        await new Promise((ok) => setTimeout(ok, 1500));
-        resp = await chamar(p, modelo, r);
+        const m1 = String((e1 as Error)?.message ?? e1);
+        if (/timed out|timeout|aborted/i.test(m1)) LENTO[p + ':' + modelo] = Date.now() + 10 * 60000;
+        if (!/HTTP (429|500|503)/.test(m1) || orcT - (Date.now() - inicio) < 8000) throw e1;
+        await new Promise((ok) => setTimeout(ok, 1000));
+        resp = await chamar(p, modelo, { ...r, timeoutMs: Math.min(r.timeoutMs ?? 30000, orcT - (Date.now() - inicio)) });
       }
       if (!resp.texto) throw new Error('resposta vazia');
       await db.from('cx_ia_uso').insert({ user_id: uid, funcao: f, provedor: p, modelo, ok: true, tokens_in: resp.tin ?? null, tokens_out: resp.tout ?? null, custo_usd: custo(modelo, resp.tin, resp.tout), ms: Date.now() - t0 });
