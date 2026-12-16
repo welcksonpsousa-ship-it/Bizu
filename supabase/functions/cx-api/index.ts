@@ -232,7 +232,10 @@ async function lerQuestoes(ids: string[]) {
 function nomePublico(p: any) {
   const ap = String(p?.apelido ?? '').trim(); if (ap) return ap.slice(0, 30);
   const ps = String(p?.nome ?? '').trim().split(/\s+/).filter(Boolean);
-  return ps.length ? ps[0] + (ps.length > 1 ? ' ' + ps[ps.length - 1][0] + '.' : '') : 'Aluno';
+  if (!ps.length) return 'Aluno';
+  const ult = ps.length > 1 ? ps[ps.length - 1] : '';
+  // sobrenome vira inicial (Maria S.); se for número (ex.: "Aluno Beta 01"), mostra inteiro para não ficarem todos iguais
+  return ps[0] + (ult ? ' ' + (/^\p{L}/u.test(ult) ? ult[0] + '.' : ult) : '');
 }
 const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 5; const DEGUSTACAO_IP_MAX = 15;
 // Passe de 24 h: estrutura pronta e DESLIGADA. A cobrança só é ligada depois do provedor Pix, preço e CNPJ definidos
@@ -496,7 +499,8 @@ async function rankingChatX(D: any, uid: string) {
   const rd = await rankingDesafio(D.curso ?? '', hojeISO(), uid).catch(() => null);
   const eu = rd?.ranking.find((r: any) => r.eu);
   const linhaDesafio = eu ? `Desafio do dia: você está em ${eu.pos}º de ${rd!.ranking.length} (${eu.acertos} de ${eu.total} acertos, ${eu.kudos} kudos).\n` : 'Desafio do dia: você ainda não concluiu o de hoje (menu "Desafio do dia").\n';
-  const texto = `Sua posição entre os alunos: ${pos}º de ${alunos.length} (por XP; você tem ${meu} XP).\n` + linhaDesafio + '\n'
+  const souAdm = adm.has(uid);
+  const texto = (souAdm ? `Administradores não entram no ranking dos alunos (${alunos.length} alunos no ranking por XP).\n` : `Sua posição entre os alunos: ${pos}º de ${alunos.length} (por XP; você tem ${meu} XP).\n`) + (souAdm ? '' : linhaDesafio) + '\n'
     + (ds.length ? `Ranking das suas disciplinas, da mais fraca para a mais forte (${D.totalTent} ${D.totalTent === 1 ? 'questão respondida' : 'questões respondidas'} neste curso):\n${linhas.join('\n')}` : 'Você ainda não respondeu questões neste curso, então ainda não há ranking por disciplina.')
     + (sem.length ? `\n\nAinda sem respostas: ${sem.join(', ')}.` : '');
   const pior = ds[0] && [...ds[0].assuntos].filter((a: any) => a.tentativas > 0).sort((x: any, y: any) => x.acerto_pct - y.acerto_pct)[0];
