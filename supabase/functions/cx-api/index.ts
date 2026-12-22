@@ -88,6 +88,13 @@ async function ehAdmin(uid: string): Promise<boolean> {
   });
 }
 const nivelDe = (xp: number) => Math.floor(xp / 500) + 1;
+// XP: +10 por acerto, +2 por erro, até +50 por resultado de simulado. Soma feita numa única operação no banco
+// (função cx_somar_xp): duas respostas ao mesmo tempo nunca perdem pontos.
+async function somarXp(uid: string, pontos: number): Promise<number> {
+  const { data, error } = await db.rpc('cx_somar_xp', { p_user: uid, p_pontos: pontos });
+  if (error) throw new Error('Não foi possível somar o XP: ' + error.message);
+  return Number(data ?? 0);
+}
 const hojeISO = (d = new Date()) => new Date(d.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10); // Brasília
 const addDias = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const uuidOk = (s: unknown) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
@@ -977,9 +984,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       await db.from('cx_desafios').upsert({ user_id: uid, curso_id: curso, dia, respostas: resp, acertos, respondidas, iniciado_em: d0?.iniciado_em ?? new Date().toISOString(), concluido_em: concluido ? new Date().toISOString() : null }, { onConflict: 'user_id,curso_id,dia' });
       // conta como questão respondida normal (desempenho, revisões e XP)
       await db.from('cx_tentativas').insert({ user_id: uid, questao_id: qt.id, resposta: Number(body.resposta), correta });
-      const { data: p } = await db.from('cx_perfis').select('xp').eq('user_id', uid).maybeSingle();
-      const xpNovo = (p?.xp ?? 0) + (correta ? 10 : 2);
-      await db.from('cx_perfis').upsert({ user_id: uid, xp: xpNovo }, { onConflict: 'user_id' });
+      const xpNovo = await somarXp(uid, correta ? 10 : 2);
       return json({ correta, gabarito: qt.gabarito, comentario, acertos, respondidas, concluido, xp: xpNovo, nivel: nivelDe(xpNovo) });
     }
     if (path === '/desafio/ranking' && req.method === 'GET') {
@@ -1146,9 +1151,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       if (!qt) return fail('Questão não encontrada', 404);
       const correta = Number(body.resposta) === qt.gabarito;
       await db.from('cx_tentativas').insert({ user_id: uid, questao_id: qt.id, resposta: Number(body.resposta), correta });
-      const { data: p } = await db.from('cx_perfis').select('xp').eq('user_id', uid).maybeSingle();
-      const xpNovo = (p?.xp ?? 0) + (correta ? 10 : 2);
-      await db.from('cx_perfis').upsert({ user_id: uid, xp: xpNovo }, { onConflict: 'user_id' });
+      const xpNovo = await somarXp(uid, correta ? 10 : 2);
       const hoje = hojeISO();
       await db.from('cx_revisoes').upsert([
         { user_id: uid, assunto_id: qt.assunto_id, tipo: '24h', vence_em: addDias(hoje, 1) },
@@ -1433,9 +1436,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       const total = Math.max(1, Math.min(300, parseInt(body.total) || 0)), acertos = Math.max(0, Math.min(total, parseInt(body.acertos) || 0));
       const { data, error } = await db.from('cx_simulado_resultados').insert({ user_id: uid, simulado_id: s.id, acertos, total, tempo_min: parseInt(body.tempo_min) || null, obs: body.obs ? String(body.obs).slice(0, 500) : null }).select('id').single();
       if (error) return fail('Não foi possível registrar o resultado.');
-      const { data: p } = await db.from('cx_perfis').select('xp').eq('user_id', uid).maybeSingle();
-      await db.from('cx_perfis').upsert({ user_id: uid, xp: (p?.xp ?? 0) + Math.round(acertos / total * 50) }, { onConflict: 'user_id' });
-      return json({ ok: true, id: data.id });
+      const xpNovo = await somarXp(uid, Math.round(acertos / total * 50));
+      return json({ ok: true, id: data.id, xp: xpNovo, nivel: nivelDe(xpNovo) });
     }
     if (path === '/simulados-drive/resultado/excluir' && req.method === 'POST') {
       if (!uuidOk(body.id)) return fail('Resultado inválido');

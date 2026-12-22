@@ -945,11 +945,7 @@ function ligarQuestoes(box) {
         const r = await api('/responder', { body: { questao_id: card.dataset.q, resposta: +b.dataset.i } });
         aplicarResposta(card, +b.dataset.i, r);
         // XP e números do painel atualizam na hora, sem recarregar a página
-        const m = S.metrics || (S.metrics = {});
-        const n0 = m.questions || 0, ac0 = Math.round(((m.accuracy || 0) / 100) * n0);
-        m.questions = n0 + 1; m.accuracy = ((ac0 + (r.correta ? 1 : 0)) / m.questions) * 100;
-        if (typeof r.xp === 'number') { m.xp = r.xp; if (r.nivel) m.nivel = r.nivel; } else m.xp = (m.xp || 0) + (r.correta ? 10 : 2);
-        $('xpPill').textContent = m.xp + ' XP';
+        registrarXP(r, true);
         const tr = treinoLer(); if (tr && box.id === 'qContainer' && tr.questoes.some((q) => q.id === card.dataset.q)) { tr.resp[card.dataset.q] = { i: +b.dataset.i, r }; treinoGravar(tr); }
       } catch (e) { avisar(e.message); $$('.opcao', card).forEach((x) => { x.disabled = false; }); }
     }));
@@ -959,6 +955,18 @@ function ligarQuestoes(box) {
   });
 }
 // Mostra o gabarito e o comentário de uma questão respondida (também ao restaurar o treino depois de recarregar).
+// Atualiza XP, nível, questões e % de acerto na tela logo após uma resposta (Questões, Salvas, Desafio)
+// ou um resultado de simulado. O número oficial vem do servidor (r.xp); o resto acompanha sem recarregar.
+function registrarXP(r, contaQuestao) {
+  const m = S.metrics || (S.metrics = {});
+  if (contaQuestao) {
+    const n0 = m.questions || 0, ac0 = Math.round(((m.accuracy || 0) / 100) * n0);
+    m.questions = n0 + 1; m.accuracy = ((ac0 + (r.correta ? 1 : 0)) / m.questions) * 100;
+  }
+  if (typeof r.xp === 'number') { m.xp = r.xp; m.nivel = r.nivel || Math.floor(r.xp / 500) + 1; }
+  $('xpPill').textContent = (m.xp || 0) + ' XP';
+  if (S.view === 'painel') { $('stXP').textContent = m.xp || 0; $('stNivel').textContent = m.nivel || 1; $('stQ').textContent = m.questions || 0; $('stA').textContent = Math.round(m.accuracy || 0) + '%'; }
+}
 function aplicarResposta(card, marcada, r) {
   {
         $$('.opcao', card).forEach((x) => { x.disabled = true; });
@@ -1050,7 +1058,7 @@ async function renderDesafio() {
         try {
           const r = await api('/desafio/responder', { body: { curso_id: S.curso.id, questao_id: card.dataset.q, resposta: +b.dataset.i } });
           marcar(+b.dataset.i, r); resp[card.dataset.q] = { r: +b.dataset.i, ok: r.correta }; info();
-          if (typeof r.xp === 'number') { S.metrics.xp = r.xp; $('xpPill').textContent = r.xp + ' XP'; }
+          if (!r.ja_respondida) registrarXP(r, true);
           if (r.concluido) carregarRankingDesafio();
         } catch (e) { $$('.opcao', card).forEach((x) => { x.disabled = false; }); avisar(e.message); }
       }));
@@ -1176,7 +1184,7 @@ async function renderSimulados() {
     $$('.sim-card', box).forEach((c) => $$('.sr-ok', c)[0].addEventListener('click', async () => {
       const ac = parseInt($$('.sr-ac', c)[0].value, 10), tt = parseInt($$('.sr-tt', c)[0].value, 10), msg = $$('.sr-msg', c)[0];
       if (!(ac >= 0) || !(tt >= 1) || ac > tt) { msg.textContent = 'Informe acertos e total válidos.'; return; }
-      try { await api('/simulados-drive/resultado', { body: { simulado_id: c.dataset.sim, acertos: ac, total: tt, tempo_min: parseInt($$('.sr-tm', c)[0].value, 10) || null } }); renderSimulados(); } catch (e) { msg.textContent = e.message; }
+      try { const r = await api('/simulados-drive/resultado', { body: { simulado_id: c.dataset.sim, acertos: ac, total: tt, tempo_min: parseInt($$('.sr-tm', c)[0].value, 10) || null } }); registrarXP(r, false); renderSimulados(); } catch (e) { msg.textContent = e.message; }
     }));
     const nome = {}; d.simulados.forEach((s) => { nome[s.id] = s.titulo; });
     $('simHist').innerHTML = d.resultados.length ? d.resultados.map((h) => `<div class="cob-tema-row"><span>${esc(nome[h.simulado_id] || 'Simulado')} · ${new Date(h.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</span><span><span class="badge">${h.acertos}/${h.total} · ${Math.round(h.acertos / h.total * 100)}%</span> <button type="button" class="btn-ghost btn-sm" data-delres="${h.id}">Excluir</button></span></div>`).join('') : emp('Nenhum simulado registrado ainda');
