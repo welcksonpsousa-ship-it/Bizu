@@ -883,7 +883,10 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       // selecionado que a tela de Desempenho (antes o Painel contava todos os
       // cursos juntos e os números não batiam entre as telas).
       const cursosVisiveis = (cursos ?? []).filter((c: any) => !cursoNegado(c.id));
-      const cursoAtual = perfil?.curso_id && !cursoNegado(perfil.curso_id) ? perfil.curso_id : null;
+      // ?curso=: a tela pede os números do curso que acabou de escolher (troca de curso sem recarregar).
+      const pedido = q.get('curso');
+      const cursoAtual = pedido && (await cursoValido(pedido)) && !cursoNegado(pedido) ? pedido
+        : perfil?.curso_id && !cursoNegado(perfil.curso_id) ? perfil.curso_id : null;
       let tentCurso = tent ?? [];
       if (cursoAtual) {
         const ids = new Set((await assuntosDoCurso(cursoAtual)).map((a: any) => a.id));

@@ -266,8 +266,16 @@ async function trocarCurso(id) {
   $$('#notCard [data-not]').forEach((x) => { const on = x.dataset.not === 'curso'; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
   renderCursoSwitch();
   if (S.view === 'painel' && $('painelCurso')) $('painelCurso').innerHTML = `<div class="now-mat">${esc(S.curso.nome)}</div><div class="now-meta">Carregando o curso...</div>`;
+  // Questões e % de acerto são por curso: some o número do curso anterior e busca o do novo (o XP é global).
+  if ($('stQ')) { $('stQ').textContent = '—'; $('stA').textContent = '—'; }
+  const metricas = api('/bootstrap?curso=' + encodeURIComponent(id)).then((d) => {
+    if (!S.curso || S.curso.id !== id || !d.metrics) return;
+    S.metrics = { ...(S.metrics || {}), questions: d.metrics.questions, accuracy: d.metrics.accuracy, xp: d.metrics.xp, nivel: d.metrics.nivel };
+    $('xpPill').textContent = (S.metrics.xp || 0) + ' XP';
+    if ($('stQ')) { $('stQ').textContent = S.metrics.questions || 0; $('stA').textContent = Math.round(S.metrics.accuracy || 0) + '%'; $('stXP').textContent = S.metrics.xp || 0; $('stNivel').textContent = S.metrics.nivel || 1; }
+  }).catch(() => {});
   api('/perfil', { body: { curso_id: id } }).catch(() => {});
-  S.carregando = carregarEstrutura();
+  S.carregando = Promise.all([carregarEstrutura(), metricas]);
   try { await S.carregando; } finally { S.carregando = null; }
   showView(S.view.startsWith('assunto') ? 'materias' : S.view);
   api('/revisoes?' + cq()).then((r) => badgeRev(r.total || 0)).catch(() => badgeRev(0));
