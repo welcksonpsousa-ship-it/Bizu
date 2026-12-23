@@ -103,7 +103,7 @@
       <nav class="gh-gratis" aria-label="Conteúdo gratuito">
         <h2 class="gh-planos-tit">Grátis, sem cadastro</h2>
         <div class="gh-gratis-lista">
-          <a href="/degustacao.html"><strong>5 questões grátis por dia</strong><span>Teste com questões do banco, com gabarito comentado</span></a>
+          <a href="/degustacao.html"><strong>5 questões grátis por dia de PM + 5 de GCM</strong><span>Teste com questões do banco, com gabarito comentado</span></a>
           <a href="/radar.html"><strong>Radar PM e GCM</strong><span>Editais, cronogramas e resultados das fontes oficiais</span></a>
           <a href="/edital.html"><strong>Edital verticalizado</strong><span>Todo o conteúdo da prova, matéria por matéria</span></a>
           <a href="/loja.html"><strong>Loja</strong><span>Materiais avulsos (vendas ainda não abertas)</span></a>
@@ -748,5 +748,15 @@
 <script src="/plano.js"></script>
 <script src="/editorial.js"></script>
 <script src="/app.js"></script>
+<script>
+/* Rede ruim (comum no celular): se o app.js não carregou, o botão Entrar não faria nada. Mostra o aviso com o botão de recarregar. */
+window.addEventListener('load', function () {
+  if (window.showView) return;
+  document.documentElement.classList.remove('cx-sess');
+  var g = document.getElementById('gate'); if (g) g.style.display = '';
+  var m = document.getElementById('loginMsg');
+  if (m) m.innerHTML = 'Não foi possível carregar o site por completo (conexão instável). <button type="button" class="btn-blue btn-sm" onclick="location.reload()">Recarregar</button>';
+});
+</script>
 </body>
 </html>

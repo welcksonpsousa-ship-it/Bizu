@@ -82,7 +82,11 @@
   /* ---------- DEGUSTAÇÃO DIÁRIA ---------- */
   if (pag === 'degustacao') {
     let curso = 'pm-sp-soldado';
-    const cont = (d) => { $('dgCont').textContent = d.restam > 0 ? `Restam ${d.restam} de ${d.limite} questões grátis hoje` : `Você usou as ${d.limite} questões grátis de hoje`; };
+    const NOME = { 'pm-sp-soldado': 'PM-SP', 'gcm-geral': 'GCM' }; const rest = {};
+    // Cota separada por curso: 5 de PM-SP + 5 de GCM por dia; os dois contadores ficam sempre visíveis.
+    const cont = (d) => { rest[curso] = d.restam; $('dgCont').textContent = d.restam > 0 ? `${NOME[curso]}: restam ${d.restam} de ${d.limite} questões grátis hoje` : `${NOME[curso]}: você usou as ${d.limite} questões grátis de hoje`; ambos(); };
+    const ambos = () => { $('dgAmbos').textContent = Object.keys(NOME).map((c) => `${NOME[c]}: ${rest[c] === undefined ? '…' : rest[c] + ' de 5'}`).join(' · ') + ' restantes hoje'; };
+    Object.keys(NOME).forEach((c) => api('/public/degustacao?curso=' + c).then((d) => { rest[c] = d.restam; ambos(); }).catch(() => {}));
     const carregar = async () => {
       $('dgLista').innerHTML = '<p class="muted">Carregando…</p>';
       try {

@@ -15,6 +15,10 @@ const C_ACCESS = 'cx_session', C_REFRESH = 'cx_refresh';
 const TIPOS_MATERIAL = ['pdf', 'aula', 'flashcard', 'mapa_mental', 'lei_seca', 'jurisprudencia', 'revisao'];
 const TETO_SESSAO_S = 16 * 3600;
 
+// Um erro esquecido em segundo plano (promessa sem tratamento) não pode derrubar o servidor inteiro:
+// registra no log e segue atendendo (antes, um erro assim fazia os pedidos em andamento voltarem 503).
+globalThis.addEventListener('unhandledrejection', (e: PromiseRejectionEvent) => { console.error('erro em segundo plano (não derrubou o servidor):', e.reason); e.preventDefault(); });
+
 // ---------- utilidades HTTP ----------
 type H = Record<string, string>;
 function json(b: unknown, s = 200) {
@@ -244,7 +248,7 @@ function nomePublico(p: any) {
   // sobrenome vira inicial (Maria S.); se for número (ex.: "Aluno Beta 01"), mostra inteiro para não ficarem todos iguais
   return ps[0] + (ult ? ' ' + (/^\p{L}/u.test(ult) ? ult[0] + '.' : ult) : '');
 }
-const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 5; const DEGUSTACAO_IP_MAX = 15;
+const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 5; const DEGUSTACAO_IP_MAX = 30; // 5 por curso por dia (PM + GCM); teto por conexão para quem apaga cookies
 // Passe de 24 h: estrutura pronta e DESLIGADA. A cobrança só é ligada depois do provedor Pix, preço e CNPJ definidos
 // pelo dono. Quando ligar, a compra paga cria um acesso em cx_acessos com plano 'passe_24h' e expira_em = agora + 24 h
 // (o controle de acesso por prazo já existe e vale para qualquer plano).
@@ -831,16 +835,17 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         db.from('cx_degustacao').select('questao_id,correta').eq('visitante', vis).eq('dia', dia),
         db.from('cx_degustacao').select('questao_id', { count: 'exact', head: true }).eq('ip_hash', ipHash).eq('dia', dia),
       ]);
-      const usadas = (feitas ?? []).length;
+      const doCurso = (feitas ?? []).filter((f: any) => ids.includes(f.questao_id)); // a cota é separada por curso (5 PM + 5 GCM)
+      const usadas = doCurso.length;
       const restam = Math.max(0, Math.min(DEGUSTACAO_N - usadas, DEGUSTACAO_IP_MAX - (porIp ?? 0)));
       if (path === '/public/degustacao' && req.method === 'GET') {
         const qs = await lerQuestoes(ids);
-        const resp: Record<string, boolean> = {}; (feitas ?? []).forEach((f: any) => resp[f.questao_id] = f.correta);
+        const resp: Record<string, boolean> = {}; doCurso.forEach((f: any) => resp[f.questao_id] = f.correta);
         return json({ curso: c, dia, limite: DEGUSTACAO_N, usadas, restam, respondidas: resp, questoes: qs.map(({ comentario: _c, ...x }: any) => x), passe_24h: PASSE_24H });
       }
       if (path === '/public/degustacao/responder' && req.method === 'POST') {
         if (!uuidOk(body.questao_id) || !ids.includes(body.questao_id)) return fail('Esta questão não faz parte da degustação de hoje.');
-        const ja = (feitas ?? []).find((f: any) => f.questao_id === body.questao_id);
+        const ja = doCurso.find((f: any) => f.questao_id === body.questao_id);
         if (!ja && restam <= 0) return fail('Você já usou as ' + DEGUSTACAO_N + ' questões grátis de hoje. Volte amanhã ou entre na lista de espera.', 429);
         const { data: qt } = await db.from('cx_questoes').select('id,gabarito,comentario').eq('id', body.questao_id).eq('publicado', true).maybeSingle();
         if (!qt) return fail('Questão não encontrada', 404);
@@ -1647,9 +1652,10 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       }
       if (path === '/admin/usuarios') {
         const { data } = await db.auth.admin.listUsers({ perPage: 200 });
-        const { data: perfis } = await db.from('cx_perfis').select('user_id,nome,curso_id,xp');
+        const [{ data: perfis }, { data: papeis }] = await Promise.all([db.from('cx_perfis').select('user_id,nome,curso_id,xp'), db.from('cx_papeis').select('user_id,papel')]);
         const pm: Record<string, any> = {}; (perfis ?? []).forEach((p: any) => pm[p.user_id] = p);
-        return json({ usuarios: (data?.users ?? []).map((u: any) => ({ id: u.id, email: u.email, criado_em: u.created_at, ultimo_login: u.last_sign_in_at, nome: pm[u.id]?.nome ?? null, curso_id: pm[u.id]?.curso_id ?? null, xp: pm[u.id]?.xp ?? 0, admin: ehAdmin(u) })) });
+        const adms = new Set((papeis ?? []).filter((x: any) => x.papel === 'admin').map((x: any) => x.user_id));
+        return json({ usuarios: (data?.users ?? []).map((u: any) => ({ id: u.id, email: u.email, criado_em: u.created_at, ultimo_login: u.last_sign_in_at, nome: pm[u.id]?.nome ?? null, curso_id: pm[u.id]?.curso_id ?? null, xp: pm[u.id]?.xp ?? 0, admin: adms.has(u.id) })) });
       }
       if (path === '/admin/usuarios/criar' && req.method === 'POST') {
         const email = String(body.email ?? '').trim().toLowerCase(), senha = String(body.password ?? '');
