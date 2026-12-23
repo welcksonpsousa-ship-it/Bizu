@@ -1548,10 +1548,18 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       if (rd.tema_id) { const { data: t } = await db.from('cx_redacao_temas').select('titulo,proposta').eq('id', rd.tema_id).maybeSingle(); if (t) proposta = `${t.titulo}\n${t.proposta}`; }
       const sistema = PROMPT_REDACAO(cur?.nome ?? rd.curso_id, cur?.banca ?? '', cur?.redacao_formato ?? '');
       const pedido = `TEMA: ${rd.tema_livre || rd.titulo || '(não informado)'}\n${proposta ? 'PROPOSTA DA BANCA:\n' + proposta + '\n' : ''}\nREDAÇÃO DO ALUNO (${palavras} palavras):\n<<<\n${rd.texto}\n>>>`;
-      const ia = await iaGerar(db, uid, 'redacao', { system: sistema, mensagens: [{ role: 'user', content: pedido }], maxTokens: 3500, json: true, timeoutMs: 90000 });
-      if (!ia.ok) return fail(ia.mensagem, ia.motivo === 'limite' || ia.motivo === 'orcamento' ? 429 : 503);
-      const cor = validarCorrecao(ia.texto);
-      if (!cor) return fail('A correção gerada veio incompleta (sem justificativa de algum critério) e foi descartada. Tente novamente.', 502);
+      // Correção inválida não conta no limite semanal: o registro é desmarcado e tentamos mais uma vez.
+      let ia: any = null, cor: any = null;
+      for (let tent = 0; tent < 2 && !cor; tent++) {
+        ia = await iaGerar(db, uid, 'redacao', { system: sistema, mensagens: [{ role: 'user', content: pedido }], maxTokens: 3500, json: true, timeoutMs: 90000 });
+        if (!ia.ok) return fail(ia.mensagem, ia.motivo === 'limite' || ia.motivo === 'orcamento' ? 429 : 503);
+        cor = validarCorrecao(ia.texto);
+        if (!cor) {
+          const { data: ult } = await db.from('cx_ia_uso').select('id').eq('user_id', uid).eq('funcao', 'redacao').eq('ok', true).order('id', { ascending: false }).limit(1).maybeSingle();
+          if (ult) await db.from('cx_ia_uso').update({ ok: false, erro: 'correção incompleta descartada (não conta no limite)' }).eq('id', ult.id);
+        }
+      }
+      if (!cor) return fail('A correção gerada veio incompleta e foi descartada. Isso não gastou sua correção da semana — tente novamente.', 502);
       cor.modelo = `${ia.provedor}:${ia.modelo}`;
       await db.from('cx_redacoes').update({ correcao: cor, corrigida_em: new Date().toISOString(), correcao_modelo: cor.modelo }).eq('id', rd.id).eq('user_id', uid);
       return json({ ok: true, correcao: cor });
