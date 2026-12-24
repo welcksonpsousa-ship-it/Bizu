@@ -10,7 +10,7 @@
    ========================================================================== */
 window.BIZU_CONFIG = {
   // E-mail público de contato (também usado nos Termos).
-  contatoEmail: 'bizudoconcurseirox@gmail.com',
+  contatoEmail: 'suporte@bizudoconcurseirox.com.br',
   // Responsável legal: PENDENTE — preencher com nome/razão social e CNPJ
   // antes de abrir as vendas. Enquanto estiver como 'A DEFINIR', os Termos
   // exibem o aviso de que os dados serão publicados antes das vendas.

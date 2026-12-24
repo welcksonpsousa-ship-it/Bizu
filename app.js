@@ -1712,7 +1712,7 @@ async function renderConta() {
           catch (e) { m.textContent = e.message; }
         });
       } else {
-        ab.innerHTML = `<p class="small"><strong>Você ainda não tem uma assinatura ativa.</strong></p><p class="muted small">O acesso é liberado para alunos com e-mail cadastrado ou após a compra — as vendas abrem em janeiro de 2027. Para garantir sua vaga, entre na lista de espera. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'bizudoconcurseirox@gmail.com')}.</p>`;
+        ab.innerHTML = `<p class="small"><strong>Você ainda não tem uma assinatura ativa.</strong></p><p class="muted small">O acesso é liberado para alunos com e-mail cadastrado ou após a compra — as vendas abrem em janeiro de 2027. Para garantir sua vaga, entre na lista de espera. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'suporte@bizudoconcurseirox.com.br')}.</p>`;
       }
     }
     if (d.email_pendente) $('msgEmail').textContent = 'Troca pendente de confirmação para ' + d.email_pendente + '.';
