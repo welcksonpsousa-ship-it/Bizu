@@ -1750,7 +1750,7 @@ async function renderCompras() {
   const rs = cs.find((c) => ['reservado', 'pendente', 'expirado'].includes(c.status));
   box.innerHTML = `<div class="card-title">Minha compra</div>` + cs.map((c) => `<div class="small" style="margin-bottom:10px">
       <strong>${esc(d.plano_nome)}</strong><br>
-      ${c.metodo === 'cartao' ? `${c.parcelas}× no cartão (total ${reais(c.valor_centavos)})` : `${reais(c.valor_centavos)} ${c.metodo === 'pix' ? 'no Pix' : ''}`} · <strong>${ST[c.status] || esc(c.status)}</strong>
+      ${c.status === 'reservado' ? `Preço garantido: 12× de ${reais(c.preco_atual.parcelaCentavos)} no cartão (total ${reais(c.preco_atual.totalCentavos)}) ou ${reais(c.preco_atual.pixCentavos)} no Pix` : c.metodo === 'cartao' ? `${c.parcelas}× no cartão (total ${reais(c.valor_centavos)})` : `${reais(c.valor_centavos)} ${c.metodo === 'pix' ? 'no Pix' : ''}`} · <strong>${ST[c.status] || esc(c.status)}</strong>
       ${c.status === 'pago' && c.acesso_inicio ? `<br>Acesso de ${dtBR(c.acesso_inicio)} até ${dtBR(c.acesso_fim)}.` : ''}
       ${c.status === 'reservado' ? `<br>${c.pode_pagar ? `A cobrança está aberta: pague até <strong>${dtBR(d.reserva_pagar_ate)}</strong> para manter o preço do pré-lançamento.` : `A cobrança abre em <strong>${dtBR(d.cobranca_inicio)}</strong>; pague até ${dtBR(d.reserva_pagar_ate)} para manter o preço.`}` : ''}
       ${c.status === 'pendente' && c.pix_copia_cola ? `<br>Pix copia e cola: <code style="overflow-wrap:anywhere">${esc(c.pix_copia_cola)}</code>` : ''}
