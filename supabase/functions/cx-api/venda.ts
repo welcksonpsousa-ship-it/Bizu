@@ -550,7 +550,8 @@ export async function rotasAlunoVenda(c: Ctx & { uid: string; admin: boolean }):
   if (path === '/admin/vendas' && req.method === 'GET') {
     if (!c.admin) return fail('Acesso restrito à administração', 403);
     const [{ data: ps }, { data: evs }, { data: ems }] = await Promise.all([
-      db.from('cx_vendas_pedidos').select('id,nome,email,metodo,gateway,status,valor_centavos,parcelas,criado_em,pago_em,protocolo,teste,preco_garantido,senha_definida_em').eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
+      // no ambiente de teste a Central mostra os links que iriam por e-mail (reserva/pagamento e criação de senha)
+      db.from('cx_vendas_pedidos').select('id,nome,email,metodo,gateway,status,valor_centavos,parcelas,criado_em,pago_em,protocolo,teste,preco_garantido,senha_definida_em' + (c.teste ? ',token,senha_token' : '')).eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
       db.from('cx_vendas_eventos').select('id,gateway,evento_id,tipo,classe,pedido_id,recebido_em,resultado').order('id', { ascending: false }).limit(50),
       db.from('cx_emails_log').select('id,para,assunto,modelo,status,criado_em').order('id', { ascending: false }).limit(50),
     ]);
