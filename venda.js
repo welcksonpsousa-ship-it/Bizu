@@ -251,11 +251,13 @@
         <p class="muted small">Valor: ${reais(r.valor_centavos)}${r.pix.expira_em ? ` · pague até ${dataBR(r.pix.expira_em)}, ${horaBR(r.pix.expira_em)}` : ''}.</p>
         <p class="vd-status" id="vdStatus">Aguardando a confirmação do pagamento…</p>`;
       $('vdCopiar').addEventListener('click', () => { const t = $('vdPixCc'); t.select(); if (navigator.clipboard) navigator.clipboard.writeText(t.value); $('vdCopiar').textContent = 'Copiado!'; });
-    } else if (r.pagar_em) {
-      box.innerHTML = `<h3>Quase lá!</h3><p>Abrimos a página segura de pagamento. Se ela não abriu, <a href="${esc(r.pagar_em)}" target="_blank" rel="noopener">clique aqui para pagar</a>.</p><p class="vd-status" id="vdStatus">Aguardando a confirmação do pagamento…</p>`;
-      window.open(r.pagar_em, '_blank', 'noopener');
     } else {
-      box.innerHTML = `<h3>Pedido criado</h3><p class="vd-status" id="vdStatus">Aguardando a confirmação do pagamento…</p>`;
+      // cartão: sempre mostra o valor das parcelas e o total antes de mandar para a página segura do pagamento
+      const valor = r.metodo === 'cartao' && r.parcelas > 1 ? `Cartão de crédito: <strong>${r.parcelas}× de ${reais(r.parcela_centavos)}</strong> sem juros (total ${reais(r.valor_centavos)})` : `Valor: <strong>${reais(r.valor_centavos)}</strong>`;
+      box.innerHTML = r.pagar_em
+        ? `<h3>Pague com cartão para concluir</h3><p>${valor}.</p><p>Abrimos a página segura de pagamento. Se ela não abriu, <a href="${esc(r.pagar_em)}" target="_blank" rel="noopener">clique aqui para pagar</a>.</p><p class="vd-status" id="vdStatus">Aguardando a confirmação do pagamento…</p>`
+        : `<h3>Pedido criado</h3><p>${valor}.</p>${OF && OF.teste ? '<p class="muted small">Ambiente de teste: o pagamento com cartão é simulado na Central → Vendas.</p>' : ''}<p class="vd-status" id="vdStatus">Aguardando a confirmação do pagamento…</p>`;
+      if (r.pagar_em) window.open(r.pagar_em, '_blank', 'noopener');
     }
     if (link) acompanhar(link);
   }

@@ -159,7 +159,8 @@ async function criarCobranca(ped: any, metodo: "pix" | "cartao", gateway: string
   return upd;
 }
 const respostaCobranca = (pedido: string, metodo: string, gateway: string, upd: any) => ({
-  ok: true, pedido, metodo, gateway, valor_centavos: upd.valor_centavos,
+  ok: true, pedido, metodo, gateway, valor_centavos: upd.valor_centavos, parcelas: upd.parcelas ?? 1,
+  parcela_centavos: Math.round(Number(upd.valor_centavos) / Number(upd.parcelas || 1)),
   pix: upd.pix_copia_cola ? { copia_cola: upd.pix_copia_cola, qr_base64: upd.pix_qr_base64 ?? null, expira_em: upd.pix_expira_em ?? null } : null,
   pagar_em: upd.invoice_url ?? null,
 });

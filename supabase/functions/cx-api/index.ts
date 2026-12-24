@@ -249,7 +249,7 @@ function nomePublico(p: any) {
   // sobrenome vira inicial (Maria S.); se for número (ex.: "Aluno Beta 01"), mostra inteiro para não ficarem todos iguais
   return ps[0] + (ult ? ' ' + (/^\p{L}/u.test(ult) ? ult[0] + '.' : ult) : '');
 }
-const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 1; const DEGUSTACAO_IP_MAX = 6; // demonstração: 1 questão por dia no total (PM ou GCM); teto por conexão para quem apaga cookies
+const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 1; const DEGUSTACAO_IP_MAX = 1; // demonstração: 1 questão por dia no total (PM ou GCM), por navegador E por conexão (sem cookie, janela anônima ou outro navegador não ganham outra)
 // Passe de 24 h: estrutura pronta e DESLIGADA. A cobrança só é ligada depois do provedor Pix, preço e CNPJ definidos
 // pelo dono. Quando ligar, a compra paga cria um acesso em cx_acessos com plano 'passe_24h' e expira_em = agora + 24 h
 // (o controle de acesso por prazo já existe e vale para qualquer plano).
