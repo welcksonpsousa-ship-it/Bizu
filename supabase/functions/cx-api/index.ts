@@ -852,7 +852,9 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     if (path.startsWith('/public/degustacao')) {
       const c = q.get('curso') ?? body.curso_id ?? 'pm-sp-soldado';
       if (!(await cursoValido(c))) return fail('Curso inválido');
-      let vis = readCookie(req, 'cx_vis'); let visNovo = false;
+      // identificador do navegador: cabeçalho x-cx-vis (guardado pelo próprio navegador) ou cookie cx_vis
+      const hVis = (req.headers.get('x-cx-vis') ?? '').toLowerCase();
+      let vis = /^[a-f0-9]{32}$/.test(hVis) ? hVis : readCookie(req, 'cx_vis'); let visNovo = false;
       if (!vis || !/^[a-f0-9]{32}$/.test(vis)) { vis = crypto.randomUUID().replace(/-/g, ''); visNovo = true; setCookie(ck, 'cx_vis', vis, 60 * 60 * 24 * 365); }
       const dia = hojeISO();
       const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'sem-ip';

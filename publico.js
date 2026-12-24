@@ -7,8 +7,12 @@
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');
   const dataBR = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR') : '');
+  // Identificador deste navegador para a questão grátis do dia (1 por dia): guardado no navegador e enviado
+  // em cada pedido — funciona mesmo onde o cookie não chega ao servidor.
+  const visId = (() => { try { let v = localStorage.getItem('cx-vis'); if (!/^[a-f0-9]{32}$/.test(v || '')) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^a-f0-9]/g, '').padEnd(32, '0').slice(0, 32); localStorage.setItem('cx-vis', v); } return v; } catch (e) { return null; } })();
   async function api(path, opts) {
     const o = Object.assign({ credentials: 'same-origin', headers: {} }, opts || {});
+    if (visId && path.indexOf('/public/degustacao') === 0) o.headers['x-cx-vis'] = visId;
     if (o.body && typeof o.body !== 'string') { o.body = JSON.stringify(o.body); o.headers['Content-Type'] = 'application/json'; o.method = o.method || 'POST'; }
     const r = await fetch(API + path, o); const d = await r.json().catch(() => ({}));
     if (r.status >= 400 || d.error) { const e = new Error(d.message || 'Erro ' + r.status); e.status = r.status; throw e; }
