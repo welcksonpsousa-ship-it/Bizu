@@ -681,10 +681,10 @@ async function carregarAcesso(uid: string) {
     const vazio = { expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
     if (pend?.[0]?.status === 'reservado') return { ...vazio, situacao: 'reservado', bloqueado: true,
       mensagem: Date.now() < Date.parse(VENDA.cobrancaInicio)
-        ? `Reserva confirmada! Nada foi cobrado. A cobrança abre em ${dBR(VENDA.cobrancaInicio)}: conclua o pagamento em Minha conta até ${dBR(VENDA.reservaPagarAte)} para manter o preço do pré-lançamento. O acesso libera na confirmação do pagamento.`
-        : `A cobrança da sua reserva está aberta: conclua o pagamento em Minha conta até ${dBR(VENDA.reservaPagarAte)} para manter o preço do pré-lançamento. O acesso libera na confirmação do pagamento.` };
+        ? `Reserva confirmada! Nada foi cobrado. A reserva garante só o preço: o acesso à plataforma é liberado depois do pagamento. A cobrança abre em ${dBR(VENDA.cobrancaInicio)}; pague na página do plano até ${dBR(VENDA.reservaPagarAte)}.`
+        : `A cobrança da sua reserva está aberta: pague na página do plano até ${dBR(VENDA.reservaPagarAte)} para manter o preço do pré-lançamento. O acesso libera na confirmação do pagamento.` };
     if (pend?.length) return { ...vazio, situacao: 'pagamento_pendente', bloqueado: true,
-      mensagem: 'Recebemos o seu pedido, mas o pagamento ainda não foi confirmado. Assim que o pagamento for aprovado, seu acesso aparece aqui. Veja o pedido em Minha conta.' };
+      mensagem: 'Recebemos o seu pedido, mas o pagamento ainda não foi confirmado. O acesso à plataforma é liberado assim que o pagamento for aprovado. Acompanhe na página do plano.' };
     return { situacao: 'sem_acesso', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
   }
   const exp = data.expira_em ? Date.parse(data.expira_em) : null;

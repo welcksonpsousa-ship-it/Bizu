@@ -198,14 +198,14 @@ export async function emailReserva(db: any, p: any) {
   const pr = VENDA.plano;
   const corpo = `<p>Olá, ${nome1(p)}! Sua vaga no pré-lançamento está reservada.</p>
 <p><strong>Plano:</strong> ${esc(pr.nome)}<br><strong>Preço garantido:</strong> 12× de ${reais(pr.parcelaCentavos)} no cartão, sem juros (total ${reais(pr.totalCentavos)}), ou ${reais(pr.pixCentavos)} à vista no Pix.</p>
-<p><strong>Nada foi cobrado agora.</strong> A cobrança abre em <strong>${dataBR(VENDA.cobrancaInicio)}</strong>: entre no site com o seu e-mail e a senha que você criou e conclua o pagamento em Minha conta até <strong>${dataBR(VENDA.reservaPagarAte)}</strong> para manter esse preço. O acesso é liberado assim que o pagamento for confirmado e vale até ${dataBR(VENDA.acessoFim)}.</p>
-<p>Desistiu? É só não pagar, ou cancele a reserva em Minha conta.</p>${botao('Entrar no Bizu do Concurseiro X', VENDA.site + '/')}`;
+<p><strong>Nada foi cobrado agora.</strong> A cobrança abre em <strong>${dataBR(VENDA.cobrancaInicio)}</strong>: entre com o seu e-mail e a senha que você criou e conclua o pagamento na página do plano até <strong>${dataBR(VENDA.reservaPagarAte)}</strong> para manter esse preço. O acesso é liberado assim que o pagamento for confirmado e vale até ${dataBR(VENDA.acessoFim)}.</p>
+<p>A reserva garante só o preço: o conteúdo da plataforma fica disponível depois do pagamento. Desistiu? É só não pagar, ou cancele a reserva na página do plano.</p>${botao('Ver minha reserva', VENDA.site + '/venda.html')}`;
   return enviarEmail(db, p.email, 'Reserva confirmada — Bizu do Concurseiro X', 'reserva', molde('Reserva confirmada', corpo), p.id);
 }
 export async function emailCobrancaAberta(db: any, p: any) {
   const pr = VENDA.plano;
   const corpo = `<p>Olá, ${nome1(p)}! A cobrança do pré-lançamento abriu hoje.</p>
-<p>Conclua o pagamento pelo preço garantido — 12× de ${reais(pr.parcelaCentavos)} no cartão, sem juros (total ${reais(pr.totalCentavos)}), ou ${reais(pr.pixCentavos)} à vista no Pix — até <strong>${dataBR(VENDA.reservaPagarAte)}</strong>. Entre no site e vá em <strong>Minha conta → Minha compra</strong>.</p>
+<p>Conclua o pagamento pelo preço garantido — 12× de ${reais(pr.parcelaCentavos)} no cartão, sem juros (total ${reais(pr.totalCentavos)}), ou ${reais(pr.pixCentavos)} à vista no Pix — até <strong>${dataBR(VENDA.reservaPagarAte)}</strong>. Entre com o seu e-mail e senha na página do plano.</p>
 <p>O acesso é liberado assim que o pagamento for confirmado.</p>${botao('Concluir o pagamento', VENDA.site + '/venda.html')}`;
   return enviarEmail(db, p.email, 'Sua reserva: a cobrança abriu — Bizu do Concurseiro X', 'cobranca_aberta', molde('A cobrança abriu', corpo), p.id);
 }

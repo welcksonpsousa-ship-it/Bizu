@@ -64,12 +64,12 @@
       ['Acesso', `Liberado na confirmação do pagamento, a partir de ${ini}, válido até ${dataBR(of.acesso_fim)}, com o e-mail e a senha do cadastro.`],
       ['Arrependimento', `${of.arrependimento_dias} dias corridos da liberação do acesso (pagando em ${ini}, até ${dataBR(of.arrependimento_ate)}), por <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou em Minha conta → Desistir da compra.`],
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-    $('vdGarantia').innerHTML = `Direito de arrependimento (art. 49 do CDC): você pode desistir em até 7 dias corridos da liberação do acesso — pagando em ${ini}, até ${dataBR(of.arrependimento_ate)} —, sem justificar. Envie e-mail para <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou cancele na área do aluno. Devolvemos integralmente os valores pagos, sem multa e sem desconto de taxas: no cartão, estorno total via administradora; no Pix, devolução pelo mesmo meio.${reserva ? ' Na reserva nada é cobrado: para desistir, basta não pagar ou cancelar a reserva em Minha conta.' : ''}`;
-    $('faqAcesso').textContent = `O acesso é liberado assim que o pagamento é confirmado, a partir de ${ini}, com o e-mail e a senha que você criar, e vale até ${dataBR(of.acesso_fim)}.${reserva ? ' Até lá você já consegue entrar e ver a sua reserva em Minha conta.' : ''}`;
+    $('vdGarantia').innerHTML = `Direito de arrependimento (art. 49 do CDC): você pode desistir em até 7 dias corridos da liberação do acesso — pagando em ${ini}, até ${dataBR(of.arrependimento_ate)} —, sem justificar. Envie e-mail para <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou cancele na área do aluno. Devolvemos integralmente os valores pagos, sem multa e sem desconto de taxas: no cartão, estorno total via administradora; no Pix, devolução pelo mesmo meio.${reserva ? ' Na reserva nada é cobrado: para desistir, basta não pagar ou cancelar a reserva nesta página.' : ''}`;
+    $('faqAcesso').textContent = `O acesso é liberado assim que o pagamento é confirmado, a partir de ${ini}, com o e-mail e a senha que você criar, e vale até ${dataBR(of.acesso_fim)}.${reserva ? ' A reserva garante só o preço: o conteúdo da plataforma fica disponível depois do pagamento.' : ''}`;
     $('faqPagar').textContent = reserva
-      ? `Agora você só reserva (nada é cobrado). A partir de ${cob}, conclua em Minha conta: Pix ${reais(p.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${reais(p.parcelaCentavos)} sem juros (total ${reais(p.totalCentavos)}), até ${dataBR(of.reserva_pagar_ate)}. Na fatura do cartão a compra aparece com um nome que identifica o Bizu do Concurseiro.`
+      ? `Agora você só reserva (nada é cobrado). A partir de ${cob}, entre com o seu e-mail e senha aqui nesta página e pague: Pix ${reais(p.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${reais(p.parcelaCentavos)} sem juros (total ${reais(p.totalCentavos)}), até ${dataBR(of.reserva_pagar_ate)}. Na fatura do cartão a compra aparece com um nome que identifica o Bizu do Concurseiro.`
       : `Pix ${reais(pd.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${mensal} sem juros (total ${reais(pd.totalCentavos)}). Quem reservou no pré-lançamento paga ${reais(p.parcelaCentavos)}/mês até ${dataBR(of.reserva_pagar_ate)}.`;
-    $('faqDesistir').textContent = `Na reserva nada é cobrado: é só não pagar (ou cancelar em Minha conta). Depois de pagar, você pode desistir em até 7 dias corridos da liberação do acesso, sem justificar, em Minha conta → Desistir da compra ou pelo e-mail ${of.emails.financeiro}. Devolvemos o valor integral.`;
+    $('faqDesistir').textContent = `Na reserva nada é cobrado: é só não pagar (ou cancelar a reserva nesta página). Depois de pagar, você pode desistir em até 7 dias corridos da liberação do acesso, sem justificar, em Minha conta → Desistir da compra ou pelo e-mail ${of.emails.financeiro}. Devolvemos o valor integral.`;
     const pr = reserva || !of.cobranca_aberta ? p : pd;
     $('vdMPix').textContent = `Pix — ${reais(pr.pixCentavos)} à vista`;
     $('vdMCartao').textContent = `Cartão — 12× de ${reais(pr.parcelaCentavos)} sem juros (total ${reais(pr.totalCentavos)})`;
@@ -90,19 +90,35 @@
     contagem();
   }
 
+  async function sair(e) { if (e) e.preventDefault(); try { await api('/logout', { method: 'POST' }); } catch (er) { /* segue */ } location.href = '/venda.html' + (agoraParam ? '?agora=' + encodeURIComponent(agoraParam) : ''); }
+  // Barra de ações de quem reservou (não entra na área do aluno até pagar): cancelar a reserva e sair.
+  const acoesReserva = (c) => `<div class="vd-acoes">${c.status === 'reservado' ? '<button class="btn" type="button" id="vdCancReserva">Cancelar a reserva</button>' : ''}<button class="btn" type="button" id="vdSair">Sair</button></div><p class="small" id="vdResMsg" role="status"></p>`;
+  function ligarAcoesReserva() {
+    const s = $('vdSair'); if (s) s.addEventListener('click', sair);
+    const cr = $('vdCancReserva');
+    if (cr) cr.addEventListener('click', async () => {
+      // confirmação na própria página (sem caixa do navegador): o primeiro clique pede confirmação
+      if (cr.dataset.ok !== '1') { cr.dataset.ok = '1'; cr.textContent = 'Confirmar: cancelar a reserva'; $('vdResMsg').textContent = 'Nada foi cobrado; ao cancelar você perde o preço do pré-lançamento.'; return; }
+      try { const r = await api('/venda/cancelar-reserva', { body: {} }); $('vdResMsg').textContent = r.mensagem; setTimeout(() => location.reload(), 1500); }
+      catch (e) { $('vdResMsg').textContent = e.message; }
+    });
+  }
   function minhaCompra(c) {
     const box = $('vdResultado'); show('vdResultado', true);
     const pr = c.preco_atual || OF.plano;
+    if (!['pago', 'reembolso_solicitado'].includes(c.status)) { const b = $('pubEntrar'); b.textContent = 'Sair'; b.href = '#'; b.onclick = sair; }
     if (c.status === 'pago' || c.status === 'reembolso_solicitado') {
       box.innerHTML = `<h3>Você já tem o plano anual</h3><p>Acesso até ${dataBR(c.acesso_fim)}. <a href="/">Ir para a área do aluno</a></p>`; return;
     }
     if (!c.pode_pagar) {
-      box.innerHTML = `<h3>Sua vaga está reservada</h3><p>Nada foi cobrado. A cobrança abre em <strong>${dataBR(MINHA.cobranca_inicio)}</strong>: volte aqui (ou em Minha conta) e pague até <strong>${dataBR(MINHA.reserva_pagar_ate)}</strong> para manter 12× de ${reais(OF.plano.parcelaCentavos)} (total ${reais(OF.plano.totalCentavos)}).</p>`; return;
+      box.innerHTML = `<h3>Sua vaga está reservada</h3><p>Nada foi cobrado. A reserva garante só o preço: o conteúdo da plataforma fica disponível depois do pagamento. A cobrança abre em <strong>${dataBR(MINHA.cobranca_inicio)}</strong>: volte a esta página e pague até <strong>${dataBR(MINHA.reserva_pagar_ate)}</strong> para manter 12× de ${reais(OF.plano.parcelaCentavos)} (total ${reais(OF.plano.totalCentavos)}).</p>${acoesReserva(c)}`;
+      ligarAcoesReserva(); return;
     }
     box.innerHTML = `<h3>Concluir o pagamento</h3>
       <p>${c.preco_garantido && Date.parse(MINHA.reserva_pagar_ate) >= agora() ? `Preço garantido da sua reserva até ${dataBR(MINHA.reserva_pagar_ate)}:` : 'Valor do plano anual:'} 12× de <strong>${reais(pr.parcelaCentavos)}</strong> no cartão (total ${reais(pr.totalCentavos)}) ou <strong>${reais(pr.pixCentavos)}</strong> no Pix.</p>
       <div class="vd-acoes"><button class="btn btn-pri" type="button" data-pagar="pix">Pagar com Pix</button><button class="btn" type="button" data-pagar="cartao">Pagar com cartão (12×)</button></div>
-      <p class="small" id="vdPagMsg" role="alert"></p>`;
+      <p class="small" id="vdPagMsg" role="alert"></p>${acoesReserva(c)}`;
+    ligarAcoesReserva();
     box.querySelectorAll('[data-pagar]').forEach((b) => b.addEventListener('click', async () => {
       $('vdPagMsg').textContent = 'Gerando a cobrança…';
       try { cobranca(await api('/venda/pagar' + qsAgora(), { body: { metodo: b.dataset.pagar } })); }
@@ -158,8 +174,8 @@
         senha: $('fSenha').value, metodo: (document.querySelector('input[name="metodo"]:checked') || {}).value, aceite: true } });
       if (r.reserva) {
         show('vdForm', false); show('vdResultado', true);
-        $('vdResultado').innerHTML = `<h3>Reserva confirmada!</h3><p class="vd-status ok">Nada foi cobrado. A cobrança abre em <strong>${dataBR(r.cobranca_inicio)}</strong>: entre com o seu e-mail e senha e conclua o pagamento em Minha conta até <strong>${dataBR(r.pagar_ate)}</strong> para manter o preço do pré-lançamento. Enviamos os detalhes para o seu e-mail.</p><p><a href="/">Ir para a área do aluno</a></p>`;
-        $('pubEntrar').textContent = 'Área do aluno';
+        $('vdResultado').innerHTML = `<h3>Reserva confirmada!</h3><p class="vd-status ok">Nada foi cobrado. A cobrança abre em <strong>${dataBR(r.cobranca_inicio)}</strong>: volte a esta página, entre com o seu e-mail e senha e pague até <strong>${dataBR(r.pagar_ate)}</strong> para manter o preço do pré-lançamento. A reserva garante só o preço: o conteúdo da plataforma fica disponível depois do pagamento. Enviamos os detalhes para o seu e-mail.</p>`;
+        $('pubEntrar').textContent = 'Sair'; $('pubEntrar').href = '#'; $('pubEntrar').onclick = sair;
       } else cobranca(r);
     } catch (er) { m.textContent = er.message; b.disabled = false; b.textContent = txt; }
   });
