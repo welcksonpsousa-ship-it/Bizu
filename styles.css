@@ -797,7 +797,7 @@ div:has(>.ldots:first-child)[style]{font-size:var(--fs-sm)}
 .badge.q-real{background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.5)}
 .badge.q-aut{background:rgba(234,179,8,.15);color:#facc15;border-color:rgba(234,179,8,.5)}
 .q-apoio{white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.6;max-height:340px;overflow:auto}
-.qenunciado{white-space:pre-wrap}
+.qenunciado{white-space:pre-wrap;overflow-wrap:anywhere}
 .q-origem{margin:10px 0 8px}
 .sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
 .sim-acoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}

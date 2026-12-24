@@ -31,7 +31,8 @@ h1 span{color:var(--accent-text)}
 .item .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .aviso{border-left:3px solid var(--accent-text);padding:10px 14px;background:var(--accent-soft);border-radius:8px;color:var(--text-2);font-size:14px}
 /* questões da degustação */
-.q-enun{white-space:pre-line;margin:6px 0 12px}
+.q-enun{white-space:pre-line;margin:6px 0 12px;overflow-wrap:anywhere}
+.q-op,footer{overflow-wrap:anywhere}
 .q-op{display:block;width:100%;text-align:left;font:inherit;padding:10px 12px;margin:0 0 8px;border-radius:10px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);cursor:pointer}
 .q-op:disabled{cursor:default}
 .q-op.certa{border-color:var(--ok);background:var(--ok-soft)}.q-op.errada{border-color:var(--err);background:var(--err-soft)}
