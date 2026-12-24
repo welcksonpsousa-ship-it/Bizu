@@ -1,5 +1,6 @@
 /* Página do pré-lançamento. Preço, datas e regras vêm do servidor (/public/venda/oferta),
-   a mesma fonte que o checkout usa — a página nunca mostra um valor que o servidor não cobraria. */
+   a mesma fonte que a reserva e o pagamento usam — a página nunca mostra um valor que o servidor não cobraria.
+   26/12–31/12/2026: RESERVA (e-mail e dados; nada é cobrado). A partir de 01/01/2027: PAGAMENTO. */
 (function () {
   const API = '/api';
   const $ = (id) => document.getElementById(id);
@@ -9,7 +10,9 @@
   const horaBR = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
   // Relógio simulado (só o servidor de teste aceita): /venda.html?agora=2026-12-31T23:59:50-03:00
   const agoraParam = new URLSearchParams(location.search).get('agora');
-  const qs = agoraParam ? '?agora=' + encodeURIComponent(agoraParam) : '';
+  let OF = null, desvio = 0, timer = null, MINHA = null;
+  const agora = () => Date.now() + desvio;
+  const qsAgora = () => (agoraParam ? '?agora=' + encodeURIComponent(OF ? new Date(agora()).toISOString() : agoraParam) : '');
   async function api(path, opts) {
     const o = Object.assign({ credentials: 'same-origin', headers: {} }, opts || {});
     if (o.body && typeof o.body !== 'string') { o.body = JSON.stringify(o.body); o.headers['Content-Type'] = 'application/json'; o.method = o.method || 'POST'; }
@@ -18,7 +21,6 @@
     return d;
   }
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
-  let OF = null, desvio = 0, timer = null;
 
   api('/session').then(() => { $('pubEntrar').textContent = 'Área do aluno'; }).catch(() => {});
   api('/public/stats').then((s) => {
@@ -26,72 +28,103 @@
   }).catch(() => {});
 
   function carregar() {
-    // com relógio simulado, a nova consulta leva a hora simulada já avançada (no relógio real não muda nada)
-    const q = agoraParam && OF ? '?agora=' + encodeURIComponent(new Date(agora()).toISOString()) : qs;
-    api('/public/venda/oferta' + q).then((of) => {
+    api('/public/venda/oferta' + qsAgora()).then(async (of) => {
       OF = of; desvio = Date.parse(of.agora) - Date.now();
       show('vdCarregando', false); show('vdTeste', !!of.teste);
       if (of.fase === 'antes') { show('vdAntes', true); show('vdOferta', false); return; }
+      // quem já reservou (logado) vê a própria reserva e, a partir de 01/01, o botão de pagar
+      try { MINHA = await api('/venda/minhas-compras' + qsAgora()); } catch (e) { MINHA = null; }
       show('vdAntes', false); show('vdOferta', true); desenhar();
     }).catch((e) => { $('vdCarregando').textContent = 'Não foi possível carregar a oferta agora. ' + e.message; });
   }
-  const agora = () => Date.now() + desvio;
 
   function desenhar() {
-    const of = OF, p = of.plano, pre = of.fase === 'prelancamento';
-    const mensal = reais(of.depois.mensalCentavos);
-    const ini = of.acesso_inicio ? dataBR(of.acesso_inicio) : null;
-    $('vdSelo').textContent = pre ? `PRÉ-LANÇAMENTO · até ${dataBR(of.termina_em)}, às 23h59` : 'O pré-lançamento terminou';
-    $('vdPreco').innerHTML = pre
+    const of = OF, p = of.plano, pd = of.plano_depois, reserva = of.modo === 'reserva';
+    const mensal = reais(pd.parcelaCentavos), ini = dataBR(of.acesso_inicio), cob = dataBR(of.cobranca_inicio);
+    $('vdSelo').textContent = reserva ? `PRÉ-LANÇAMENTO · reservas até ${dataBR(of.termina_em)}, às 23h59` : 'Plano anual';
+    $('vdPreco').innerHTML = reserva
       ? `<div class="vd-parc">12× de <strong>${reais(p.parcelaCentavos)}</strong></div>
          <div class="muted">no cartão, sem juros · total ${reais(p.totalCentavos)} · ou ${reais(p.pixCentavos)} à vista no Pix</div>
-         <div class="vd-ancora">Depois do pré-lançamento sobe para <strong>${mensal}/mês</strong>, a partir de ${dataBR(of.depois.aPartirDe + 'T12:00:00Z')}.</div>`
-      : `<div class="vd-parc"><strong>${mensal}</strong>/mês</div><div class="muted">valor a partir de ${dataBR(of.depois.aPartirDe + 'T12:00:00Z')}</div>`;
-    $('vdInicio').textContent = pre ? (ini ? `Acesso a partir de ${ini}.` : 'Acesso liberado na confirmação do pagamento.') : '';
-    $('vdCta').textContent = pre ? 'Garantir minha vaga' : 'Entrar na lista de espera';
-    $('vdCta').href = pre ? '#comprar' : '/#espera';
+         <div class="vd-ancora"><strong>Reserve agora, sem pagar nada.</strong> A cobrança abre em ${cob} e você garante esse preço pagando até ${dataBR(of.reserva_pagar_ate)}. Depois do pré-lançamento o plano sobe para <strong>${mensal}/mês</strong>.</div>`
+      : `<div class="vd-parc">12× de <strong>${mensal}</strong></div><div class="muted">no cartão, sem juros · total ${reais(pd.totalCentavos)} · ou ${reais(pd.pixCentavos)} à vista no Pix</div>
+         <div class="vd-ancora">Reservou no pré-lançamento? Entre na sua conta: o seu preço de ${reais(p.parcelaCentavos)}/mês vale até ${dataBR(of.reserva_pagar_ate)}.</div>`;
+    $('vdInicio').textContent = reserva ? `Nada é cobrado agora. Acesso a partir de ${ini}, na confirmação do pagamento.` : 'Acesso liberado na confirmação do pagamento.';
+    $('vdCta').textContent = reserva ? 'Reservar minha vaga' : 'Assinar o plano anual';
+    $('vdCta').href = '#comprar';
 
     const f = of.fornecedor, falta = '<em class="vd-falta">a preencher antes da abertura</em>';
+    const precoTxt = (x) => `Total ${reais(x.totalCentavos)}: no cartão, 12 parcelas de ${reais(x.parcelaCentavos)} sem juros; no Pix, ${reais(x.pixCentavos)} à vista.`;
     $('vdDl').innerHTML = [
       ['Fornecedor', f.nome ? esc(f.nome) : falta],
       ['CPF/CNPJ', f.documento ? esc(f.documento) : falta],
       ['Endereço', f.endereco ? esc(f.endereco) : falta],
       ['E-mail', `<a href="mailto:${of.emails.suporte}">${of.emails.suporte}</a> (suporte) · <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> (financeiro)`],
-      ['Serviço', 'Plataforma on-line de preparação para os concursos de Soldado PM SP e Guarda Civil Municipal de SP: questões, simulados, apostilas, aulas, cronograma e radar de editais. Sem garantia de aprovação.'],
-      ['Preço', pre ? `Total ${reais(p.totalCentavos)}: no cartão, 12 parcelas de ${reais(p.parcelaCentavos)} sem juros; no Pix, ${reais(p.pixCentavos)} à vista.` : `${mensal}/mês`],
-      ['Acesso', pre ? `${ini ? 'Liberado em ' + ini : 'Liberado na confirmação do pagamento'}, válido até ${dataBR(of.acesso_fim)}, com o e-mail e a senha do cadastro.` : '—'],
-      ['Arrependimento', `Até ${dataBR(of.arrependimento_ate)}, por <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou em Minha conta → Desistir da compra.`],
+      ['Serviço', 'Plataforma on-line de preparação para os concursos de Soldado PM SP e Guarda Civil Municipal de SP: questões, simulados, apostilas, aulas, cronograma e radar de editais. Plano anual. Sem garantia de aprovação.'],
+      ['Preço', reserva ? `Pré-lançamento: ${precoTxt(p)} Reserva sem cobrança; pagamento de ${cob} a ${dataBR(of.reserva_pagar_ate)}.` : precoTxt(pd)],
+      ['Acesso', `Liberado na confirmação do pagamento, a partir de ${ini}, válido até ${dataBR(of.acesso_fim)}, com o e-mail e a senha do cadastro.`],
+      ['Arrependimento', `${of.arrependimento_dias} dias corridos da liberação do acesso (pagando em ${ini}, até ${dataBR(of.arrependimento_ate)}), por <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou em Minha conta → Desistir da compra.`],
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-    $('vdGarantia').innerHTML = `Direito de arrependimento (art. 49 do CDC): você pode desistir em até 7 dias corridos da liberação do acesso, ou seja, até ${dataBR(of.arrependimento_ate)}, sem justificar. Envie e-mail para <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou cancele na área do aluno. Devolvemos integralmente os valores pagos, sem multa e sem desconto de taxas: no cartão, estorno total via administradora; no Pix, devolução pelo mesmo meio.`;
-    $('faqAcesso').textContent = ini ? `Seu acesso libera em ${ini}, com o e-mail e a senha que você criar na compra, e vale até ${dataBR(of.acesso_fim)}. Até lá, você já consegue entrar e ver o seu pedido em Minha conta.` : 'Assim que o pagamento é confirmado.';
-    $('faqPagar').textContent = pre ? `No Pix, ${reais(p.pixCentavos)} à vista (QR Code ou copia e cola). No cartão de crédito, em até 12× de ${reais(p.parcelaCentavos)} sem juros (total ${reais(p.totalCentavos)}). Na fatura do cartão a compra aparece com um nome que identifica o Bizu do Concurseiro.` : 'As formas de pagamento das novas condições serão informadas aqui.';
-    $('faqDesistir').textContent = `Você pode desistir até ${dataBR(of.arrependimento_ate)} (7 dias corridos da liberação do acesso) sem justificar, em Minha conta → Desistir da compra ou pelo e-mail ${of.emails.financeiro}. Devolvemos o valor integral.`;
-    $('vdMPix').textContent = `Pix — ${reais(p.pixCentavos)} à vista`;
-    $('vdMCartao').textContent = `Cartão — 12× de ${reais(p.parcelaCentavos)} sem juros (total ${reais(p.totalCentavos)})`;
+    $('vdGarantia').innerHTML = `Direito de arrependimento (art. 49 do CDC): você pode desistir em até 7 dias corridos da liberação do acesso — pagando em ${ini}, até ${dataBR(of.arrependimento_ate)} —, sem justificar. Envie e-mail para <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou cancele na área do aluno. Devolvemos integralmente os valores pagos, sem multa e sem desconto de taxas: no cartão, estorno total via administradora; no Pix, devolução pelo mesmo meio.${reserva ? ' Na reserva nada é cobrado: para desistir, basta não pagar ou cancelar a reserva em Minha conta.' : ''}`;
+    $('faqAcesso').textContent = `O acesso é liberado assim que o pagamento é confirmado, a partir de ${ini}, com o e-mail e a senha que você criar, e vale até ${dataBR(of.acesso_fim)}.${reserva ? ' Até lá você já consegue entrar e ver a sua reserva em Minha conta.' : ''}`;
+    $('faqPagar').textContent = reserva
+      ? `Agora você só reserva (nada é cobrado). A partir de ${cob}, conclua em Minha conta: Pix ${reais(p.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${reais(p.parcelaCentavos)} sem juros (total ${reais(p.totalCentavos)}), até ${dataBR(of.reserva_pagar_ate)}. Na fatura do cartão a compra aparece com um nome que identifica o Bizu do Concurseiro.`
+      : `Pix ${reais(pd.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${mensal} sem juros (total ${reais(pd.totalCentavos)}). Quem reservou no pré-lançamento paga ${reais(p.parcelaCentavos)}/mês até ${dataBR(of.reserva_pagar_ate)}.`;
+    $('faqDesistir').textContent = `Na reserva nada é cobrado: é só não pagar (ou cancelar em Minha conta). Depois de pagar, você pode desistir em até 7 dias corridos da liberação do acesso, sem justificar, em Minha conta → Desistir da compra ou pelo e-mail ${of.emails.financeiro}. Devolvemos o valor integral.`;
+    const pr = reserva || !of.cobranca_aberta ? p : pd;
+    $('vdMPix').textContent = `Pix — ${reais(pr.pixCentavos)} à vista`;
+    $('vdMCartao').textContent = `Cartão — 12× de ${reais(pr.parcelaCentavos)} sem juros (total ${reais(pr.totalCentavos)})`;
+    show('vdMetodo', !reserva);
+    $('fBotao').textContent = reserva ? 'Reservar minha vaga (sem cobrança)' : 'Ir para o pagamento';
+    $('vdComprarTit').textContent = reserva ? 'Reservar' : 'Assinar';
     sumario();
 
-    const aberto = pre && of.checkout_aberto;
-    show('vdForm', aberto); show('vdFechado', !aberto);
-    if (!aberto) $('vdFechado').innerHTML = pre
-      ? 'As compras abrem em instantes. Enquanto isso, <a href="/#espera">entre na lista de espera</a> e avisamos você.'
-      : `O pré-lançamento terminou em ${dataBR(of.termina_em)}, às 23h59. O plano agora é ${mensal}/mês. <a href="/#espera">Entre na lista de espera</a> para ser avisado da abertura.`;
+    // logado com reserva/pagamento em aberto: mostra a reserva e (a partir de 01/01) o pagamento pelo preço garantido
+    const minha = (MINHA && MINHA.compras || []).find((c) => ['reservado', 'pendente', 'recusado', 'expirado', 'pago', 'reembolso_solicitado'].includes(c.status));
+    if (minha) { show('vdForm', false); show('vdFechado', false); minhaCompra(minha); contagem(); return; }
+    const aberto = of.checkout_aberto;
+    show('vdForm', aberto); show('vdFechado', !aberto); show('vdResultado', false);
+    if (!aberto) $('vdFechado').innerHTML = reserva
+      ? 'As reservas abrem em instantes. Enquanto isso, <a href="/#espera">entre na lista de espera</a> e avisamos você.'
+      : !of.cobranca_aberta ? `A cobrança abre em ${cob}. <a href="/#espera">Entre na lista de espera</a> e avisamos você.`
+        : 'As assinaturas abrem em instantes. <a href="/#espera">Entre na lista de espera</a> e avisamos você.';
     contagem();
+  }
+
+  function minhaCompra(c) {
+    const box = $('vdResultado'); show('vdResultado', true);
+    const pr = c.preco_atual || OF.plano;
+    if (c.status === 'pago' || c.status === 'reembolso_solicitado') {
+      box.innerHTML = `<h3>Você já tem o plano anual</h3><p>Acesso até ${dataBR(c.acesso_fim)}. <a href="/">Ir para a área do aluno</a></p>`; return;
+    }
+    if (!c.pode_pagar) {
+      box.innerHTML = `<h3>Sua vaga está reservada</h3><p>Nada foi cobrado. A cobrança abre em <strong>${dataBR(MINHA.cobranca_inicio)}</strong>: volte aqui (ou em Minha conta) e pague até <strong>${dataBR(MINHA.reserva_pagar_ate)}</strong> para manter 12× de ${reais(OF.plano.parcelaCentavos)} (total ${reais(OF.plano.totalCentavos)}).</p>`; return;
+    }
+    box.innerHTML = `<h3>Concluir o pagamento</h3>
+      <p>${c.preco_garantido && Date.parse(MINHA.reserva_pagar_ate) >= agora() ? `Preço garantido da sua reserva até ${dataBR(MINHA.reserva_pagar_ate)}:` : 'Valor do plano anual:'} 12× de <strong>${reais(pr.parcelaCentavos)}</strong> no cartão (total ${reais(pr.totalCentavos)}) ou <strong>${reais(pr.pixCentavos)}</strong> no Pix.</p>
+      <div class="vd-acoes"><button class="btn btn-pri" type="button" data-pagar="pix">Pagar com Pix</button><button class="btn" type="button" data-pagar="cartao">Pagar com cartão (12×)</button></div>
+      <p class="small" id="vdPagMsg" role="alert"></p>`;
+    box.querySelectorAll('[data-pagar]').forEach((b) => b.addEventListener('click', async () => {
+      $('vdPagMsg').textContent = 'Gerando a cobrança…';
+      try { cobranca(await api('/venda/pagar' + qsAgora(), { body: { metodo: b.dataset.pagar } })); }
+      catch (e) { $('vdPagMsg').textContent = e.message; }
+    }));
   }
 
   function sumario() {
     if (!OF) return;
-    const p = OF.plano, met = (document.querySelector('input[name="metodo"]:checked') || {}).value || 'pix';
-    const ini = OF.acesso_inicio ? dataBR(OF.acesso_inicio) : 'a confirmação do pagamento';
+    const reserva = OF.modo === 'reserva', met = (document.querySelector('input[name="metodo"]:checked') || {}).value || 'pix';
+    const p = reserva || !OF.cobranca_aberta ? OF.plano : OF.plano_depois;
     $('vdSumario').innerHTML = `<strong>Resumo do contrato</strong><ul>
-      <li>Plano anual PM SP Soldado + GCM SP — ${met === 'pix' ? `${reais(p.pixCentavos)} à vista no Pix` : `12× de ${reais(p.parcelaCentavos)} no cartão, sem juros (total ${reais(p.totalCentavos)})`}.</li>
-      <li>Acesso a partir de ${ini}, válido até ${dataBR(OF.acesso_fim)}. Uso pessoal: a conta não pode ser compartilhada.</li>
-      <li>Arrependimento até ${dataBR(OF.arrependimento_ate)} com devolução integral (${OF.emails.financeiro}).</li>
+      <li>Plano anual PM SP Soldado + GCM SP — ${reserva ? `preço do pré-lançamento: 12× de ${reais(p.parcelaCentavos)} no cartão, sem juros (total ${reais(p.totalCentavos)}), ou ${reais(p.pixCentavos)} no Pix` : met === 'pix' ? `${reais(p.pixCentavos)} à vista no Pix` : `12× de ${reais(p.parcelaCentavos)} no cartão, sem juros (total ${reais(p.totalCentavos)})`}.</li>
+      ${reserva ? `<li><strong>Reserva sem cobrança.</strong> A cobrança abre em ${dataBR(OF.cobranca_inicio)}; pague até ${dataBR(OF.reserva_pagar_ate)} para manter o preço. Se não pagar, a reserva perde o efeito, sem custo.</li>` : ''}
+      <li>Acesso liberado na confirmação do pagamento (a partir de ${dataBR(OF.acesso_inicio)}), válido até ${dataBR(OF.acesso_fim)}. Uso pessoal: a conta não pode ser compartilhada.</li>
+      <li>Arrependimento em até 7 dias corridos da liberação do acesso, com devolução integral (${OF.emails.financeiro}).</li>
       <li>Sem garantia de aprovação. Suporte: ${OF.emails.suporte}.</li></ul>`;
   }
   document.querySelectorAll('input[name="metodo"]').forEach((r) => r.addEventListener('change', sumario));
 
   // Contagem regressiva até 31/12/2026 23h59 (horário de Brasília). Ao zerar, a página busca a oferta de novo
-  // e o servidor já devolve o preço novo (a virada vale também no checkout, que recusa o preço antigo).
+  // e o servidor já devolve as condições novas (a virada vale também no servidor, que recusa o preço antigo).
   function contagem() {
     clearInterval(timer);
     const el = $('vdContagem');
@@ -102,7 +135,7 @@
       const s = Math.max(0, Math.floor((fim - agora()) / 1000));
       if (s <= 0) { clearInterval(timer); el.innerHTML = ''; setTimeout(carregar, 1200); return; }
       const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-      el.innerHTML = `<span class="muted small">Termina em</span> ${[[d, 'dias'], [h, 'h'], [m, 'min'], [x, 's']].map(([n, u]) => `<b>${String(n).padStart(2, '0')}</b><small>${u}</small>`).join(' ')}`;
+      el.innerHTML = `<span class="muted small">Reservas terminam em</span> ${[[d, 'dias'], [h, 'h'], [m, 'min'], [x, 's']].map(([n, u]) => `<b>${String(n).padStart(2, '0')}</b><small>${u}</small>`).join(' ')}`;
     };
     tick(); timer = setInterval(tick, 1000);
   }
@@ -115,18 +148,23 @@
   $('vdForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const m = $('fMsg'); m.textContent = '';
+    const reserva = OF && OF.modo === 'reserva';
     if ($('fSenha').value !== $('fSenha2').value) { m.textContent = 'As senhas não conferem.'; return; }
-    if (!$('fAceite').checked) { m.textContent = 'Para comprar, aceite os Termos de uso e a Política de privacidade.'; return; }
-    const b = $('fBotao'); b.disabled = true; b.textContent = 'Criando o pedido…';
+    if (!$('fAceite').checked) { m.textContent = `Para ${reserva ? 'reservar' : 'comprar'}, aceite os Termos de uso e a Política de privacidade.`; return; }
+    const b = $('fBotao'), txt = b.textContent; b.disabled = true; b.textContent = reserva ? 'Reservando…' : 'Criando o pedido…';
     try {
-      const r = await api('/public/venda/checkout' + qs, { body: {
+      const r = await api('/public/venda/checkout' + qsAgora(), { body: {
         nome: $('fNome').value, email: $('fEmail').value, cpf: $('fCpf').value, telefone: $('fTel').value,
         senha: $('fSenha').value, metodo: (document.querySelector('input[name="metodo"]:checked') || {}).value, aceite: true } });
-      resultado(r);
-    } catch (er) { m.textContent = er.message; b.disabled = false; b.textContent = 'Ir para o pagamento'; }
+      if (r.reserva) {
+        show('vdForm', false); show('vdResultado', true);
+        $('vdResultado').innerHTML = `<h3>Reserva confirmada!</h3><p class="vd-status ok">Nada foi cobrado. A cobrança abre em <strong>${dataBR(r.cobranca_inicio)}</strong>: entre com o seu e-mail e senha e conclua o pagamento em Minha conta até <strong>${dataBR(r.pagar_ate)}</strong> para manter o preço do pré-lançamento. Enviamos os detalhes para o seu e-mail.</p><p><a href="/">Ir para a área do aluno</a></p>`;
+        $('pubEntrar').textContent = 'Área do aluno';
+      } else cobranca(r);
+    } catch (er) { m.textContent = er.message; b.disabled = false; b.textContent = txt; }
   });
 
-  function resultado(r) {
+  function cobranca(r) {
     show('vdForm', false); show('vdResultado', true);
     const box = $('vdResultado');
     if (r.pix) {
@@ -136,7 +174,7 @@
         <button class="btn" type="button" id="vdCopiar">Copiar código</button>
         <p class="muted small">Valor: ${reais(r.valor_centavos)}${r.pix.expira_em ? ` · pague até ${dataBR(r.pix.expira_em)}, ${horaBR(r.pix.expira_em)}` : ''}.</p>
         <p class="vd-status" id="vdStatus">Aguardando a confirmação do pagamento…</p>`;
-      $('vdCopiar').addEventListener('click', () => { const t = $('vdPixCc'); t.select(); navigator.clipboard?.writeText(t.value); $('vdCopiar').textContent = 'Copiado!'; });
+      $('vdCopiar').addEventListener('click', () => { const t = $('vdPixCc'); t.select(); if (navigator.clipboard) navigator.clipboard.writeText(t.value); $('vdCopiar').textContent = 'Copiado!'; });
     } else if (r.pagar_em) {
       box.innerHTML = `<h3>Quase lá!</h3><p>Abrimos a página segura de pagamento. Se ela não abriu, <a href="${esc(r.pagar_em)}" target="_blank" rel="noopener">clique aqui para pagar</a>.</p><p class="vd-status" id="vdStatus">Aguardando a confirmação do pagamento…</p>`;
       window.open(r.pagar_em, '_blank', 'noopener');
@@ -151,7 +189,7 @@
     const t = setInterval(async () => {
       if (++n > 360) { clearInterval(t); return; }
       try {
-        const d = await api('/venda/minhas-compras');
+        const d = await api('/venda/minhas-compras' + qsAgora());
         const p = (d.compras || []).find((c) => c.id === id); if (!p) return;
         const st = $('vdStatus'); if (!st) { clearInterval(t); return; }
         if (p.status === 'pago') {

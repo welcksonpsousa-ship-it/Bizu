@@ -163,14 +163,14 @@ function renderPlanos() {
     if (!of || of.fase === 'antes') return;
     const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
     const dt = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-    const p = of.plano, pre = of.fase === 'prelancamento';
+    const p = of.plano, pd = of.plano_depois, pre = of.fase === 'prelancamento';
     box.innerHTML = `<div class="plano-card destaque">
       <div class="plano-nome">${pre ? 'Pré-lançamento — ' : ''}Plano anual PM SP Soldado + GCM SP</div>
       ${pre ? `<div class="plano-preco"><strong>12× de ${reais(p.parcelaCentavos)}</strong> <span class="muted small">no cartão, sem juros · total ${reais(p.totalCentavos)} · ou ${reais(p.pixCentavos)} no Pix</span></div>
-        <p class="plano-desc">Até ${dt(of.termina_em)}, às 23h59. Acesso a partir de ${of.acesso_inicio ? dt(of.acesso_inicio) : 'a confirmação do pagamento'}. Depois sobe para ${reais(of.depois.mensalCentavos)}/mês.</p>
-        <a class="btn-blue" href="/venda.html">Ver o pré-lançamento</a>`
-      : `<div class="plano-preco"><strong>${reais(of.depois.mensalCentavos)}/mês</strong></div><p class="plano-desc">O pré-lançamento terminou. Entre na lista de espera para ser avisado da abertura.</p>
-        <button type="button" class="btn-blue" data-espera="1">Entrar na lista de espera</button>`}
+        <p class="plano-desc">Reserve até ${dt(of.termina_em)}, às 23h59, sem pagar nada agora. A cobrança abre em ${dt(of.cobranca_inicio)}. Depois do pré-lançamento sobe para ${reais(pd.parcelaCentavos)}/mês.</p>
+        <a class="btn-blue" href="/venda.html">Reservar minha vaga</a>`
+      : `<div class="plano-preco"><strong>12× de ${reais(pd.parcelaCentavos)}</strong> <span class="muted small">no cartão, sem juros · total ${reais(pd.totalCentavos)}</span></div><p class="plano-desc">Reservou no pré-lançamento? Entre e conclua o pagamento pelo seu preço garantido.</p>
+        <a class="btn-blue" href="/venda.html">Ver o plano anual</a>`}
     </div>`;
     $$('#planosLista [data-espera]').forEach((b) => b.addEventListener('click', () => { const w = $('wlEmail'); if (w) w.focus(); }));
   }).catch(() => {});
@@ -1745,19 +1745,26 @@ async function renderCompras() {
   if (!cs.length) { box.classList.add('hidden'); return; }
   box.classList.remove('hidden');
   const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
-  const ST = { pendente: 'Aguardando pagamento', pago: 'Pago', reembolso_solicitado: 'Desistência em andamento', reembolsado: 'Cancelada e reembolsada', contestado: 'Contestada no cartão', cancelado: 'Cancelada' };
-  const dentroPrazo = Date.now() <= Date.parse(d.arrependimento_ate);
+  const ST = { reservado: 'Reserva confirmada (nada cobrado)', pendente: 'Aguardando pagamento', pago: 'Pago', reembolso_solicitado: 'Desistência em andamento', reembolsado: 'Cancelada e reembolsada', contestado: 'Contestada no cartão', cancelado: 'Cancelada' };
+  const pg = cs.find((c) => c.status === 'pago'), dentroPrazo = !!(pg && pg.arrependimento_ate && Date.now() <= Date.parse(pg.arrependimento_ate));
+  const rs = cs.find((c) => ['reservado', 'pendente', 'expirado'].includes(c.status));
   box.innerHTML = `<div class="card-title">Minha compra</div>` + cs.map((c) => `<div class="small" style="margin-bottom:10px">
       <strong>${esc(d.plano_nome)}</strong><br>
       ${c.metodo === 'cartao' ? `${c.parcelas}× no cartão (total ${reais(c.valor_centavos)})` : `${reais(c.valor_centavos)} ${c.metodo === 'pix' ? 'no Pix' : ''}`} · <strong>${ST[c.status] || esc(c.status)}</strong>
       ${c.status === 'pago' && c.acesso_inicio ? `<br>Acesso de ${dtBR(c.acesso_inicio)} até ${dtBR(c.acesso_fim)}.` : ''}
+      ${c.status === 'reservado' ? `<br>${c.pode_pagar ? `A cobrança está aberta: pague até <strong>${dtBR(d.reserva_pagar_ate)}</strong> para manter o preço do pré-lançamento.` : `A cobrança abre em <strong>${dtBR(d.cobranca_inicio)}</strong>; pague até ${dtBR(d.reserva_pagar_ate)} para manter o preço.`}` : ''}
       ${c.status === 'pendente' && c.pix_copia_cola ? `<br>Pix copia e cola: <code style="overflow-wrap:anywhere">${esc(c.pix_copia_cola)}</code>` : ''}
       ${c.status === 'pendente' && c.invoice_url ? `<br><a href="${esc(c.invoice_url)}" target="_blank" rel="noopener">Abrir a página de pagamento</a>` : ''}
       ${c.protocolo ? `<br>Protocolo: <strong>${esc(c.protocolo)}</strong>` : ''}
-    </div>`).join('') + (cs.some((c) => c.status === 'pago') ? (dentroPrazo
-      ? `<p class="muted small">Direito de arrependimento: você pode desistir até <strong>${dtBR(d.arrependimento_ate)}</strong> e recebe o valor integral de volta.</p>
+    </div>`).join('') + (rs ? `<div class="flex gap2 wrap mb2">${rs.pode_pagar ? '<a class="btn-blue btn-sm" href="/venda.html">Concluir o pagamento</a>' : ''}${rs.status === 'reservado' ? '<button type="button" class="btn-ghost btn-sm" id="btnCancReserva">Cancelar a reserva</button>' : ''}</div>` : '') + (pg ? (dentroPrazo
+      ? `<p class="muted small">Direito de arrependimento: você pode desistir até <strong>${dtBR(pg.arrependimento_ate)}</strong> e recebe o valor integral de volta.</p>
          <div class="flex gap2 wrap"><button type="button" class="btn-ghost btn-sm" id="btnDesistir">Desistir da compra</button><span class="muted small" id="desistirMsg" role="status"></span></div>`
-      : `<p class="muted small">O prazo de arrependimento terminou em ${dtBR(d.arrependimento_ate)}. Dúvidas sobre cobrança: ${esc(d.emails.financeiro)}.</p>`) : '');
+      : `<p class="muted small">O prazo de arrependimento terminou em ${dtBR(pg.arrependimento_ate)}. Dúvidas sobre cobrança: ${esc(d.emails.financeiro)}.</p>`) : '');
+  const bcr = $('btnCancReserva');
+  if (bcr) bcr.addEventListener('click', async () => {
+    if (!(await confirmar('Cancelar a reserva? Nada foi cobrado; você perde o preço do pré-lançamento.'))) return;
+    try { const r = await api('/venda/cancelar-reserva', { method: 'POST', body: JSON.stringify({}) }); await avisar(r.mensagem); location.reload(); } catch (e) { await avisar(e.message); }
+  });
   const b = $('btnDesistir');
   if (b) b.addEventListener('click', async () => {
     if (!(await confirmar('Desistir da compra? O acesso é encerrado agora e devolvemos o valor integral (no cartão, estorno pela administradora; no Pix, pelo mesmo meio).'))) return;

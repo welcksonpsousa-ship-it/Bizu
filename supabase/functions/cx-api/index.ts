@@ -676,8 +676,14 @@ async function carregarAcesso(uid: string) {
   // qualquer cadastro — foi assim que o "Criar conta grátis" funcionava.
   if (!data) {
     // comprador com pagamento ainda não confirmado: mensagem própria (não é "sem acesso" genérico)
-    const { data: pend } = await db.from('cx_vendas_pedidos').select('id').eq('user_id', uid).eq('status', 'pendente').limit(1);
-    if (pend?.length) return { situacao: 'pagamento_pendente', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null,
+    const { data: pend } = await db.from('cx_vendas_pedidos').select('status').eq('user_id', uid).in('status', ['reservado', 'pendente']).order('criado_em', { ascending: false }).limit(1);
+    const dBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const vazio = { expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
+    if (pend?.[0]?.status === 'reservado') return { ...vazio, situacao: 'reservado', bloqueado: true,
+      mensagem: Date.now() < Date.parse(VENDA.cobrancaInicio)
+        ? `Reserva confirmada! Nada foi cobrado. A cobrança abre em ${dBR(VENDA.cobrancaInicio)}: conclua o pagamento em Minha conta até ${dBR(VENDA.reservaPagarAte)} para manter o preço do pré-lançamento. O acesso libera na confirmação do pagamento.`
+        : `A cobrança da sua reserva está aberta: conclua o pagamento em Minha conta até ${dBR(VENDA.reservaPagarAte)} para manter o preço do pré-lançamento. O acesso libera na confirmação do pagamento.` };
+    if (pend?.length) return { ...vazio, situacao: 'pagamento_pendente', bloqueado: true,
       mensagem: 'Recebemos o seu pedido, mas o pagamento ainda não foi confirmado. Assim que o pagamento for aprovado, seu acesso aparece aqui. Veja o pedido em Minha conta.' };
     return { situacao: 'sem_acesso', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
   }
@@ -690,7 +696,7 @@ async function carregarAcesso(uid: string) {
   // compra cancelada (arrependimento/reembolso) fica gravada como suspenso + observação 'compra_cancelada'
   const situacao = data.situacao === 'suspenso' && data.observacao === 'compra_cancelada' ? 'cancelado' : data.situacao === 'suspenso' ? 'suspenso' : vencido ? 'expirado' : aguardando ? 'aguardando' : 'ativo';
   const dBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-  const mensagem = situacao === 'aguardando' ? `Compra confirmada! Seu acesso ao ${data.plano ? 'plano ' + data.plano : 'Bizu do Concurseiro X'} libera em ${dBR(data.ativado_em)} e vale até ${dBR(data.expira_em)}. Veja os detalhes em Minha conta.`
+  const mensagem = situacao === 'aguardando' ? `Compra confirmada! Seu acesso ao Bizu do Concurseiro X libera em ${dBR(data.ativado_em)} e vale até ${dBR(data.expira_em)}. Veja os detalhes em Minha conta.`
     : situacao === 'cancelado' ? 'Esta compra foi cancelada e o acesso foi encerrado. Dúvidas: ' + VENDA.emails.financeiro + '.' : undefined;
   return { ...data, situacao, bloqueado, mensagem, dias_restantes: exp !== null ? Math.ceil((exp - Date.now()) / 86400000) : null };
 }

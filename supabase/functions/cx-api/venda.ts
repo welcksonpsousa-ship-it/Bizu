@@ -1,5 +1,7 @@
 // Bizu do Concurseiro X — PRÉ-LANÇAMENTO (vendas).
-// Oferta, checkout (Asaas; plano B: link de pagamento), webhook idempotente, liberação de acesso,
+// 26/12 a 31/12/2026: RESERVA (e-mail e dados, nada é cobrado). A partir de 01/01/2027: COBRANÇA aberta —
+// quem reservou paga pelo preço do pré-lançamento; os demais, pelo plano anual com o valor novo.
+// Checkout no Asaas (plano B: link de pagamento), webhook idempotente, liberação de acesso,
 // arrependimento/reembolso e e-mails transacionais. Tudo de negócio fica em VENDA, num só lugar.
 //
 // Segredos (Supabase → Edge Functions → Secrets; nunca no código nem no navegador):
@@ -8,29 +10,40 @@
 
 // ============================ CONFIGURAÇÃO ÚNICA ============================
 export const VENDA = {
-  // false: comprador do pré-lançamento só acessa em 01/01/2027. true: libera na confirmação do pagamento.
+  // false: o acesso só começa em 01/01/2027. true: libera na confirmação do pagamento.
   ACESSO_ANTECIPADO: false,
-  // Janela do pré-lançamento (horário de Brasília, UTC−3, sem horário de verão).
+  // Reserva do pré-lançamento (horário de Brasília, UTC−3, sem horário de verão).
   inicio: '2026-12-26T03:00:00Z',          // 26/12/2026 00:00
   fim: '2027-01-01T02:59:59Z',             // 31/12/2026 23:59:59
-  // Acesso do plano: começa 01/01/2027 e dura 12 meses a partir do início [DECIDIR: do início ou da compra].
-  acessoInicio: '2027-01-01T03:00:00Z',    // 01/01/2027 00:00
-  acessoFim: '2028-01-01T02:59:59Z',       // 31/12/2027 23:59:59
+  // Cobrança: só a partir de 01/01/2027 (antes disso, nenhum pagamento é criado).
+  cobrancaInicio: '2027-01-01T03:00:00Z',  // 01/01/2027 00:00
+  // Quem reservou paga pelo preço do pré-lançamento até esta data [DECIDIR o prazo].
+  reservaPagarAte: '2027-01-11T02:59:59Z', // 10/01/2027 23:59:59
+  // Acesso: começa em 01/01/2027 (ou no pagamento, se for depois) e vai até 31/12/2027 [DECIDIR].
+  acessoInicio: '2027-01-01T03:00:00Z',
+  acessoFim: '2028-01-01T02:59:59Z',
   arrependimentoDias: 7,                   // art. 49 do CDC, contados da liberação do acesso
-  plano: {
-    id: 'prelancamento-anual',
-    nome: 'Plano anual PM SP Soldado + GCM SP (pré-lançamento)',
+  // Único plano: anual PM SP Soldado + GCM SP.
+  plano: {                                 // preço do pré-lançamento (garantido para quem reservou)
+    id: 'anual',
+    nome: 'Plano anual PM SP Soldado + GCM SP',
     parcelas: 12,
     parcelaCentavos: 1999,                 // 12× R$ 19,99
     totalCentavos: 23988,                  // R$ 239,88
     pixCentavos: 23988,                    // [DECIDIR] desconto no Pix? hoje: mesmo valor
   },
-  depois: { mensalCentavos: 2990, aPartirDe: '2027-01-01' }, // âncora: R$ 29,90/mês
-  // Fornecedor (Decreto 7.962/2013). Enquanto faltar algo, o checkout REAL fica fechado.
+  planoDepois: {                           // a partir de 01/01/2027 para quem não reservou
+    parcelas: 12,
+    parcelaCentavos: 2990,                 // R$ 29,90/mês
+    totalCentavos: 35880,
+    pixCentavos: 35880,
+    aPartirDe: '2027-01-01',
+  },
+  // Fornecedor (Decreto 7.962/2013). Enquanto faltar algo, reserva e compra reais ficam fechadas.
   fornecedor: {
-    nome: '',        // [DECIDIR] nome completo ou razão social
-    documento: '',   // [DECIDIR] CPF ou CNPJ
-    endereco: '',    // [DECIDIR] endereço físico
+    nome: '',        // [A PREENCHER] nome completo ou razão social
+    documento: '',   // [A PREENCHER] CPF ou CNPJ
+    endereco: '',    // [A PREENCHER] endereço físico
   },
   descritorFatura: 'BIZUCONCURSEIRO',      // conferir o limite de caracteres no painel do Asaas
   termosVersao: '2026-12-26',
@@ -50,23 +63,27 @@ const reais = (c: number) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
 const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 const so = (s: unknown) => String(s ?? '').replace(/\D/g, '');
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const ms = (iso: string) => Date.parse(iso);
 
-export function arrependimentoAte(): string {
-  const base = Date.parse(VENDA.ACESSO_ANTECIPADO ? new Date().toISOString() : VENDA.acessoInicio);
-  // fim do 7º dia corrido após a liberação, no horário de Brasília (01/01 → 08/01 23:59:59)
+// Fim do 7º dia corrido após a liberação, no horário de Brasília (liberado em 01/01 → até 08/01 23:59:59).
+export function arrependimentoAte(liberacaoIso?: string | null): string {
+  const base = ms(liberacaoIso ?? VENDA.acessoInicio);
   const d = new Date(base - 3 * 3600e3); d.setUTCHours(23, 59, 59, 0); d.setUTCDate(d.getUTCDate() + VENDA.arrependimentoDias);
   return new Date(d.getTime() + 3 * 3600e3).toISOString();
 }
+// Liberação efetiva de um pedido pago: o que vier depois entre o início do acesso e o pagamento.
+const liberacaoDo = (p: any) => new Date(Math.max(ms(p.acesso_inicio ?? VENDA.acessoInicio), ms(p.pago_em ?? VENDA.acessoInicio))).toISOString();
 export function fornecedorCompleto() {
   const f = VENDA.fornecedor; return !!(f.nome && f.documento && f.endereco);
 }
 export function fase(agora: number): 'antes' | 'prelancamento' | 'depois' {
-  if (agora < Date.parse(VENDA.inicio)) return 'antes';
-  if (agora <= Date.parse(VENDA.fim)) return 'prelancamento';
+  if (agora < ms(VENDA.inicio)) return 'antes';
+  if (agora <= ms(VENDA.fim)) return 'prelancamento';
   return 'depois';
 }
+const cobrancaAberta = (agora: number) => agora >= ms(VENDA.cobrancaInicio);
 export function periodoAcesso(agora: number) {
-  const inicio = VENDA.ACESSO_ANTECIPADO ? new Date(agora).toISOString() : VENDA.acessoInicio;
+  const inicio = VENDA.ACESSO_ANTECIPADO || agora >= ms(VENDA.acessoInicio) ? new Date(agora).toISOString() : VENDA.acessoInicio;
   return { inicio, fim: VENDA.acessoFim };
 }
 export function cpfValido(c: string) {
@@ -82,6 +99,10 @@ export function modoPagamento(teste: boolean): 'asaas' | 'link' | 'simulado' | '
   if (env('ASAAS_API_KEY')) return 'asaas';
   if (env('LINK_PAGAMENTO')) return 'link';
   return 'indisponivel';
+}
+// Preço de um pedido: reserva do pré-lançamento (dentro do prazo) paga o preço garantido; os demais, o plano novo.
+function precoPara(garantido: boolean, agora: number) {
+  return garantido && agora <= ms(VENDA.reservaPagarAte) ? VENDA.plano : VENDA.planoDepois;
 }
 
 // ---------------- Asaas ----------------
@@ -109,6 +130,39 @@ export function classeAsaas(ev: string): string {
   return 'outro';
 }
 
+// Cria a cobrança de um pedido no meio de pagamento e devolve os campos para gravar no pedido.
+type Preco = { parcelas: number; parcelaCentavos: number; totalCentavos: number; pixCentavos: number };
+async function criarCobranca(ped: any, metodo: "pix" | "cartao", gateway: string, preco: Preco) {
+  const total = metodo === 'pix' ? preco.pixCentavos : preco.totalCentavos;
+  const upd: Record<string, unknown> = { metodo: gateway === 'link' ? 'link' : metodo, gateway, valor_centavos: total, parcelas: metodo === 'cartao' ? preco.parcelas : 1, status: 'pendente', pix_copia_cola: null, pix_qr_base64: null, pix_expira_em: null, invoice_url: null };
+  if (gateway === 'simulado') {
+    upd.gateway_ref = 'sim_' + ped.id;
+    if (metodo === 'pix') { upd.pix_copia_cola = 'PIX-SIMULADO-' + ped.id.slice(0, 8); upd.pix_expira_em = new Date(Date.now() + 86400e3).toISOString(); }
+  } else if (gateway === 'link') {
+    upd.invoice_url = env('LINK_PAGAMENTO');
+  } else if (gateway === 'asaas') {
+    let cli = ped.gateway_cliente;
+    if (!cli) { const c = await asaas('POST', '/customers', { name: ped.nome, cpfCnpj: ped.cpf, email: ped.email, mobilePhone: ped.telefone, externalReference: ped.user_id, notificationDisabled: true }); cli = c.id; }
+    upd.gateway_cliente = cli;
+    const base = { customer: cli, dueDate: hojeBR(1), description: VENDA.plano.nome, externalReference: ped.id };
+    const pg = metodo === 'pix'
+      ? await asaas('POST', '/payments', { ...base, billingType: 'PIX', value: total / 100 })
+      : await asaas('POST', '/payments', { ...base, billingType: 'CREDIT_CARD', installmentCount: preco.parcelas, installmentValue: preco.parcelaCentavos / 100 });
+    upd.gateway_ref = pg.id; upd.invoice_url = pg.invoiceUrl ?? null;
+    if (metodo === 'pix') {
+      const qr = await asaas('GET', `/payments/${pg.id}/pixQrCode`);
+      upd.pix_copia_cola = qr.payload; upd.pix_qr_base64 = qr.encodedImage;
+      upd.pix_expira_em = qr.expirationDate ? new Date(String(qr.expirationDate).replace(' ', 'T') + '-03:00').toISOString() : null;
+    }
+  }
+  return upd;
+}
+const respostaCobranca = (pedido: string, metodo: string, gateway: string, upd: any) => ({
+  ok: true, pedido, metodo, gateway, valor_centavos: upd.valor_centavos,
+  pix: upd.pix_copia_cola ? { copia_cola: upd.pix_copia_cola, qr_base64: upd.pix_qr_base64 ?? null, expira_em: upd.pix_expira_em ?? null } : null,
+  pagar_em: upd.invoice_url ?? null,
+});
+
 // ---------------- e-mails ----------------
 async function enviarEmail(db: any, para: string, assunto: string, modelo: string, html: string, pedido: string | null) {
   const key = env('RESEND_API_KEY');
@@ -133,44 +187,66 @@ const molde = (titulo: string, corpo: string) => `<!doctype html><html lang="pt-
 <p style="font-size:13px;color:#667085;margin-top:24px">Dúvidas: <a href="mailto:${VENDA.emails.suporte}">${VENDA.emails.suporte}</a> · Cobrança e reembolso: <a href="mailto:${VENDA.emails.financeiro}">${VENDA.emails.financeiro}</a><br>
 <a href="${VENDA.site}/termos.html">Termos de uso e privacidade</a></p></div>
 <p style="font-size:12px;color:#98a2b3;text-align:center">Bizu do Concurseiro X · este e-mail é automático; para responder, escreva para ${VENDA.emails.suporte}</p></div></body></html>`;
+const botao = (txt: string, href: string) => `<p><a href="${href}" style="display:inline-block;background:#0f8a5f;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px">${txt}</a></p>`;
+const nome1 = (p: any) => esc(String(p.nome).split(' ')[0]);
 
 function resumoCompra(p: any) {
-  const parc = p.metodo === 'cartao' ? `${VENDA.plano.parcelas}× de ${reais(VENDA.plano.parcelaCentavos)} no cartão (total ${reais(p.valor_centavos)})` : `${reais(p.valor_centavos)} à vista no Pix`;
+  const parc = p.metodo === 'cartao' ? `${p.parcelas}× de ${reais(Math.round(p.valor_centavos / p.parcelas))} no cartão (total ${reais(p.valor_centavos)})` : `${reais(p.valor_centavos)} à vista no Pix`;
   return `<p><strong>Plano:</strong> ${esc(VENDA.plano.nome)}<br><strong>Valor:</strong> ${parc}<br><strong>Pedido:</strong> ${esc(String(p.id).slice(0, 8).toUpperCase())}</p>`;
 }
+export async function emailReserva(db: any, p: any) {
+  const pr = VENDA.plano;
+  const corpo = `<p>Olá, ${nome1(p)}! Sua vaga no pré-lançamento está reservada.</p>
+<p><strong>Plano:</strong> ${esc(pr.nome)}<br><strong>Preço garantido:</strong> 12× de ${reais(pr.parcelaCentavos)} no cartão, sem juros (total ${reais(pr.totalCentavos)}), ou ${reais(pr.pixCentavos)} à vista no Pix.</p>
+<p><strong>Nada foi cobrado agora.</strong> A cobrança abre em <strong>${dataBR(VENDA.cobrancaInicio)}</strong>: entre no site com o seu e-mail e a senha que você criou e conclua o pagamento em Minha conta até <strong>${dataBR(VENDA.reservaPagarAte)}</strong> para manter esse preço. O acesso é liberado assim que o pagamento for confirmado e vale até ${dataBR(VENDA.acessoFim)}.</p>
+<p>Desistiu? É só não pagar, ou cancele a reserva em Minha conta.</p>${botao('Entrar no Bizu do Concurseiro X', VENDA.site + '/')}`;
+  return enviarEmail(db, p.email, 'Reserva confirmada — Bizu do Concurseiro X', 'reserva', molde('Reserva confirmada', corpo), p.id);
+}
+export async function emailCobrancaAberta(db: any, p: any) {
+  const pr = VENDA.plano;
+  const corpo = `<p>Olá, ${nome1(p)}! A cobrança do pré-lançamento abriu hoje.</p>
+<p>Conclua o pagamento pelo preço garantido — 12× de ${reais(pr.parcelaCentavos)} no cartão, sem juros (total ${reais(pr.totalCentavos)}), ou ${reais(pr.pixCentavos)} à vista no Pix — até <strong>${dataBR(VENDA.reservaPagarAte)}</strong>. Entre no site e vá em <strong>Minha conta → Minha compra</strong>.</p>
+<p>O acesso é liberado assim que o pagamento for confirmado.</p>${botao('Concluir o pagamento', VENDA.site + '/venda.html')}`;
+  return enviarEmail(db, p.email, 'Sua reserva: a cobrança abriu — Bizu do Concurseiro X', 'cobranca_aberta', molde('A cobrança abriu', corpo), p.id);
+}
 export async function emailCompra(db: any, p: any) {
-  const lib = VENDA.ACESSO_ANTECIPADO ? 'Seu acesso já está liberado.' : `Seu acesso será liberado em <strong>${dataBR(VENDA.acessoInicio)}</strong>, com o mesmo e-mail e senha do cadastro.`;
-  const corpo = `<p>Olá, ${esc(String(p.nome).split(' ')[0])}! Recebemos o seu pagamento.</p>${resumoCompra(p)}<p>${lib} O acesso vale até <strong>${dataBR(VENDA.acessoFim)}</strong>.</p>
-<p><strong>Direito de arrependimento:</strong> você pode desistir em até 7 dias corridos da liberação do acesso, ou seja, até <strong>${dataBR(arrependimentoAte())}</strong>, sem justificar. Escreva para <a href="mailto:${VENDA.emails.financeiro}">${VENDA.emails.financeiro}</a> ou use “Desistir da compra” em Minha conta. Devolvemos integralmente o valor pago.</p>
-<p><a href="${VENDA.site}/" style="display:inline-block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px">Entrar no Bizu do Concurseiro X</a></p>`;
+  const lib = liberacaoDo(p), ja = ms(lib) <= Date.now() + 60e3;
+  const corpo = `<p>Olá, ${nome1(p)}! Recebemos o seu pagamento.</p>${resumoCompra(p)}
+<p>${ja ? 'Seu acesso já está liberado' : `Seu acesso será liberado em <strong>${dataBR(lib)}</strong>`}, com o mesmo e-mail e senha do cadastro, e vale até <strong>${dataBR(p.acesso_fim ?? VENDA.acessoFim)}</strong>.</p>
+<p><strong>Direito de arrependimento:</strong> você pode desistir em até 7 dias corridos da liberação do acesso, ou seja, até <strong>${dataBR(arrependimentoAte(lib))}</strong>, sem justificar. Escreva para <a href="mailto:${VENDA.emails.financeiro}">${VENDA.emails.financeiro}</a> ou use “Desistir da compra” em Minha conta. Devolvemos integralmente o valor pago.</p>
+${botao('Entrar no Bizu do Concurseiro X', VENDA.site + '/')}`;
   return enviarEmail(db, p.email, 'Compra confirmada — Bizu do Concurseiro X', 'compra', molde('Compra confirmada', corpo), p.id);
 }
 export async function emailLiberacao(db: any, p: any) {
-  const corpo = `<p>Olá, ${esc(String(p.nome).split(' ')[0])}! Seu acesso ao Bizu do Concurseiro X está liberado a partir de hoje.</p>
-<p>Entre com o e-mail <strong>${esc(p.email)}</strong> e a senha que você criou na compra. Esqueceu? Use “Esqueci minha senha” na tela de entrada.</p>
-<p>O acesso vale até <strong>${dataBR(p.acesso_fim ?? VENDA.acessoFim)}</strong>. Lembrete: o prazo para desistir com reembolso integral vai até <strong>${dataBR(arrependimentoAte())}</strong>.</p>
-<p><a href="${VENDA.site}/" style="display:inline-block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px">Começar a estudar</a></p>`;
+  const corpo = `<p>Olá, ${nome1(p)}! Seu acesso ao Bizu do Concurseiro X está liberado a partir de hoje.</p>
+<p>Entre com o e-mail <strong>${esc(p.email)}</strong> e a senha que você criou. Esqueceu? Use “Esqueci minha senha” na tela de entrada.</p>
+<p>O acesso vale até <strong>${dataBR(p.acesso_fim ?? VENDA.acessoFim)}</strong>. Lembrete: o prazo para desistir com reembolso integral vai até <strong>${dataBR(arrependimentoAte(liberacaoDo(p)))}</strong>.</p>
+${botao('Começar a estudar', VENDA.site + '/')}`;
   return enviarEmail(db, p.email, 'Seu acesso está liberado — Bizu do Concurseiro X', 'liberacao', molde('Bem-vindo(a)! Seu acesso está liberado', corpo), p.id);
 }
 export async function emailReembolso(db: any, p: any) {
   const meio = p.metodo === 'pix' ? 'No Pix, a devolução é feita pelo mesmo meio, para a conta que pagou.' : 'No cartão, o estorno total é feito pela administradora e aparece na fatura conforme o fechamento do seu cartão.';
-  const corpo = `<p>Olá, ${esc(String(p.nome).split(' ')[0])}. Confirmamos o cancelamento da sua compra.</p>${resumoCompra(p)}
+  const corpo = `<p>Olá, ${nome1(p)}. Confirmamos o cancelamento da sua compra.</p>${resumoCompra(p)}
 <p><strong>Protocolo:</strong> ${esc(p.protocolo ?? '—')}<br>Valor devolvido: <strong>${reais(p.valor_centavos)}</strong>, integral, sem multa e sem desconto de taxas. ${meio}</p>
 <p>O acesso à plataforma foi encerrado.</p>`;
   return enviarEmail(db, p.email, 'Cancelamento confirmado — Bizu do Concurseiro X', 'reembolso', molde('Cancelamento confirmado', corpo), p.id);
 }
 
 // ---------------- processamento de evento (webhook, simulação e ações manuais) ----------------
-export async function processarEvento(db: any, gateway: string, eventoId: string, tipo: string, classe: string, pedidoId: string | null, payload: unknown) {
-  const per = periodoAcesso(Date.now());
+export async function processarEvento(db: any, gateway: string, eventoId: string, tipo: string, classe: string, pedidoId: string | null, payload: unknown, agora = Date.now()) {
+  const per = periodoAcesso(agora);
   const { data, error } = await db.rpc('cx_venda_processar_evento', {
     p_gateway: gateway, p_evento_id: eventoId, p_tipo: tipo, p_classe: classe, p_pedido: pedidoId,
-    p_payload: payload ?? null, p_inicio: per.inicio, p_fim: per.fim, p_plano_nome: 'Pré-lançamento anual',
+    p_payload: payload ?? null, p_inicio: per.inicio, p_fim: per.fim, p_plano_nome: 'Anual PM SP + GCM SP',
   });
   if (error) throw new Error('processar evento: ' + error.message);
   if (data?.novo_pago || data?.revogado) {
     const { data: p } = await db.from('cx_vendas_pedidos').select('*').eq('id', pedidoId).maybeSingle();
-    if (p && data.novo_pago) await emailCompra(db, p);
+    if (p && data.novo_pago) {
+      await emailCompra(db, p);
+      // pago já com o acesso começando: a compra já serve de boas-vindas (o agendador não repete)
+      if (ms(liberacaoDo(p)) <= Date.now() + 60e3) await db.from('cx_vendas_pedidos').update({ liberacao_email_em: new Date().toISOString() }).eq('id', p.id).is('liberacao_email_em', null);
+    }
     if (p && data.revogado) {
       if (!p.protocolo) { p.protocolo = protocolo(); await db.from('cx_vendas_pedidos').update({ protocolo: p.protocolo }).eq('id', p.id); }
       await emailReembolso(db, p);
@@ -206,26 +282,31 @@ type Ctx = {
   anon: () => any; setSession: (s: any) => void;
 };
 const agoraDe = (c: Ctx) => {
-  // No ambiente de teste dá para simular o relógio (?agora=ISO) para testar contagem e virada de preço.
+  // No ambiente de teste dá para simular o relógio (?agora=ISO) para testar contagem, virada e cobrança.
   const a = c.teste ? Date.parse(c.q.get('agora') ?? c.req.headers.get('x-relogio') ?? '') : NaN;
   return Number.isFinite(a) ? a : Date.now();
 };
 
 export function ofertaPublica(agora: number, teste: boolean) {
-  const f = fase(agora), pag = modoPagamento(teste);
+  const f = fase(agora), pag = modoPagamento(teste), forn = teste || fornecedorCompleto();
   return {
     fase: f, agora: new Date(agora).toISOString(), teste,
+    modo: f === 'prelancamento' ? 'reserva' : 'pagamento',
     comeca_em: VENDA.inicio, termina_em: VENDA.fim,
-    plano: { ...VENDA.plano }, depois: VENDA.depois,
-    acesso_antecipado: VENDA.ACESSO_ANTECIPADO, acesso_inicio: VENDA.ACESSO_ANTECIPADO ? null : VENDA.acessoInicio, acesso_fim: VENDA.acessoFim,
-    arrependimento_ate: arrependimentoAte(),
+    cobranca_inicio: VENDA.cobrancaInicio, cobranca_aberta: cobrancaAberta(agora), reserva_pagar_ate: VENDA.reservaPagarAte,
+    plano: { ...VENDA.plano }, plano_depois: { ...VENDA.planoDepois },
+    acesso_antecipado: VENDA.ACESSO_ANTECIPADO, acesso_inicio: VENDA.acessoInicio, acesso_fim: VENDA.acessoFim,
+    arrependimento_ate: arrependimentoAte(), arrependimento_dias: VENDA.arrependimentoDias,
     fornecedor: VENDA.fornecedor, fornecedor_completo: fornecedorCompleto(),
-    // checkout só abre com fornecedor identificado e pagamento funcionando (no teste, sempre aberto)
-    pagamento: pag, checkout_aberto: f === 'prelancamento' && pag !== 'indisponivel' && (teste || fornecedorCompleto()),
+    pagamento: pag,
+    // reserva: só precisa do fornecedor identificado; compra: também do meio de pagamento funcionando
+    checkout_aberto: f === 'prelancamento' ? forn : f === 'depois' && cobrancaAberta(agora) && pag !== 'indisponivel' && forn,
     emails: { suporte: VENDA.emails.suporte, financeiro: VENDA.emails.financeiro, privacidade: VENDA.emails.privacidade },
     termos_versao: VENDA.termosVersao,
   };
 }
+
+const ipDe = (req: Request) => (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || null;
 
 // Rotas públicas (sem sessão). Devolve null se a rota não for de venda.
 export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
@@ -234,22 +315,23 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
 
   if (path === '/public/venda/oferta' && req.method === 'GET') return json(ofertaPublica(agoraDe(c), c.teste));
 
+  // Reserva (26–31/12) ou compra (a partir de 01/01/2027): cria/usa a conta e registra o pedido.
   if (path === '/public/venda/checkout' && req.method === 'POST') {
     const agora = agoraDe(c), of = ofertaPublica(agora, c.teste);
     if (of.fase === 'antes') return fail('O pré-lançamento começa em 26/12/2026.', 409);
-    if (of.fase === 'depois') return fail('O pré-lançamento terminou em 31/12/2026, às 23h59. Entre na lista de espera para as próximas condições.', 409);
-    if (!of.checkout_aberto) return fail('As compras ainda não estão abertas. Entre na lista de espera e avisamos você.', 409);
+    if (!of.checkout_aberto) return fail(of.fase === 'depois' && !of.cobranca_aberta ? 'A cobrança abre em 01/01/2027.' : 'As compras ainda não estão abertas. Entre na lista de espera e avisamos você.', 409);
+    const reserva = of.modo === 'reserva';
     const nome = String(body.nome ?? '').trim().replace(/\s+/g, ' ').slice(0, 120);
     const email = String(body.email ?? '').trim().toLowerCase();
     const cpf = so(body.cpf), tel = so(body.telefone), senha = String(body.senha ?? '');
-    const metodo = body.metodo === 'cartao' ? 'cartao' : 'pix';
+    const metodo: 'pix' | 'cartao' = body.metodo === 'cartao' ? 'cartao' : 'pix';
     if (nome.split(' ').length < 2) return fail('Informe o nome completo.');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('E-mail inválido.');
     if (!cpfValido(cpf)) return fail('CPF inválido.');
     if (tel.length < 10 || tel.length > 11) return fail('Telefone inválido (com DDD).');
-    if (body.aceite !== true) return fail('Para comprar, aceite os Termos de uso e a Política de privacidade.');
+    if (body.aceite !== true) return fail(`Para ${reserva ? 'reservar' : 'comprar'}, aceite os Termos de uso e a Política de privacidade.`);
     if (c.teste && !/@bizudoconcurseirox\.com\.br$/.test(email)) return fail('Ambiente de teste: use um e-mail @bizudoconcurseirox.com.br.');
-    const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || null;
+    const ip = ipDe(req);
     if (ip) {
       const { count } = await db.from('cx_vendas_pedidos').select('id', { count: 'exact', head: true }).eq('ip', ip).gte('criado_em', new Date(Date.now() - 3600e3).toISOString());
       if ((count ?? 0) >= 8) return fail('Muitas tentativas a partir desta conexão. Tente de novo em uma hora.', 429);
@@ -265,47 +347,29 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
     const { data: lg, error: le } = await c.anon().auth.signInWithPassword({ email, password: senha });
     if (le || !lg?.session) return fail(uid ? 'Conta criada, mas não foi possível entrar. Tente de novo.' : 'Este e-mail já tem conta no Bizu do Concurseiro X. Use a senha dessa conta (ou recupere em “Esqueci minha senha”).', uid ? 500 : 409);
     uid = lg.user.id; c.setSession(lg.session);
-    // Já comprou? não deixa pagar duas vezes.
-    const { data: ja } = await db.from('cx_vendas_pedidos').select('id,status').eq('user_id', uid).in('status', ['pago', 'reembolso_solicitado']).limit(1);
-    if (ja?.length) return fail('Esta conta já tem o plano do pré-lançamento. Veja em Minha conta.', 409);
+    // Já reservou ou já comprou? não duplica (quem reservou conclui o pagamento em Minha conta).
+    const { data: ja } = await db.from('cx_vendas_pedidos').select('id,status').eq('user_id', uid).in('status', ['reservado', 'pendente', 'pago', 'reembolso_solicitado']).limit(1);
+    if (ja?.length) return fail(ja[0].status === 'pago' || ja[0].status === 'reembolso_solicitado' ? 'Esta conta já tem o plano anual. Veja em Minha conta.' : 'Esta conta já tem uma reserva ou um pagamento em aberto. Conclua em Minha conta.', 409);
 
-    const total = metodo === 'pix' ? VENDA.plano.pixCentavos : VENDA.plano.totalCentavos;
-    const gateway = of.pagamento as string;
-    const { data: ped, error: pe } = await db.from('cx_vendas_pedidos').insert({
-      user_id: uid, nome, email, cpf, telefone: tel, plano: VENDA.plano.id, valor_centavos: total,
-      parcelas: metodo === 'cartao' ? VENDA.plano.parcelas : 1, metodo: gateway === 'link' ? 'link' : metodo, gateway, teste: c.teste,
-      aceite_termos_em: new Date().toISOString(), aceite_versao: VENDA.termosVersao, ip, user_agent: (req.headers.get('user-agent') ?? '').slice(0, 300),
-      historico: [{ evento: 'criado', em: new Date().toISOString(), metodo }],
-    }).select('*').single();
+    const comum = { user_id: uid, nome, email, cpf, telefone: tel, plano: VENDA.plano.id, teste: c.teste, aceite_termos_em: new Date().toISOString(), aceite_versao: VENDA.termosVersao, ip, user_agent: (req.headers.get('user-agent') ?? '').slice(0, 300) };
+    if (reserva) {
+      const { data: ped, error: pe } = await db.from('cx_vendas_pedidos').insert({ ...comum, status: 'reservado', gateway: 'reserva', metodo: 'pix', valor_centavos: VENDA.plano.totalCentavos, parcelas: 1, preco_garantido: true, reservado_em: new Date().toISOString(), historico: [{ evento: 'reserva', em: new Date().toISOString() }] }).select('*').single();
+      if (pe) return fail('Não foi possível registrar a reserva: ' + pe.message, 500);
+      await emailReserva(db, ped);
+      return json({ ok: true, reserva: true, pedido: ped.id, cobranca_inicio: VENDA.cobrancaInicio, pagar_ate: VENDA.reservaPagarAte });
+    }
+    const preco = precoPara(false, agora), gateway = of.pagamento as string;
+    const { data: ped, error: pe } = await db.from('cx_vendas_pedidos').insert({ ...comum, status: 'pendente', gateway, metodo: gateway === 'link' ? 'link' : metodo, valor_centavos: metodo === 'pix' ? preco.pixCentavos : preco.totalCentavos, parcelas: metodo === 'cartao' ? preco.parcelas : 1, historico: [{ evento: 'criado', em: new Date().toISOString(), metodo }] }).select('*').single();
     if (pe) return fail('Não foi possível registrar o pedido: ' + pe.message, 500);
-
-    const upd: Record<string, unknown> = {};
     try {
-      if (gateway === 'simulado') {
-        upd.gateway_ref = 'sim_' + ped.id; upd.invoice_url = null;
-        if (metodo === 'pix') { upd.pix_copia_cola = 'PIX-SIMULADO-' + ped.id.slice(0, 8); upd.pix_expira_em = new Date(Date.now() + 86400e3).toISOString(); }
-      } else if (gateway === 'link') {
-        upd.invoice_url = env('LINK_PAGAMENTO');
-      } else if (gateway === 'asaas') {
-        const cli = await asaas('POST', '/customers', { name: nome, cpfCnpj: cpf, email, mobilePhone: tel, externalReference: uid, notificationDisabled: true });
-        upd.gateway_cliente = cli.id;
-        const base = { customer: cli.id, dueDate: hojeBR(1), description: VENDA.plano.nome, externalReference: ped.id };
-        const pg = metodo === 'pix'
-          ? await asaas('POST', '/payments', { ...base, billingType: 'PIX', value: total / 100 })
-          : await asaas('POST', '/payments', { ...base, billingType: 'CREDIT_CARD', installmentCount: VENDA.plano.parcelas, installmentValue: VENDA.plano.parcelaCentavos / 100 });
-        upd.gateway_ref = pg.id; upd.invoice_url = pg.invoiceUrl ?? null;
-        if (metodo === 'pix') {
-          const qr = await asaas('GET', `/payments/${pg.id}/pixQrCode`);
-          upd.pix_copia_cola = qr.payload; upd.pix_qr_base64 = qr.encodedImage; upd.pix_expira_em = qr.expirationDate ? new Date(String(qr.expirationDate).replace(' ', 'T') + '-03:00').toISOString() : null;
-        }
-      }
+      const upd = await criarCobranca(ped, metodo, gateway, preco);
+      await db.from('cx_vendas_pedidos').update(upd).eq('id', ped.id);
+      return json(respostaCobranca(ped.id, metodo, gateway, upd));
     } catch (e) {
       await db.from('cx_vendas_pedidos').update({ status: 'recusado', historico: [...ped.historico, { evento: 'erro_gateway', em: new Date().toISOString(), erro: String((e as Error).message).slice(0, 300) }] }).eq('id', ped.id);
       console.error('checkout gateway', e);
       return fail('O meio de pagamento não respondeu. Nada foi cobrado. Tente de novo em alguns minutos.', 502);
     }
-    await db.from('cx_vendas_pedidos').update(upd).eq('id', ped.id);
-    return json({ ok: true, pedido: ped.id, metodo, gateway, pix: upd.pix_copia_cola ? { copia_cola: upd.pix_copia_cola, qr_base64: upd.pix_qr_base64 ?? null, expira_em: upd.pix_expira_em ?? null } : null, pagar_em: upd.invoice_url ?? null, valor_centavos: total });
   }
 
   // Webhook do Asaas: valida o token, registra todo evento, processa uma vez só.
@@ -322,17 +386,24 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
     catch (e) { console.error('webhook', e); return fail('erro ao processar', 500); } // 500 = o Asaas reenvia depois
   }
 
-  // Liberação de 01/01: manda o e-mail de boas-vindas uma vez para cada compra paga cujo acesso já começou.
-  // Idempotente e sem dados na resposta: pode ser chamada pelo agendador quantas vezes for preciso.
+  // Agendador (idempotente, sem dados na resposta; pode rodar quantas vezes for preciso):
+  //  • em 01/01: avisa uma vez cada reserva de que a cobrança abriu;
+  //  • quando o acesso começa: boas-vindas uma vez para cada compra paga.
   if (path === '/public/venda/cron/liberacao' && (req.method === 'POST' || req.method === 'GET')) {
-    const agora = c.teste ? agoraDe(c) : Date.now();
-    const { data: ps } = await db.from('cx_vendas_pedidos').select('*').eq('status', 'pago').is('liberacao_email_em', null).lte('acesso_inicio', new Date(agora).toISOString()).eq('teste', c.teste).limit(200);
-    let n = 0;
-    for (const p of ps ?? []) {
-      const { data: marcado } = await db.from('cx_vendas_pedidos').update({ liberacao_email_em: new Date().toISOString() }).eq('id', p.id).is('liberacao_email_em', null).select('id');
-      if (marcado?.length) { await emailLiberacao(db, p); n++; }
+    const agora = c.teste ? agoraDe(c) : Date.now(); let avisos = 0, enviados = 0;
+    if (cobrancaAberta(agora)) {
+      const { data: rs } = await db.from('cx_vendas_pedidos').select('*').eq('status', 'reservado').is('aviso_cobranca_em', null).eq('teste', c.teste).limit(500);
+      for (const p of rs ?? []) {
+        const { data: m } = await db.from('cx_vendas_pedidos').update({ aviso_cobranca_em: new Date().toISOString() }).eq('id', p.id).is('aviso_cobranca_em', null).select('id');
+        if (m?.length) { await emailCobrancaAberta(db, p); avisos++; }
+      }
     }
-    return json({ ok: true, enviados: n });
+    const { data: ps } = await db.from('cx_vendas_pedidos').select('*').eq('status', 'pago').is('liberacao_email_em', null).lte('acesso_inicio', new Date(agora).toISOString()).eq('teste', c.teste).limit(200);
+    for (const p of ps ?? []) {
+      const { data: m } = await db.from('cx_vendas_pedidos').update({ liberacao_email_em: new Date().toISOString() }).eq('id', p.id).is('liberacao_email_em', null).select('id');
+      if (m?.length) { await emailLiberacao(db, p); enviados++; }
+    }
+    return json({ ok: true, avisos_cobranca: avisos, enviados });
   }
   return fail('Rota não encontrada', 404);
 }
@@ -341,14 +412,47 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
 export async function rotasAlunoVenda(c: Ctx & { uid: string; admin: boolean }): Promise<Response | null> {
   const { path, req, body, db, json, fail, uid } = c;
   if (path === '/venda/minhas-compras' && req.method === 'GET') {
-    const { data } = await db.from('cx_vendas_pedidos').select('id,plano,valor_centavos,parcelas,metodo,status,criado_em,pago_em,acesso_inicio,acesso_fim,protocolo,reembolso_solicitado_em,reembolsado_em,pix_copia_cola,pix_qr_base64,pix_expira_em,invoice_url').eq('user_id', uid).order('criado_em', { ascending: false }).limit(10);
-    return json({ compras: data ?? [], arrependimento_ate: arrependimentoAte(), plano_nome: VENDA.plano.nome, emails: VENDA.emails });
+    const agora = agoraDe(c);
+    const { data } = await db.from('cx_vendas_pedidos').select('id,plano,valor_centavos,parcelas,metodo,status,criado_em,reservado_em,pago_em,acesso_inicio,acesso_fim,protocolo,reembolso_solicitado_em,reembolsado_em,pix_copia_cola,pix_qr_base64,pix_expira_em,invoice_url,preco_garantido').eq('user_id', uid).order('criado_em', { ascending: false }).limit(10);
+    const compras = (data ?? []).map((p: any) => {
+      const preco = precoPara(!!p.preco_garantido, agora);
+      return { ...p, arrependimento_ate: p.pago_em ? arrependimentoAte(liberacaoDo(p)) : null, preco_atual: preco, pode_pagar: ['reservado', 'pendente', 'recusado', 'expirado'].includes(p.status) && cobrancaAberta(agora) };
+    });
+    return json({ compras, plano_nome: VENDA.plano.nome, emails: VENDA.emails, cobranca_inicio: VENDA.cobrancaInicio, cobranca_aberta: cobrancaAberta(agora), reserva_pagar_ate: VENDA.reservaPagarAte, agora: new Date(agora).toISOString() });
+  }
+  // Pagar (a partir de 01/01/2027): reserva → preço garantido até o prazo; depois, valor novo. Também refaz um Pix vencido.
+  if (path === '/venda/pagar' && req.method === 'POST') {
+    const agora = agoraDe(c);
+    if (!cobrancaAberta(agora)) return fail(`A cobrança abre em ${dataBR(VENDA.cobrancaInicio)}. Sua reserva está garantida.`, 409);
+    const gateway = modoPagamento(c.teste);
+    if (gateway === 'indisponivel') return fail('O pagamento ainda não está disponível. Tente de novo em instantes.', 503);
+    const { data: p } = await db.from('cx_vendas_pedidos').select('*').eq('user_id', uid).in('status', ['reservado', 'pendente', 'recusado', 'expirado']).order('criado_em', { ascending: false }).limit(1).maybeSingle();
+    if (!p) return fail('Não há reserva ou pagamento em aberto nesta conta.', 404);
+    const metodo: 'pix' | 'cartao' = body.metodo === 'cartao' ? 'cartao' : 'pix';
+    const preco = precoPara(!!p.preco_garantido, agora);
+    try {
+      const upd = await criarCobranca(p, metodo, gateway, preco);
+      upd.historico = [...(p.historico ?? []), { evento: 'cobranca_criada', em: new Date().toISOString(), metodo, valor: upd.valor_centavos }];
+      await db.from('cx_vendas_pedidos').update(upd).eq('id', p.id);
+      return json(respostaCobranca(p.id, metodo, gateway, upd));
+    } catch (e) {
+      console.error('pagar', e);
+      return fail('O meio de pagamento não respondeu. Nada foi cobrado. Tente de novo em alguns minutos.', 502);
+    }
+  }
+  // Cancelar a reserva (antes de pagar): sem cobrança, nada a devolver.
+  if (path === '/venda/cancelar-reserva' && req.method === 'POST') {
+    const { data: p } = await db.from('cx_vendas_pedidos').select('id,historico').eq('user_id', uid).eq('status', 'reservado').limit(1).maybeSingle();
+    if (!p) return fail('Não há reserva para cancelar.', 404);
+    await db.from('cx_vendas_pedidos').update({ status: 'cancelado', historico: [...(p.historico ?? []), { evento: 'reserva_cancelada', em: new Date().toISOString() }] }).eq('id', p.id);
+    return json({ ok: true, mensagem: 'Reserva cancelada. Nada foi cobrado.' });
   }
   // Arrependimento (art. 49 do CDC): até 7 dias corridos da liberação. Cancela o acesso e devolve tudo.
   if (path === '/venda/arrependimento' && req.method === 'POST') {
     const { data: p } = await db.from('cx_vendas_pedidos').select('*').eq('user_id', uid).in('status', ['pago', 'reembolso_solicitado']).order('criado_em', { ascending: false }).limit(1).maybeSingle();
     if (!p) return fail('Não há compra paga para cancelar.');
-    if (Date.now() > Date.parse(arrependimentoAte())) return fail(`O prazo de arrependimento terminou em ${dataBR(arrependimentoAte())}. Para outros pedidos, escreva para ${VENDA.emails.financeiro}.`, 409);
+    const ate = arrependimentoAte(liberacaoDo(p));
+    if (Date.now() > ms(ate)) return fail(`O prazo de arrependimento terminou em ${dataBR(ate)}. Para outros pedidos, escreva para ${VENDA.emails.financeiro}.`, 409);
     const prot = p.protocolo ?? protocolo();
     await db.from('cx_vendas_pedidos').update({ status: 'reembolso_solicitado', protocolo: prot, reembolso_solicitado_em: new Date().toISOString(), historico: [...(p.historico ?? []), { evento: 'arrependimento_solicitado', em: new Date().toISOString(), motivo: String(body.motivo ?? '').slice(0, 300) || null }] }).eq('id', p.id);
     try {
@@ -366,19 +470,19 @@ export async function rotasAlunoVenda(c: Ctx & { uid: string; admin: boolean }):
     if (!c.teste || !c.admin) return fail('Rota não encontrada', 404);
     const classe = String(body.classe ?? ''), ev = String(body.evento_id ?? ('sim-' + crypto.randomUUID()));
     if (!['pago', 'recusado', 'expirado', 'reembolsado', 'contestado'].includes(classe)) return fail('classe inválida');
-    const r = await processarEvento(db, 'simulado', ev, 'SIMULADO_' + classe.toUpperCase(), classe, body.pedido_id ?? null, { simulado: true });
+    const r = await processarEvento(db, 'simulado', ev, 'SIMULADO_' + classe.toUpperCase(), classe, body.pedido_id ?? null, { simulado: true }, agoraDe(c));
     return json({ ok: true, ...r });
   }
   // Central: vendas
   if (path === '/admin/vendas' && req.method === 'GET') {
     if (!c.admin) return fail('Acesso restrito à administração', 403);
     const [{ data: ps }, { data: evs }, { data: ems }] = await Promise.all([
-      db.from('cx_vendas_pedidos').select('id,nome,email,metodo,gateway,status,valor_centavos,parcelas,criado_em,pago_em,protocolo,teste').eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
+      db.from('cx_vendas_pedidos').select('id,nome,email,metodo,gateway,status,valor_centavos,parcelas,criado_em,pago_em,protocolo,teste,preco_garantido').eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
       db.from('cx_vendas_eventos').select('id,gateway,evento_id,tipo,classe,pedido_id,recebido_em,resultado').order('id', { ascending: false }).limit(50),
       db.from('cx_emails_log').select('id,para,assunto,modelo,status,criado_em').order('id', { ascending: false }).limit(50),
     ]);
     const pagos = (ps ?? []).filter((p: any) => p.status === 'pago');
-    return json({ pedidos: ps ?? [], eventos: evs ?? [], emails: ems ?? [], resumo: { pedidos: ps?.length ?? 0, pagos: pagos.length, receita_centavos: pagos.reduce((s: number, p: any) => s + p.valor_centavos, 0) }, oferta: ofertaPublica(agoraDe(c), c.teste) });
+    return json({ pedidos: ps ?? [], eventos: evs ?? [], emails: ems ?? [], resumo: { pedidos: ps?.length ?? 0, reservas: (ps ?? []).filter((p: any) => p.status === 'reservado').length, pagos: pagos.length, receita_centavos: pagos.reduce((s: number, p: any) => s + p.valor_centavos, 0) }, oferta: ofertaPublica(agoraDe(c), c.teste) });
   }
   if (path === '/admin/vendas/acao' && req.method === 'POST') {
     if (!c.admin) return fail('Acesso restrito à administração', 403);
