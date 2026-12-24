@@ -852,8 +852,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     if (path.startsWith('/public/degustacao')) {
       const c = q.get('curso') ?? body.curso_id ?? 'pm-sp-soldado';
       if (!(await cursoValido(c))) return fail('Curso inválido');
-      let vis = readCookie(req, 'cx_vis');
-      if (!vis || !/^[a-f0-9]{32}$/.test(vis)) { vis = crypto.randomUUID().replace(/-/g, ''); setCookie(ck, 'cx_vis', vis, 60 * 60 * 24 * 365); }
+      let vis = readCookie(req, 'cx_vis'); let visNovo = false;
+      if (!vis || !/^[a-f0-9]{32}$/.test(vis)) { vis = crypto.randomUUID().replace(/-/g, ''); visNovo = true; setCookie(ck, 'cx_vis', vis, 60 * 60 * 24 * 365); }
       const dia = hojeISO();
       const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'sem-ip';
       const ipHash = (await sha1('cx-deg|' + dia + '|' + ip)).slice(0, 24); // muda todo dia; o IP não é guardado
@@ -872,6 +872,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       }
       if (path === '/public/degustacao/responder' && req.method === 'POST') {
         if (!uuidOk(body.questao_id) || !ids.includes(body.questao_id)) return fail('Esta questão não faz parte da degustação de hoje.');
+        // só responde quem abriu a questão neste navegador (o cookie vem da abertura): responder "direto", sem cookie, não ganha outra
+        if (visNovo) return fail('Abra a questão do dia nesta página para responder (o navegador precisa aceitar cookies).', 400);
         const ja = doCurso.find((f: any) => f.questao_id === body.questao_id);
         if (!ja && restam <= 0) return fail('Você já respondeu a questão grátis de hoje. Volte amanhã — ou garanta o plano anual para ter acesso completo.', 429);
         const { data: qt } = await db.from('cx_questoes').select('id,gabarito,comentario').eq('id', body.questao_id).eq('publicado', true).maybeSingle();
