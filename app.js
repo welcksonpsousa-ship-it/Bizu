@@ -686,6 +686,7 @@ async function renderMaterial(tipo) {
           if (d.dataset.ok) return; d.dataset.ok = '1';
           d.querySelector('.mat-corpo').innerHTML = (tipo === 'aula' ? `<div class="vid-box" data-ass="${m.assunto_id}" data-mat="${m.id}"></div>` : '') + corpoMaterial(m);
           const vb = d.querySelector('.vid-box'); if (vb) carregarVideos(vb);
+          const av = d.querySelector('[data-apvid]'); if (av) videosDaApostila(av);
         };
         if (d.open) enche(); d.addEventListener('toggle', () => { if (d.open) enche(); });
       }, 'itens');
@@ -826,7 +827,7 @@ function corpoMaterial(m) {
   if (m.tipo === 'mapa_mental') return `<p class="small" style="margin:0 0 8px"><strong>${esc(c.no_central || m.titulo)}</strong></p><ul class="mapa-ul">${(c.ramos || []).map((r) => `<li><strong>${esc(r.label)}</strong>${(r.filhos || []).length ? `<ul class="mapa-ul">${r.filhos.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`;
   if (m.tipo === 'lei_seca') return `${c.lei ? `<div class="badge">${esc(c.lei)}${c.artigo ? ' · ' + esc(c.artigo) : ''}</div>` : ''}<div class="scrl mt1">${esc(c.texto || '')}</div>${c.observacao ? `<p class="muted small mt1">${esc(c.observacao)}</p>` : ''}${fonte}`;
   if (m.tipo === 'jurisprudencia') return `<div class="juris-trib">${esc([c.tribunal, c.referencia].filter(Boolean).join(' · '))}</div><div class="juris-tese">${esc(c.enunciado || '')}</div>${fonte}`;
-  if (m.tipo === 'pdf' && m.url) return `<div class="pdf-card"><div class="pdf-meta">${textoFmt(c.texto)}<div class="muted small">${c.versao ? 'Versão ' + esc(c.versao) + ' · ' : ''}${c.atualizado_em ? 'atualizada em ' + esc(new Date(c.atualizado_em + 'T12:00:00').toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })) : ''}${c.paginas ? ' · ' + esc(c.paginas) + ' páginas' : ''}${c.tamanho_kb ? ' · ' + esc(c.tamanho_kb) + ' KB' : ''}</div></div><div class="flex gap2 wrap">${/^\/apostilas\/[\w.-]+\.pdf$/.test(m.url) ? `<button type="button" class="btn-blue btn-sm" data-ler="${esc(m.url)}" data-ler-tit="${esc(m.titulo || '')}">Ler no site</button>` : ''}<a class="btn-ghost btn-sm" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir PDF</a><a class="btn-ghost btn-sm" href="${esc(m.url)}" download>Baixar</a></div></div>` + fonte;
+  if (m.tipo === 'pdf' && m.url) return `<div class="pdf-card"><div class="pdf-meta">${textoFmt(c.texto)}<div class="muted small">${c.versao ? 'Versão ' + esc(c.versao) + ' · ' : ''}PDF gerado na hora, com as questões e os vídeos atualizados do assunto.</div></div><div class="flex gap2 wrap">${/^\/apostilas\/[\w.-]+\.pdf$/.test(m.url) ? `<button type="button" class="btn-blue btn-sm" data-ler="${esc(m.url)}" data-ler-tit="${esc(m.titulo || '')}" data-ler-ass="${esc(m.assunto_id)}">Ler no site</button>` : ''}<button type="button" class="btn-ghost btn-sm" data-pdf-abrir="${esc(m.assunto_id)}">Abrir PDF</button><button type="button" class="btn-ghost btn-sm" data-pdf-baixar="${esc(m.assunto_id)}">Baixar PDF</button></div><div class="ap-videos" data-apvid="${esc(m.assunto_id)}"></div></div>` + fonte;
   return textoFmt(c.texto) + (m.url ? `<p class="mt1"><a class="btn-blue btn-sm" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir</a></p>` : '') + fonte;
 }
 
@@ -2183,7 +2184,7 @@ function leitorLinks(raiz) {
 }
 const leitorChave = (u) => 'cx-leitor:' + u;
 function leitorSalvar() { try { const c = $('leitorCorpo'); if (LEITOR.url && c) localStorage.setItem(leitorChave(LEITOR.url), String(c.scrollTop)); } catch (e) {} }
-async function abrirLeitor(url, titulo) {
+async function abrirLeitor(url, titulo, assunto) {
   leitorCss();
   let ov = $('leitor');
   if (!ov) {
@@ -2191,11 +2192,13 @@ async function abrirLeitor(url, titulo) {
     ov.innerHTML = `<div class="leitor-barra"><button type="button" class="btn-ghost btn-sm" id="leitorFechar" aria-label="Fechar leitor">← Voltar</button>
       <div class="leitor-tit" id="leitorTit"></div>
       <div class="leitor-acoes"><button type="button" class="btn-ghost btn-sm" data-lfonte="-1" aria-label="Diminuir letra">A−</button><button type="button" class="btn-ghost btn-sm" data-lfonte="1" aria-label="Aumentar letra">A+</button>
-      <button type="button" class="btn-ghost btn-sm" id="leitorSum">Sumário</button><a class="btn-blue btn-sm" id="leitorPdf" target="_blank" rel="noopener" download>Baixar PDF</a></div></div>
+      <button type="button" class="btn-ghost btn-sm" id="leitorSum">Sumário</button><button type="button" class="btn-ghost btn-sm" id="leitorVid">Vídeos</button><button type="button" class="btn-blue btn-sm" id="leitorPdf">Baixar PDF</button></div></div>
       <div class="leitor-prog"><span id="leitorProg"></span></div><div class="leitor-corpo" id="leitorCorpo"><div class="leitor-pag" id="leitorPag"></div></div>`;
     document.body.appendChild(ov);
     $('leitorFechar').addEventListener('click', fecharLeitor);
     $('leitorSum').addEventListener('click', () => { const s = $('leitorPag').querySelector('.bx-sumario'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('leitorVid').addEventListener('click', () => { const v = $('leitorPag').querySelector('.ap-videos'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('leitorPdf').addEventListener('click', () => { if (LEITOR.assunto) pdfAoVivo(LEITOR.assunto, true); else if (LEITOR.url) window.open(LEITOR.url, '_blank', 'noopener'); });
     ov.querySelectorAll('[data-lfonte]').forEach((b) => b.addEventListener('click', () => {
       let t = 0; try { t = Number(localStorage.getItem('cx-leitor-fonte')) || 0; } catch (e) {}
       t = Math.max(-2, Math.min(4, t + Number(b.dataset.lfonte))); try { localStorage.setItem('cx-leitor-fonte', String(t)); } catch (e) {}
@@ -2209,9 +2212,10 @@ async function abrirLeitor(url, titulo) {
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('leitor') && !$('leitor').classList.contains('hidden')) fecharLeitor(); });
   }
-  LEITOR.url = url;
+  LEITOR.url = url; LEITOR.assunto = assunto || null;
+  $('leitorVid').classList.toggle('hidden', !LEITOR.assunto);
   ov.classList.remove('hidden'); document.body.classList.add('leitor-aberto');
-  $('leitorTit').textContent = titulo || 'Apostila'; $('leitorPdf').href = url;
+  $('leitorTit').textContent = titulo || 'Apostila';
   const pag = $('leitorPag'); pag.innerHTML = '<p class="muted" style="padding:24px">Carregando a apostila...</p>';
   let t = 0; try { t = Number(localStorage.getItem('cx-leitor-fonte')) || 0; } catch (e) {} pag.style.fontSize = (100 + t * 8) + '%';
   try {
@@ -2221,8 +2225,11 @@ async function abrirLeitor(url, titulo) {
     const d = await r.json();
     if (LEITOR.url !== url) return;
     const trilha = d.curso === 'gcm-geral' ? 'GCM · Guarda Civil Municipal' : 'PM-SP · Soldado PM 2ª Classe';
-    pag.innerHTML = window.BizuEditorial.html(d.md, { trilha, materia: d.materia, prefixo: 'bx-' });
+    // Os vídeos saem do texto fixo e entram ao vivo, com player no próprio site (como no Bizu Delta X).
+    const md = LEITOR.assunto ? semSecaoVideos(d.md) : d.md;
+    pag.innerHTML = window.BizuEditorial.html(md, { trilha, materia: d.materia, prefixo: 'bx-' });
     window.BizuEditorial.ativar(pag); leitorLinks(pag);
+    if (LEITOR.assunto) { const av = document.createElement('div'); av.className = 'ap-videos leitor-videos'; av.dataset.apvid = LEITOR.assunto; pag.appendChild(av); videosDaApostila(av, true); }
     let pos = 0; try { pos = Number(localStorage.getItem(leitorChave(url))) || 0; } catch (e) {}
     $('leitorCorpo').scrollTop = pos;
   } catch (e) {
@@ -2230,4 +2237,77 @@ async function abrirLeitor(url, titulo) {
   }
 }
 function fecharLeitor() { leitorSalvar(); const ov = $('leitor'); if (ov) ov.classList.add('hidden'); document.body.classList.remove('leitor-aberto'); LEITOR.url = null; }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-ler]'); if (b) { e.preventDefault(); abrirLeitor(b.dataset.ler, b.dataset.lerTit || ''); } });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-ler]'); if (b) { e.preventDefault(); abrirLeitor(b.dataset.ler, b.dataset.lerTit || '', b.dataset.lerAss || ''); } });
+
+/* ---------------- PDF DA APOSTILA GERADO NA HORA (como no Bizu Delta X) ----------------
+   /apostila-pdf (função cx-apostila-pdf): apostila + parte complementar montada do banco na hora —
+   mapa mental, lei seca, jurisprudência, TODAS as questões publicadas, revisão rápida e TODOS os vídeos
+   publicados do assunto (cartões clicáveis no PDF). Assunto grande vem em duas partes. */
+function semSecaoVideos(md) {
+  const ls = String(md || '').split('\n'); const out = []; let pula = false;
+  for (const l of ls) {
+    if (/^##\s+Vídeos complementares/i.test(l.trim())) { pula = true; continue; }
+    if (pula && /^#{1,2}\s+/.test(l.trim())) pula = false;
+    if (!pula) out.push(l);
+  }
+  return out.join('\n');
+}
+async function pdfAoVivo(assunto, baixar, parte) {
+  const url = '/apostila-pdf?assunto_id=' + encodeURIComponent(assunto) + (parte ? '&parte=' + parte : '');
+  // a aba é aberta já no clique (o navegador bloqueia janela aberta depois de esperar a resposta)
+  const aba = baixar ? null : window.open('', '_blank');
+  if (aba) aba.document.write('<p style="font:16px system-ui;padding:24px">Gerando o PDF com o material atualizado do assunto...</p>');
+  const aviso = document.createElement('div'); aviso.className = 'pdf-gerando'; aviso.setAttribute('role', 'status'); aviso.textContent = 'Gerando o PDF com as questões e os vídeos atualizados...'; document.body.appendChild(aviso);
+  try {
+    const r = await fetch(url, { credentials: 'same-origin' });
+    if (r.status === 409) {
+      const d = await r.json().catch(() => ({})); if (aba) aba.close();
+      const v = await dialogo({ titulo: 'PDF em duas partes', texto: (d.message || 'Este assunto é grande demais para um PDF só.') + ' Escolha a parte:', opcoes: [{ v: 'apostila', t: 'Parte 1 — Apostila', sub: 'Teoria, quadros e questões comentadas' }, { v: 'complemento', t: 'Parte 2 — Estudo completo', sub: 'Mapa mental, lei seca, jurisprudência, todas as questões, revisão e vídeos' }] });
+      if (v) pdfAoVivo(assunto, baixar, v);
+      return;
+    }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || 'Não foi possível gerar o PDF agora (erro ' + r.status + ').'); }
+    const blob = await r.blob();
+    const nome = ((r.headers.get('content-disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'Bizu_apostila.pdf';
+    const link = URL.createObjectURL(blob);
+    if (aba) aba.location.href = link;
+    else { const a = document.createElement('a'); a.href = link; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(link), 120000);
+  } catch (e) { if (aba) aba.close(); avisar(e.message); }
+  finally { aviso.remove(); }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pdf-abrir],[data-pdf-baixar]'); if (!b) return;
+  e.preventDefault(); pdfAoVivo(b.dataset.pdfAbrir || b.dataset.pdfBaixar, !!b.dataset.pdfBaixar);
+});
+/* Vídeos do assunto junto da apostila: lista com "Assistir aqui" (player no site) e "Abrir no YouTube". */
+const POL_VID = /pol[ií]cia|policia|\bpm\s*[-/]?\s*[a-z]{2}\b|soldado|guarda (civil )?municipal|\bgcm\b|\bgm\b/i;
+async function videosDaApostila(box, aberto) {
+  box.innerHTML = '';
+  let vs = [];
+  try { vs = ((await api('/videos?assunto_id=' + encodeURIComponent(box.dataset.apvid))).videos || []).filter((v) => /^[A-Za-z0-9_-]{11}$/.test(v.video_id || '')); } catch (e) { return; }
+  if (!vs.length) { box.innerHTML = '<p class="muted small">Este assunto ainda não tem vídeo verificado.</p>'; return; }
+  // o vídeo voltado a concursos de PM/GCM vem primeiro; os demais na ordem da curadoria
+  vs = vs.map((v, i) => ({ v, i, p: POL_VID.test(v.titulo || '') ? 0 : 1 })).sort((a, b) => a.p - b.p || a.i - b.i).map((x) => x.v);
+  const rot = (ab) => (ab ? 'Fechar vídeos' : 'Assistir vídeo deste assunto') + ' (' + vs.length + ')';
+  box.innerHTML = `${aberto ? '<h2 class="ap-vid-h">Vídeos do assunto</h2>' : ''}<button type="button" class="btn-ghost btn-sm ap-vid-abrir" aria-expanded="false">${rot(false)}</button><div class="ap-vid-lista hidden"></div>`;
+  const bt = box.querySelector('.ap-vid-abrir'), lista = box.querySelector('.ap-vid-lista');
+  const montar = () => {
+    lista.innerHTML = '<p class="muted small">Fonte: <b>YouTube</b>. Vídeos públicos de canais de terceiros, escolhidos pela curadoria do Bizu para este assunto (os direitos são dos autores).</p>';
+    vs.forEach((v, n) => {
+      const it = document.createElement('div'); it.className = 'ap-vid';
+      it.innerHTML = `<div class="ap-vid-tit">${n === 0 && POL_VID.test(v.titulo || '') ? '<span class="badge ap-vid-pol">foco em PM/GCM</span> ' : ''}${esc(v.titulo || 'Vídeo')}</div><div class="muted small">${v.origem === 'proprio' ? 'Aula do Bizu do Concurseiro X' : 'Fonte: YouTube' + (v.canal ? ' · canal ' + esc(v.canal) : '')}</div><div class="ap-vid-player"></div><div class="ap-vid-acoes"><button type="button" class="btn-blue btn-sm ap-vid-play">▶ Assistir aqui</button><a class="btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}">Abrir no YouTube ↗</a></div>`;
+      it.querySelector('.ap-vid-play').addEventListener('click', (ev) => {
+        it.querySelector('.ap-vid-player').innerHTML = `<div class="vid-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.video_id)}?autoplay=1&rel=0" title="${esc(v.titulo || 'Vídeo')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+        ev.currentTarget.remove();
+      });
+      lista.appendChild(it);
+    });
+  };
+  bt.addEventListener('click', () => {
+    const fechado = lista.classList.toggle('hidden');
+    bt.setAttribute('aria-expanded', String(!fechado)); bt.textContent = rot(!fechado);
+    if (!fechado && !lista.dataset.ok) { lista.dataset.ok = '1'; montar(); }
+  });
+  if (aberto) bt.click();
+}

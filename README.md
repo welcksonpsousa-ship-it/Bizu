@@ -14,6 +14,7 @@ Plataforma de estudo para **PM-SP Soldado** e **GCM Geral**. Projeto **independe
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | Instalação como app (PWA) |
 | `vercel.json` | `/api/*` → Edge Function `cx-api` |
 | `supabase/functions/cx-api/index.ts` | API |
+| `supabase/functions/cx-apostila-pdf/` | PDF da apostila gerado na hora (`/apostila-pdf?assunto_id=`): apostila + mapa mental, lei seca, jurisprudência, todas as questões, revisão e todos os vídeos do assunto (cartões clicáveis). Mesmo gerador do Bizu Delta X; teste local: `scripts/test-apostila-pdf.mjs` |
 | `supabase/migrations/001_estrutura.sql` | Tabelas |
 | `supabase/migrations/002_seed_estrutura.sql` | Carga da estrutura curricular (gerada) |
 | `data/estrutura-curricular.json` | Fonte da estrutura curricular |
