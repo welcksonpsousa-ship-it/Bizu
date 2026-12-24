@@ -1,7 +1,8 @@
 /* Páginas públicas: Radar PM/GCM, Edital verticalizado, Degustação diária e Loja.
    Tudo vem da API do site (mesma fonte da Central Administrativa); nada é número digitado à mão. */
 (function () {
-  const API = '/api';
+  // Páginas de teste da Vercel (preview) usam a cópia de teste do servidor; o site oficial usa o servidor de produção.
+  const API = (/\.vercel\.app$/.test(location.hostname) && !/^bizu-concurseiro-x\.vercel\.app$/.test(location.hostname) ? '/api-teste' : '/api');
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');

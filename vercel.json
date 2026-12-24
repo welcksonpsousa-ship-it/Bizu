@@ -8,6 +8,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api-teste/:path*",
+      "destination": "https://fbqtyhahjfgfensquhsd.supabase.co/functions/v1/cx-api-teste/:path*"
+    },
+    {
       "source": "/api/flash/:path*",
       "destination": "https://fbqtyhahjfgfensquhsd.supabase.co/functions/v1/cx-flash/flash/:path*"
     },

@@ -9,7 +9,8 @@
    estado vazio até o material ser publicado pela administração.
    ========================================================================== */
 'use strict';
-const API = '/api';
+// Páginas de teste da Vercel (preview) usam a cópia de teste do servidor; o site oficial usa o servidor de produção.
+const API = (/\.vercel\.app$/.test(location.hostname) && !/^bizu-concurseiro-x\.vercel\.app$/.test(location.hostname) ? '/api-teste' : '/api');
 const S = { cursos: [], curso: null, est: [], ass: {}, disc: {}, admin: false, dom: {}, perfil: {}, email: '', view: 'painel' };
 const $ = (id) => document.getElementById(id);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));

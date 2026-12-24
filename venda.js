@@ -5,7 +5,8 @@
    • Nenhuma conta é criada aqui: o link para criar a senha vai junto com o comprovante de pagamento.
    Preço, datas e regras vêm do servidor (/public/venda/oferta) — a mesma fonte da reserva e do pagamento. */
 (function () {
-  const API = '/api';
+  // Páginas de teste da Vercel (preview) usam a cópia de teste do servidor; o site oficial usa o servidor de produção.
+  const API = (/\.vercel\.app$/.test(location.hostname) && !/^bizu-concurseiro-x\.vercel\.app$/.test(location.hostname) ? '/api-teste' : '/api');
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
