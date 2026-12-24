@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pré-lançamento — Bizu do Concurseiro X</title>
+<meta name="description" content="Plano anual PM SP Soldado + GCM SP do Bizu do Concurseiro X: questões, simulados, apostilas, aulas e radar de editais.">
+<meta name="theme-color" content="#0b1017">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/publico.css">
+</head>
+<body data-pagina="venda">
+<div class="topo-faixa" aria-hidden="true"></div>
+<div id="vdTeste" class="vd-teste hidden" role="note">AMBIENTE DE TESTE — pagamentos simulados, nada é cobrado.</div>
+<header class="pub-hdr">
+  <a class="pub-marca" href="/"><img src="/img/logo-192.png" alt="" width="38" height="38">Bizu do Concurseiro X</a>
+  <nav class="pub-nav" aria-label="Páginas"><a href="/radar.html">Radar PM/GCM</a><a href="/edital.html">Edital verticalizado</a><a href="/degustacao.html">5 grátis por dia</a><a class="entrar" href="/" id="pubEntrar">Entrar</a></nav>
+</header>
+<main id="vdMain">
+  <p class="muted" id="vdCarregando">Carregando…</p>
+
+  <!-- antes de 26/12/2026: nada de preço -->
+  <section id="vdAntes" class="hidden">
+    <h1>Pré-lançamento <span>em breve</span></h1>
+    <p class="sub">As condições do pré-lançamento serão divulgadas aqui. Entre na lista de espera e avisamos você.</p>
+    <a class="btn btn-pri" href="/#espera">Entrar na lista de espera</a>
+  </section>
+
+  <!-- oferta (pré-lançamento ou depois) -->
+  <section id="vdOferta" class="hidden">
+    <div class="vd-hero">
+      <div class="vd-hero-txt">
+        <p class="vd-selo" id="vdSelo">PRÉ-LANÇAMENTO · até 31/12/2026, 23h59</p>
+        <h1>Plano anual <span>PM SP Soldado + GCM SP</span></h1>
+        <p class="sub">Os dois cursos numa assinatura só, com o que já está no ar na plataforma: <span id="vdNumeros">questões comentadas, simulados e apostilas</span>, aulas em vídeo e o radar de editais.</p>
+        <div class="vd-preco" id="vdPreco" aria-live="polite"></div>
+        <div class="vd-cont" id="vdContagem" aria-live="off"></div>
+        <div class="vd-acoes">
+          <a class="btn btn-pri vd-cta" id="vdCta" href="#comprar">Garantir minha vaga</a>
+          <span class="muted small" id="vdInicio"></span>
+        </div>
+      </div>
+      <ul class="vd-inclui" aria-label="O que está incluído">
+        <li><strong>PM SP Soldado e GCM SP</strong> — os dois cursos no mesmo plano</li>
+        <li><strong>Questões comentadas</strong> por assunto, com revisão espaçada</li>
+        <li><strong>Simulados</strong> e provas anteriores</li>
+        <li><strong>Apostilas</strong>, flashcards e lei seca</li>
+        <li><strong>Aulas em vídeo</strong> ligadas a cada assunto</li>
+        <li><strong>Radar de editais</strong> PM/GCM e edital verticalizado</li>
+        <li><strong>Cronograma</strong>, Chat X e correção de redação (1 por semana)</li>
+      </ul>
+    </div>
+
+    <div class="card vd-legal" id="vdLegal">
+      <h2>Informações da compra</h2>
+      <dl class="vd-dl" id="vdDl"></dl>
+    </div>
+
+    <div class="card vd-garantia">
+      <h2>Garantia legal: 7 dias para desistir</h2>
+      <p id="vdGarantia"></p>
+    </div>
+
+    <div class="card" id="comprar">
+      <h2>Comprar</h2>
+      <div id="vdFechado" class="aviso hidden"></div>
+      <form id="vdForm" class="vd-form hidden" novalidate>
+        <div class="vd-grid">
+          <label>Nome completo<input id="fNome" autocomplete="name" required></label>
+          <label>E-mail<input id="fEmail" type="email" autocomplete="email" required></label>
+          <label>CPF<input id="fCpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required></label>
+          <label>Celular com DDD<input id="fTel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" required></label>
+          <label>Crie uma senha (mín. 8 caracteres)<input id="fSenha" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label>Repita a senha<input id="fSenha2" type="password" autocomplete="new-password" minlength="8" required></label>
+        </div>
+        <p class="muted small">Já tem conta no Bizu do Concurseiro X? Use o mesmo e-mail e a senha dela.</p>
+        <fieldset class="vd-metodo">
+          <legend>Forma de pagamento</legend>
+          <label><input type="radio" name="metodo" value="pix" checked> <span id="vdMPix">Pix</span></label>
+          <label><input type="radio" name="metodo" value="cartao"> <span id="vdMCartao">Cartão de crédito</span></label>
+        </fieldset>
+        <div class="vd-sumario" id="vdSumario"></div>
+        <label class="vd-aceite"><input type="checkbox" id="fAceite"> Li e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos de uso e a Política de privacidade</a>.</label>
+        <button class="btn btn-pri vd-cta" id="fBotao" type="submit">Ir para o pagamento</button>
+        <p class="small" id="fMsg" role="alert" aria-live="polite"></p>
+      </form>
+      <div id="vdResultado" class="hidden" aria-live="polite"></div>
+    </div>
+
+    <div class="card vd-faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>Quando começo a acessar?</summary><p id="faqAcesso"></p></details>
+      <details><summary>Como posso pagar?</summary><p id="faqPagar"></p></details>
+      <details><summary>E se eu desistir?</summary><p id="faqDesistir"></p></details>
+      <details><summary>Tenho garantia de aprovação?</summary><p>Não. O Bizu do Concurseiro X é uma plataforma de estudos; a aprovação depende do seu desempenho na prova. Não prometemos aprovação.</p></details>
+      <details><summary>Preciso de ajuda. Com quem falo?</summary><p>Dúvidas sobre o curso e o acesso: <a href="mailto:suporte@bizudoconcurseirox.com.br">suporte@bizudoconcurseirox.com.br</a>. Cobrança, cancelamento e reembolso: <a href="mailto:financeiro@bizudoconcurseirox.com.br">financeiro@bizudoconcurseirox.com.br</a>.</p></details>
+    </div>
+  </section>
+</main>
+<footer><a href="/">Bizu do Concurseiro X</a> · <a href="/termos.html">Termos e privacidade</a><br>Contato: <a href="mailto:contato@bizudoconcurseirox.com.br">contato@bizudoconcurseirox.com.br</a> · Suporte: <a href="mailto:suporte@bizudoconcurseirox.com.br">suporte@bizudoconcurseirox.com.br</a> · Financeiro: <a href="mailto:financeiro@bizudoconcurseirox.com.br">financeiro@bizudoconcurseirox.com.br</a></footer>
+<script src="/venda.js"></script>
+</body>
+</html>

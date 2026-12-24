@@ -1,0 +1,46 @@
+# Cópia de TESTE do servidor (Edge Function "cx-api-teste") para o pré-lançamento.
+# Publica o código deste ramo com outro nome: o site ao vivo e a função "cx-api" de produção NÃO mudam.
+# Na cópia de teste os pagamentos são simulados e o relógio pode ser simulado (?agora=...).
+name: Publicar cx-api-teste (somente teste)
+
+on:
+  push:
+    branches: [ccr-c8982d43-oaaoki]
+    paths:
+      - 'supabase/functions/cx-api/**'
+      - '.github/workflows/deploy-cx-api-teste.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cx-api-teste
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verificar tipos
+        run: deno check --no-lock supabase/functions/cx-api/index.ts
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.67.1
+      - name: Publicar a cópia de teste
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          cp -r supabase/functions/cx-api supabase/functions/cx-api-teste
+          supabase functions deploy cx-api-teste --remote=fbqtyhahjfgfensquhsd --no-verify-jwt --yes
+      - name: Teste rápido
+        run: |
+          sleep 15
+          curl -s https://fbqtyhahjfgfensquhsd.supabase.co/functions/v1/cx-api-teste/health
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' https://fbqtyhahjfgfensquhsd.supabase.co/functions/v1/cx-api-teste/session)
+          if [ "$codigo" != "401" ]; then echo "::error::Resposta inesperada ($codigo)."; exit 1; fi

@@ -157,6 +157,23 @@ function renderPlanos() {
     <button type="button" class="btn-blue" data-espera="1">Entrar na lista de espera</button>
   </div>`).join('');
   $$('#planosLista [data-espera]').forEach((b) => b.addEventListener('click', () => { const w = $('wlEmail'); if (w) w.focus(); }));
+  // Pré-lançamento: o preço só aparece quando o servidor diz que a oferta está valendo (mesma fonte do checkout).
+  const qsAgora = new URLSearchParams(location.search).get('agora');
+  fetch(API + '/public/venda/oferta' + (qsAgora ? '?agora=' + encodeURIComponent(qsAgora) : ''), { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((of) => {
+    if (!of || of.fase === 'antes') return;
+    const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+    const dt = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const p = of.plano, pre = of.fase === 'prelancamento';
+    box.innerHTML = `<div class="plano-card destaque">
+      <div class="plano-nome">${pre ? 'Pré-lançamento — ' : ''}Plano anual PM SP Soldado + GCM SP</div>
+      ${pre ? `<div class="plano-preco"><strong>12× de ${reais(p.parcelaCentavos)}</strong> <span class="muted small">no cartão, sem juros · total ${reais(p.totalCentavos)} · ou ${reais(p.pixCentavos)} no Pix</span></div>
+        <p class="plano-desc">Até ${dt(of.termina_em)}, às 23h59. Acesso a partir de ${of.acesso_inicio ? dt(of.acesso_inicio) : 'a confirmação do pagamento'}. Depois sobe para ${reais(of.depois.mensalCentavos)}/mês.</p>
+        <a class="btn-blue" href="/venda.html">Ver o pré-lançamento</a>`
+      : `<div class="plano-preco"><strong>${reais(of.depois.mensalCentavos)}/mês</strong></div><p class="plano-desc">O pré-lançamento terminou. Entre na lista de espera para ser avisado da abertura.</p>
+        <button type="button" class="btn-blue" data-espera="1">Entrar na lista de espera</button>`}
+    </div>`;
+    $$('#planosLista [data-espera]').forEach((b) => b.addEventListener('click', () => { const w = $('wlEmail'); if (w) w.focus(); }));
+  }).catch(() => {});
 }
 // Lista de espera (nome + e-mail), salva no Supabase.
 $('btnWaitlist').addEventListener('click', async () => {
@@ -187,7 +204,7 @@ async function iniciar() {
   lsSet('cx-sess', '1'); document.documentElement.classList.remove('cx-sess');
   S.cursos = d.cursos || []; S.admin = !!d.admin; S.perfil = d.profile || {}; S.email = d.profile?.email || '';
   S.metrics = d.metrics || {}; S.acesso = d.acesso || null;
-  if (S.acesso && S.acesso.bloqueado) { mostrarAcessoBloqueado(S.acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : S.acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.' : 'Seu acesso ao Bizu do Concurseiro X terminou em ' + new Date(S.acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '. Procure o administrador para renovar. Seus dados e histórico foram preservados.'); return; }
+  if (S.acesso && S.acesso.bloqueado) { mostrarAcessoBloqueado(S.acesso.mensagem ? S.acesso.mensagem : S.acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : S.acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.' : 'Seu acesso ao Bizu do Concurseiro X terminou em ' + new Date(S.acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '. Procure o administrador para renovar. Seus dados e histórico foram preservados.'); return; }
   if (S.acesso && S.acesso.trocar_senha) $('bannerSenha').classList.remove('hidden');
   S.curso = S.cursos.find((c) => c.id === d.curso_id) || S.cursos[0] || null;
   if (S.admin) { $('admNavSec').classList.remove('hidden'); $('admNavBtn').classList.remove('hidden'); }
@@ -1697,6 +1714,7 @@ async function renderConta() {
     // Assinatura: plano atual, validade e cancelamento. Sem assinatura ativa,
     // a seção diz isso, em vez de ficar vazia.
     const ab = $('assinaturaBox');
+    renderCompras();
     if (ab) {
       if (ac && ac.expira_em) {
         const canc = ac.cancelamento_solicitado_em;
@@ -1718,6 +1736,35 @@ async function renderConta() {
     if (d.email_pendente) $('msgEmail').textContent = 'Troca pendente de confirmação para ' + d.email_pendente + '.';
     dicaTempo(); CONTA.carregado = true; $('v-conta').dataset.ok = '1';
   } catch (e) { $('msgPessoais').textContent = e.message; }
+}
+// Compras do pré-lançamento (Minha conta): pedido, situação, liberação e "Desistir da compra" (art. 49 do CDC).
+async function renderCompras() {
+  const box = $('comprasBox'); if (!box) return;
+  let d; try { d = await api('/venda/minhas-compras'); } catch (e) { box.classList.add('hidden'); return; }
+  const cs = (d.compras || []).filter((c) => c.status !== 'recusado' && c.status !== 'expirado');
+  if (!cs.length) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+  const ST = { pendente: 'Aguardando pagamento', pago: 'Pago', reembolso_solicitado: 'Desistência em andamento', reembolsado: 'Cancelada e reembolsada', contestado: 'Contestada no cartão', cancelado: 'Cancelada' };
+  const dentroPrazo = Date.now() <= Date.parse(d.arrependimento_ate);
+  box.innerHTML = `<div class="card-title">Minha compra</div>` + cs.map((c) => `<div class="small" style="margin-bottom:10px">
+      <strong>${esc(d.plano_nome)}</strong><br>
+      ${c.metodo === 'cartao' ? `${c.parcelas}× no cartão (total ${reais(c.valor_centavos)})` : `${reais(c.valor_centavos)} ${c.metodo === 'pix' ? 'no Pix' : ''}`} · <strong>${ST[c.status] || esc(c.status)}</strong>
+      ${c.status === 'pago' && c.acesso_inicio ? `<br>Acesso de ${dtBR(c.acesso_inicio)} até ${dtBR(c.acesso_fim)}.` : ''}
+      ${c.status === 'pendente' && c.pix_copia_cola ? `<br>Pix copia e cola: <code style="overflow-wrap:anywhere">${esc(c.pix_copia_cola)}</code>` : ''}
+      ${c.status === 'pendente' && c.invoice_url ? `<br><a href="${esc(c.invoice_url)}" target="_blank" rel="noopener">Abrir a página de pagamento</a>` : ''}
+      ${c.protocolo ? `<br>Protocolo: <strong>${esc(c.protocolo)}</strong>` : ''}
+    </div>`).join('') + (cs.some((c) => c.status === 'pago') ? (dentroPrazo
+      ? `<p class="muted small">Direito de arrependimento: você pode desistir até <strong>${dtBR(d.arrependimento_ate)}</strong> e recebe o valor integral de volta.</p>
+         <div class="flex gap2 wrap"><button type="button" class="btn-ghost btn-sm" id="btnDesistir">Desistir da compra</button><span class="muted small" id="desistirMsg" role="status"></span></div>`
+      : `<p class="muted small">O prazo de arrependimento terminou em ${dtBR(d.arrependimento_ate)}. Dúvidas sobre cobrança: ${esc(d.emails.financeiro)}.</p>`) : '');
+  const b = $('btnDesistir');
+  if (b) b.addEventListener('click', async () => {
+    if (!(await confirmar('Desistir da compra? O acesso é encerrado agora e devolvemos o valor integral (no cartão, estorno pela administradora; no Pix, pelo mesmo meio).'))) return;
+    const m = $('desistirMsg'); m.textContent = 'Enviando…'; b.disabled = true;
+    try { const r = await api('/venda/arrependimento', { method: 'POST', body: JSON.stringify({}) }); await avisar(r.mensagem); location.reload(); }
+    catch (e) { m.textContent = e.message; b.disabled = false; }
+  });
 }
 function fmtCel(v) { const d = String(v || '').replace(/\D/g, ''); if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return d; }
 ['cInicio', 'cHorasDia', 'cDiasSemana'].forEach((id) => $(id).addEventListener('input', dicaTempo));
@@ -1784,7 +1831,7 @@ $('btnContaSenha').addEventListener('click', async () => {
 $$('#admTabs .tab').forEach((t) => t.addEventListener('click', () => {
   $$('#admTabs .tab').forEach((x) => x.classList.toggle('on', x === t));
   $$('#v-admin [data-ap]').forEach((p) => p.classList.toggle('hidden', p.dataset.ap !== t.dataset.at));
-  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback, lixeira: renderAdmLixeira, loja: renderAdmLoja })[t.dataset.at]();
+  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback, lixeira: renderAdmLixeira, loja: renderAdmLoja, vendas: renderAdmVendas })[t.dataset.at]();
 }));
 async function renderAdmNoticias() {
   const box = $('admNoticias'); box.innerHTML = ld();
@@ -2070,6 +2117,36 @@ async function renderAdmAcessos() {
       if (ac === 'renovar' && !(await confirmar('Renovar o acesso por mais 6 meses?'))) return;
       if (ac === 'suspender' && !(await confirmar('Suspender o acesso desta conta?'))) return;
       try { await api('/admin/acessos', { body: { user_id: uid, acao: ac, meses: 6 } }); renderAdmAcessos(); } catch (e) { $('acMsg').textContent = e.message; }
+    }));
+  } catch (e) { box.innerHTML = emp(e.message); }
+}
+// Central → Vendas do pré-lançamento: pedidos, eventos do gateway e e-mails enviados (mesma base do checkout).
+async function renderAdmVendas() {
+  const box = $('admVendas'); box.innerHTML = ld();
+  try {
+    const d = await api('/admin/vendas');
+    const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+    const of = d.oferta || {};
+    const quando = (x) => x ? new Date(x).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '—';
+    box.innerHTML = `<div class="card mb2"><div class="card-title">Pré-lançamento${of.teste ? ' · AMBIENTE DE TESTE' : ''}</div>
+      <p class="small">Fase: <strong>${esc(of.fase || '?')}</strong> · pagamento: <strong>${esc(of.pagamento || '?')}</strong> · checkout ${of.checkout_aberto ? '<strong>aberto</strong>' : '<strong>fechado</strong>'}${of.fornecedor_completo ? '' : ' · <span style="color:#f3746a">falta preencher fornecedor (nome, CPF/CNPJ, endereço)</span>'}</p>
+      <p class="small">Pedidos: <strong>${d.resumo.pedidos}</strong> · pagos: <strong>${d.resumo.pagos}</strong> · receita bruta: <strong>${reais(d.resumo.receita_centavos)}</strong></p></div>
+      <div class="card mb2"><div class="card-title">Pedidos</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Aluno</th><th>Forma</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
+      ${d.pedidos.map((p) => `<tr><td>${quando(p.criado_em)}</td><td>${esc(p.nome)}<br><span class="muted small">${esc(p.email)}</span></td><td>${esc(p.metodo)}${p.parcelas > 1 ? ' ' + p.parcelas + '×' : ''} · ${esc(p.gateway)}</td><td>${reais(p.valor_centavos)}</td><td>${esc(p.status)}${p.protocolo ? '<br><span class="muted small">' + esc(p.protocolo) + '</span>' : ''}</td>
+        <td>${p.status === 'pendente' && (p.gateway === 'link' || p.gateway === 'manual') ? `<button class="btn-ghost btn-sm" data-vd="marcar_pago" data-id="${p.id}">Confirmar pagamento</button>` : ''}${['pago', 'reembolso_solicitado'].includes(p.status) ? `<button class="btn-ghost btn-sm" data-vd="reembolsar" data-id="${p.id}">Reembolsar</button>` : ''}
+        ${of.teste && p.status === 'pendente' ? `<button class="btn-ghost btn-sm" data-sim="pago" data-id="${p.id}">Simular pago</button><button class="btn-ghost btn-sm" data-sim="recusado" data-id="${p.id}">Simular recusa</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhum pedido ainda.</td></tr>'}
+      </tbody></table></div><p class="small" id="vdAdmMsg" role="status"></p></div>
+      <div class="card mb2"><div class="card-title">Últimos eventos do gateway</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Origem</th><th>Evento</th><th>Resultado</th></tr></thead><tbody>
+      ${d.eventos.map((e) => `<tr><td>${quando(e.recebido_em)}</td><td>${esc(e.gateway)}</td><td>${esc(e.tipo)}</td><td>${esc(e.resultado || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum evento.</td></tr>'}</tbody></table></div></div>
+      <div class="card mb2"><div class="card-title">E-mails transacionais</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Para</th><th>Modelo</th><th>Situação</th></tr></thead><tbody>
+      ${d.emails.map((e) => `<tr><td>${quando(e.criado_em)}</td><td>${esc(e.para)}</td><td>${esc(e.modelo)}</td><td>${esc(e.status === 'sem_provedor' ? 'não enviado (falta configurar o envio)' : e.status)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum e-mail.</td></tr>'}</tbody></table></div></div>`;
+    box.querySelectorAll('[data-vd]').forEach((b) => b.addEventListener('click', async () => {
+      const txt = b.dataset.vd === 'reembolsar' ? 'Reembolsar este pedido? O valor é devolvido integralmente e o acesso é cancelado na hora.' : 'Confirmar que este pagamento foi recebido? O acesso do aluno será liberado conforme o plano.';
+      if (!(await confirmar(txt))) return;
+      try { await api('/admin/vendas/acao', { body: { id: b.dataset.id, acao: b.dataset.vd } }); renderAdmVendas(); } catch (e) { $('vdAdmMsg').textContent = e.message; }
+    }));
+    box.querySelectorAll('[data-sim]').forEach((b) => b.addEventListener('click', async () => {
+      try { await api('/venda/teste/evento', { body: { pedido_id: b.dataset.id, classe: b.dataset.sim } }); renderAdmVendas(); } catch (e) { $('vdAdmMsg').textContent = e.message; }
     }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }

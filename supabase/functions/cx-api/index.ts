@@ -5,6 +5,7 @@
 // assunto, montagem de simulados e temas de redação), restritas a administradores.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { iaGerar, iaDisponivel, iaStatus, iaTestar, iaUsoAluno, type Anexo } from './ia.ts';
+import { rotasPublicasVenda, rotasAlunoVenda, VENDA } from './venda.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -673,15 +674,27 @@ async function carregarAcesso(uid: string) {
   // Sem linha de acesso = sem uso: só entra quem tem prazo ativo (aluno teste ou
   // comprador) ou o admin. Antes, a falta de linha deixava o site aberto para
   // qualquer cadastro — foi assim que o "Criar conta grátis" funcionava.
-  if (!data) return { situacao: 'sem_acesso', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
+  if (!data) {
+    // comprador com pagamento ainda não confirmado: mensagem própria (não é "sem acesso" genérico)
+    const { data: pend } = await db.from('cx_vendas_pedidos').select('id').eq('user_id', uid).eq('status', 'pendente').limit(1);
+    if (pend?.length) return { situacao: 'pagamento_pendente', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null,
+      mensagem: 'Recebemos o seu pedido, mas o pagamento ainda não foi confirmado. Assim que o pagamento for aprovado, seu acesso aparece aqui. Veja o pedido em Minha conta.' };
+    return { situacao: 'sem_acesso', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
+  }
   const exp = data.expira_em ? Date.parse(data.expira_em) : null;
   const vencido = exp !== null && exp < Date.now();
-  const bloqueado = data.situacao === 'suspenso' || vencido;
+  const ini = data.ativado_em ? Date.parse(data.ativado_em) : null;
+  const aguardando = data.situacao === 'ativo' && ini !== null && ini > Date.now();
+  const bloqueado = data.situacao === 'suspenso' || vencido || aguardando;
   if (vencido && data.situacao === 'ativo') await db.from('cx_acessos').update({ situacao: 'expirado' }).eq('user_id', uid);
-  const situacao = data.situacao === 'suspenso' ? 'suspenso' : vencido ? 'expirado' : 'ativo';
-  return { ...data, situacao, bloqueado, dias_restantes: exp !== null ? Math.ceil((exp - Date.now()) / 86400000) : null };
+  // compra cancelada (arrependimento/reembolso) fica gravada como suspenso + observação 'compra_cancelada'
+  const situacao = data.situacao === 'suspenso' && data.observacao === 'compra_cancelada' ? 'cancelado' : data.situacao === 'suspenso' ? 'suspenso' : vencido ? 'expirado' : aguardando ? 'aguardando' : 'ativo';
+  const dBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const mensagem = situacao === 'aguardando' ? `Compra confirmada! Seu acesso ao ${data.plano ? 'plano ' + data.plano : 'Bizu do Concurseiro X'} libera em ${dBR(data.ativado_em)} e vale até ${dBR(data.expira_em)}. Veja os detalhes em Minha conta.`
+    : situacao === 'cancelado' ? 'Esta compra foi cancelada e o acesso foi encerrado. Dúvidas: ' + VENDA.emails.financeiro + '.' : undefined;
+  return { ...data, situacao, bloqueado, mensagem, dias_restantes: exp !== null ? Math.ceil((exp - Date.now()) / 86400000) : null };
 }
-const acessoPublico = (a: any) => a ? { situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha, plano: a.plano ?? null, cursos: Array.isArray(a.cursos) && a.cursos.length ? a.cursos : null, cancelamento_solicitado_em: a.cancelamento_solicitado_em ?? null } : null;
+const acessoPublico = (a: any) => a ? { mensagem: a.mensagem ?? null, situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha, plano: a.plano ?? null, cursos: Array.isArray(a.cursos) && a.cursos.length ? a.cursos : null, cancelamento_solicitado_em: a.cancelamento_solicitado_em ?? null } : null;
 const somarMeses = (base: Date, n: number) => { const d = new Date(base.getTime()); const dia = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); const ult = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(dia, ult)); return d; };
 
 // ---------- perfil do aluno ----------
@@ -735,14 +748,22 @@ Deno.serve(async (req) => {
 
 async function handle(req: Request, ck: Ck): Promise<Response> {
   const url = new URL(req.url);
-  const path = url.pathname.replace(/^.*\/cx-api/, '') || '/';
+  // Nome da função vem do primeiro trecho do caminho (o gateway do Supabase roteia por ele; não dá para forjar).
+  // "cx-api-teste" é a cópia de teste do servidor: pagamentos simulados, relógio simulável, nada real.
+  const fn = (url.pathname.match(/^(?:\/functions\/v1)?\/([^/]+)/) ?? [])[1] ?? 'cx-api';
+  const TESTE = fn === 'cx-api-teste';
+  const path = url.pathname.replace(/^(?:\/functions\/v1)?\/cx-api(?:-teste)?(?=\/|$)/, '') || '/';
   const q = url.searchParams;
   let body: any = {};
   if (req.method === 'POST') { try { body = await req.json(); } catch { body = {}; } }
 
   try {
     // ----- públicas -----
-    if (path === '/health') return json({ ok: true, projeto: 'bizu-concurseiro-x' });
+    if (path === '/health') return json({ ok: true, projeto: 'bizu-concurseiro-x', teste: TESTE || undefined });
+    // ----- pré-lançamento: oferta, checkout, webhook do gateway (públicas) -----
+    const vctx = { req, path, body, q, db, teste: TESTE, json, fail, anon, setSession: (s: any) => setSession(ck, s) };
+    const rv = await rotasPublicasVenda(vctx);
+    if (rv) return rv;
     if (path === '/login' && req.method === 'POST') {
       const { data, error } = await anon().auth.signInWithPassword({ email: String(body.email ?? '').trim(), password: String(body.password ?? '') });
       if (error || !data.session) return fail('E-mail ou senha incorretos', 401);
@@ -864,11 +885,14 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     const admin = await ehAdmin(uid);
     // Validade de acesso: aplicada aqui, no backend, a todas as rotas protegidas (admin nunca é bloqueado).
     const acesso = admin ? null : await carregarAcesso(uid);
+    // compras do aluno, arrependimento e vendas na Central: valem também para quem ainda não tem acesso liberado
+    const rva = await rotasAlunoVenda({ ...vctx, uid, admin });
+    if (rva) return rva;
     if (acesso?.bloqueado && !ROTAS_LIVRES_SEM_ACESSO.includes(path)) {
       const fim = acesso.expira_em ? new Date(acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
-      const msg = acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.'
+      const msg = acesso.mensagem ?? (acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.'
         : acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.'
-        : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`;
+        : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`);
       return json({ error: true, codigo: 'acesso_expirado', message: msg, acesso: acessoPublico(acesso) }, 403);
     }
     // Cursos do plano: NULL/vazio = todos. Aluno não acessa curso fora da assinatura (admin vê tudo).
