@@ -29,8 +29,8 @@ window.BIZU_CONFIG = {
   // Quando abrir, voltam `preco` (mensalidade em centavos), `periodo`,
   // `precoPix` (à vista no Pix em centavos) e `periodoPix`.
   planos: [
-    { id: 'anual', nome: 'Plano Anual — Estreia', descricao: 'Acesso completo por 12 meses: questões comentadas, apostilas, simulados, flashcards, cronograma, lei seca e redação.', destaque: true },
-    { id: 'pos-edital', nome: 'Plano Pós-Edital', descricao: 'Para a reta final depois que o edital sai: 4 meses de acesso completo, com foco no que cai na prova.' },
+    // Único plano (decisão do dono em 24/12/2026): anual PM SP Soldado + GCM SP. Sem plano pós-edital.
+    { id: 'anual', nome: 'Plano anual PM SP Soldado + GCM SP', descricao: 'Acesso completo por 12 meses aos dois cursos: questões comentadas, apostilas, simulados, aulas, flashcards, cronograma, lei seca, redação e radar de editais.', destaque: true },
   ],
 
   // Passe de 24 h (degustação paga): ESTRUTURA PRONTA E DESLIGADA. Só liga depois de o dono definir o
