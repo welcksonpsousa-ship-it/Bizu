@@ -11,6 +11,15 @@
 window.BIZU_CONFIG = {
   // E-mail público de contato (também usado nos Termos).
   contatoEmail: 'suporte@bizudoconcurseirox.com.br',
+  // E-mails oficiais setoriais (24/12/2026): contato geral, suporte ao aluno,
+  // financeiro (cobrança/reembolso) e privacidade (LGPD/encarregado).
+  // nao-responda@ é só remetente transacional; postmaster@/abuse@ são técnicos.
+  emails: {
+    contato: 'contato@bizudoconcurseirox.com.br',
+    suporte: 'suporte@bizudoconcurseirox.com.br',
+    financeiro: 'financeiro@bizudoconcurseirox.com.br',
+    privacidade: 'privacidade@bizudoconcurseirox.com.br',
+  },
   // Responsável legal: PENDENTE — preencher com nome/razão social e CNPJ
   // antes de abrir as vendas. Enquanto estiver como 'A DEFINIR', os Termos
   // exibem o aviso de que os dados serão publicados antes das vendas.
