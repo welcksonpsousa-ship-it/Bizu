@@ -209,8 +209,8 @@ export async function emailCobrancaAberta(db: any, p: any) {
 <p>O acesso é liberado assim que o pagamento for confirmado.</p>${botao('Concluir o pagamento', VENDA.site + '/venda.html')}`;
   return enviarEmail(db, p.email, 'Sua reserva: a cobrança abriu — Bizu do Concurseiro X', 'cobranca_aberta', molde('A cobrança abriu', corpo), p.id);
 }
-export async function emailCompra(db: any, p: any) {
-  const lib = liberacaoDo(p), ja = ms(lib) <= Date.now() + 60e3;
+export async function emailCompra(db: any, p: any, agora = Date.now()) {
+  const lib = liberacaoDo(p), ja = ms(lib) <= agora + 60e3;
   const corpo = `<p>Olá, ${nome1(p)}! Recebemos o seu pagamento.</p>${resumoCompra(p)}
 <p>${ja ? 'Seu acesso já está liberado' : `Seu acesso será liberado em <strong>${dataBR(lib)}</strong>`}, com o mesmo e-mail e senha do cadastro, e vale até <strong>${dataBR(p.acesso_fim ?? VENDA.acessoFim)}</strong>.</p>
 <p><strong>Direito de arrependimento:</strong> você pode desistir em até 7 dias corridos da liberação do acesso, ou seja, até <strong>${dataBR(arrependimentoAte(lib))}</strong>, sem justificar. Escreva para <a href="mailto:${VENDA.emails.financeiro}">${VENDA.emails.financeiro}</a> ou use “Desistir da compra” em Minha conta. Devolvemos integralmente o valor pago.</p>
@@ -243,9 +243,9 @@ export async function processarEvento(db: any, gateway: string, eventoId: string
   if (data?.novo_pago || data?.revogado) {
     const { data: p } = await db.from('cx_vendas_pedidos').select('*').eq('id', pedidoId).maybeSingle();
     if (p && data.novo_pago) {
-      await emailCompra(db, p);
+      await emailCompra(db, p, agora);
       // pago já com o acesso começando: a compra já serve de boas-vindas (o agendador não repete)
-      if (ms(liberacaoDo(p)) <= Date.now() + 60e3) await db.from('cx_vendas_pedidos').update({ liberacao_email_em: new Date().toISOString() }).eq('id', p.id).is('liberacao_email_em', null);
+      if (ms(liberacaoDo(p)) <= agora + 60e3) await db.from('cx_vendas_pedidos').update({ liberacao_email_em: new Date().toISOString() }).eq('id', p.id).is('liberacao_email_em', null);
     }
     if (p && data.revogado) {
       if (!p.protocolo) { p.protocolo = protocolo(); await db.from('cx_vendas_pedidos').update({ protocolo: p.protocolo }).eq('id', p.id); }
