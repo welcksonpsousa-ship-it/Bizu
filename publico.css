@@ -92,3 +92,4 @@ label.vd-aceite{flex-direction:row;align-items:flex-start;gap:8px;color:var(--te
 .vd-faq summary{cursor:pointer;font-weight:600}
 .vd-faq p{margin:8px 0 0;color:var(--text-2)}
 @media (max-width:760px){.vd-hero{grid-template-columns:1fr}.vd-grid{grid-template-columns:1fr}.vd-dl{grid-template-columns:1fr}.vd-dl dt{margin-top:6px}.vd-parc strong{font-size:34px}}
+@media (max-width:420px){.vd-cont b{font-size:19px;padding:2px 6px}.vd-cont small{margin-right:3px}}

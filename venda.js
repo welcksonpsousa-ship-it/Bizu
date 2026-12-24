@@ -26,7 +26,9 @@
   }).catch(() => {});
 
   function carregar() {
-    api('/public/venda/oferta' + qs).then((of) => {
+    // com relógio simulado, a nova consulta leva a hora simulada já avançada (no relógio real não muda nada)
+    const q = agoraParam && OF ? '?agora=' + encodeURIComponent(new Date(agora()).toISOString()) : qs;
+    api('/public/venda/oferta' + q).then((of) => {
       OF = of; desvio = Date.parse(of.agora) - Date.now();
       show('vdCarregando', false); show('vdTeste', !!of.teste);
       if (of.fase === 'antes') { show('vdAntes', true); show('vdOferta', false); return; }
