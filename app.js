@@ -202,7 +202,7 @@ async function iniciar() {
   const d = await api('/bootstrap');
   // Só quem pagou entra na área do aluno. Reserva (garante só o preço) ou pagamento ainda não confirmado:
   // a pessoa vai para a página do plano, onde vê a reserva, paga ou cancela — nada da plataforma aparece.
-  if (d.acesso && ['reservado', 'pagamento_pendente'].includes(d.acesso.situacao)) { location.replace('/venda.html'); return; }
+  if (d.acesso && ['reservado', 'pagamento_pendente'].includes(d.acesso.situacao)) { location.replace('/venda.html' + location.search); return; }
   $('gate').style.display = 'none'; $('shell').classList.add('on');
   lsSet('cx-sess', '1'); document.documentElement.classList.remove('cx-sess');
   S.cursos = d.cursos || []; S.admin = !!d.admin; S.perfil = d.profile || {}; S.email = d.profile?.email || '';
