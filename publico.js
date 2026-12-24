@@ -83,9 +83,9 @@
   if (pag === 'degustacao') {
     let curso = 'pm-sp-soldado';
     const NOME = { 'pm-sp-soldado': 'PM-SP', 'gcm-geral': 'GCM' }; const rest = {};
-    // Cota separada por curso: 5 de PM-SP + 5 de GCM por dia; os dois contadores ficam sempre visíveis.
-    const cont = (d) => { rest[curso] = d.restam; $('dgCont').textContent = d.restam > 0 ? `${NOME[curso]}: restam ${d.restam} de ${d.limite} questões grátis hoje` : `${NOME[curso]}: você usou as ${d.limite} questões grátis de hoje`; ambos(); };
-    const ambos = () => { $('dgAmbos').textContent = Object.keys(NOME).map((c) => `${NOME[c]}: ${rest[c] === undefined ? '…' : rest[c] + ' de 5'}`).join(' · ') + ' restantes hoje'; };
+    // Demonstração: 1 questão por dia no total (PM ou GCM).
+    const cont = (d) => { rest[curso] = d.restam; $('dgCont').textContent = d.restam > 0 ? 'Você tem 1 questão grátis hoje (PM ou GCM)' : 'Você já respondeu a questão grátis de hoje — volte amanhã'; ambos(); };
+    const ambos = () => { $('dgAmbos').textContent = 'Acesso completo a todas as questões, simulados e apostilas no plano anual.'; };
     Object.keys(NOME).forEach((c) => api('/public/degustacao?curso=' + c).then((d) => { rest[c] = d.restam; ambos(); }).catch(() => {}));
     const carregar = async () => {
       $('dgLista').innerHTML = '<p class="muted">Carregando…</p>';

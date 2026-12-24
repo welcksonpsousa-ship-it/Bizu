@@ -249,7 +249,7 @@ function nomePublico(p: any) {
   // sobrenome vira inicial (Maria S.); se for número (ex.: "Aluno Beta 01"), mostra inteiro para não ficarem todos iguais
   return ps[0] + (ult ? ' ' + (/^\p{L}/u.test(ult) ? ult[0] + '.' : ult) : '');
 }
-const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 5; const DEGUSTACAO_IP_MAX = 30; // 5 por curso por dia (PM + GCM); teto por conexão para quem apaga cookies
+const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 1; const DEGUSTACAO_IP_MAX = 6; // demonstração: 1 questão por dia no total (PM ou GCM); teto por conexão para quem apaga cookies
 // Passe de 24 h: estrutura pronta e DESLIGADA. A cobrança só é ligada depois do provedor Pix, preço e CNPJ definidos
 // pelo dono. Quando ligar, a compra paga cria um acesso em cx_acessos com plano 'passe_24h' e expira_em = agora + 24 h
 // (o controle de acesso por prazo já existe e vale para qualquer plano).
@@ -848,7 +848,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         return { ...p, vendidos: v > 0 ? v : null, avaliacoes: n.length ? { media: Math.round((n.reduce((a, b) => a + b, 0) / n.length) * 10) / 10, total: n.length } : null };
       }) });
     }
-    // ----- Degustação diária (visitante sem login): 5 questões por dia; a cota só consome ao RESPONDER -----
+    // ----- Demonstração diária (quem não pagou): 1 questão por dia no total; a cota só consome ao RESPONDER -----
     if (path.startsWith('/public/degustacao')) {
       const c = q.get('curso') ?? body.curso_id ?? 'pm-sp-soldado';
       if (!(await cursoValido(c))) return fail('Curso inválido');
@@ -862,8 +862,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         db.from('cx_degustacao').select('questao_id,correta').eq('visitante', vis).eq('dia', dia),
         db.from('cx_degustacao').select('questao_id', { count: 'exact', head: true }).eq('ip_hash', ipHash).eq('dia', dia),
       ]);
-      const doCurso = (feitas ?? []).filter((f: any) => ids.includes(f.questao_id)); // a cota é separada por curso (5 PM + 5 GCM)
-      const usadas = doCurso.length;
+      const doCurso = (feitas ?? []).filter((f: any) => ids.includes(f.questao_id));
+      const usadas = (feitas ?? []).length; // a cota é única no dia (PM e GCM somados)
       const restam = Math.max(0, Math.min(DEGUSTACAO_N - usadas, DEGUSTACAO_IP_MAX - (porIp ?? 0)));
       if (path === '/public/degustacao' && req.method === 'GET') {
         const qs = await lerQuestoes(ids);
@@ -873,7 +873,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       if (path === '/public/degustacao/responder' && req.method === 'POST') {
         if (!uuidOk(body.questao_id) || !ids.includes(body.questao_id)) return fail('Esta questão não faz parte da degustação de hoje.');
         const ja = doCurso.find((f: any) => f.questao_id === body.questao_id);
-        if (!ja && restam <= 0) return fail('Você já usou as ' + DEGUSTACAO_N + ' questões grátis de hoje. Volte amanhã ou entre na lista de espera.', 429);
+        if (!ja && restam <= 0) return fail('Você já respondeu a questão grátis de hoje. Volte amanhã — ou garanta o plano anual para ter acesso completo.', 429);
         const { data: qt } = await db.from('cx_questoes').select('id,gabarito,comentario').eq('id', body.questao_id).eq('publicado', true).maybeSingle();
         if (!qt) return fail('Questão não encontrada', 404);
         const correta = Number(body.resposta) === qt.gabarito;

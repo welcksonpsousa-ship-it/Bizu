@@ -71,10 +71,17 @@ async function api(path, opts = {}) {
     if (!opts._repetido) { const s = await fetch(API + '/session', { credentials: 'same-origin' }).catch(() => null); if (s && s.ok) { opts._repetido = true; return api(path, opts); } }
     location.reload(); throw new Error('Sessão expirada');
   }
-  if (d.codigo === 'acesso_expirado') { mostrarAcessoBloqueado(d.message); throw new Error(d.message); }
+  if (d.codigo === 'acesso_expirado') {
+    // plano encerrado/cancelado no meio do uso: volta para a aba de demonstração e plano anual
+    if (d.acesso && SEM_PLANO.includes(d.acesso.situacao)) { location.replace('/venda.html'); throw new Error(d.message); }
+    mostrarAcessoBloqueado(d.message); throw new Error(d.message);
+  }
   if (r.status >= 400 || d.error) throw new Error(d.message || 'Erro ' + r.status);
   return d;
 }
+// Quem não tem plano pago não entra na área do aluno: vai para a aba "Plano anual e demonstração" (/venda.html).
+// Só "suspenso" (decisão da administração) e "aguardando" (pago, acesso ainda não começou) mostram o aviso aqui.
+const SEM_PLANO = ['sem_acesso', 'reservado', 'pagamento_pendente', 'expirado', 'cancelado'];
 function mostrarAcessoBloqueado(msg) {
   $('acessoBloqMsg').textContent = msg || 'Seu acesso está encerrado. Procure o administrador.';
   $('acessoBloq').classList.remove('hidden');
@@ -202,7 +209,7 @@ async function iniciar() {
   const d = await api('/bootstrap');
   // Só quem pagou entra na área do aluno. Reserva (garante só o preço) ou pagamento ainda não confirmado:
   // a pessoa vai para a página do plano, onde vê a reserva, paga ou cancela — nada da plataforma aparece.
-  if (d.acesso && ['reservado', 'pagamento_pendente'].includes(d.acesso.situacao)) { location.replace('/venda.html' + location.search); return; }
+  if (d.acesso && SEM_PLANO.includes(d.acesso.situacao)) { location.replace('/venda.html' + location.search); return; }
   $('gate').style.display = 'none'; $('shell').classList.add('on');
   lsSet('cx-sess', '1'); document.documentElement.classList.remove('cx-sess');
   S.cursos = d.cursos || []; S.admin = !!d.admin; S.perfil = d.profile || {}; S.email = d.profile?.email || '';

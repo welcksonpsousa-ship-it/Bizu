@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pré-lançamento — Bizu do Concurseiro X</title>
+<title>Plano anual e demonstração — Bizu do Concurseiro X</title>
 <meta name="description" content="Plano anual PM SP Soldado + GCM SP do Bizu do Concurseiro X: questões, simulados, apostilas, aulas e radar de editais.">
 <meta name="theme-color" content="#0b1017">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,16 +16,37 @@
 <div id="vdTeste" class="vd-teste hidden" role="note">AMBIENTE DE TESTE — pagamentos simulados, nada é cobrado.</div>
 <header class="pub-hdr">
   <a class="pub-marca" href="/"><img src="/img/logo-192.png" alt="" width="38" height="38">Bizu do Concurseiro X</a>
-  <nav class="pub-nav" aria-label="Páginas"><a href="/radar.html">Radar PM/GCM</a><a href="/edital.html">Edital verticalizado</a><a href="/degustacao.html">5 grátis por dia</a><a class="entrar" href="/" id="pubEntrar">Entrar</a></nav>
+  <nav class="pub-nav" aria-label="Páginas"><a href="/radar.html">Radar PM/GCM</a><a href="/edital.html">Edital verticalizado</a><a href="/degustacao.html">Questão do dia</a><a class="entrar" href="/" id="pubEntrar">Entrar</a></nav>
 </header>
 <main id="vdMain">
   <p class="muted" id="vdCarregando">Carregando…</p>
+  <!-- situação de quem chegou aqui: plano encerrado, conta sem plano, reserva (pelo link do e-mail) ou criação de senha -->
+  <section id="vdConta" class="card vd-conta hidden" aria-live="polite"></section>
+  <section id="vdSenha" class="card hidden">
+    <h2>Crie a sua senha</h2>
+    <p class="muted" id="vdSenhaOla">Pagamento confirmado. Falta só criar a senha para entrar na plataforma.</p>
+    <form id="vdSenhaForm" class="vd-form" novalidate>
+      <div class="vd-grid">
+        <label>Nova senha (mín. 8 caracteres)<input id="sNova" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Repita a senha<input id="sNova2" type="password" autocomplete="new-password" minlength="8" required></label>
+      </div>
+      <button class="btn btn-pri vd-cta" id="sBotao" type="submit">Criar senha e entrar</button>
+      <p class="small" id="sMsg" role="alert" aria-live="polite"></p>
+    </form>
+  </section>
 
   <!-- antes de 26/12/2026: nada de preço -->
   <section id="vdAntes" class="hidden">
     <h1>Pré-lançamento <span>em breve</span></h1>
     <p class="sub">As condições do pré-lançamento serão divulgadas aqui. Entre na lista de espera e avisamos você.</p>
     <a class="btn btn-pri" href="/#espera">Entrar na lista de espera</a>
+  </section>
+
+  <!-- demonstração: 1 questão grátis por dia (a mesma cota da página "Questão do dia") -->
+  <section id="vdDemo" class="card vd-demo">
+    <div class="vd-demo-cab"><h2>Questão grátis do dia</h2><div class="filtros" role="group" aria-label="Escolha o curso"><button type="button" data-dc="pm-sp-soldado" aria-pressed="true">PM-SP</button><button type="button" data-dc="gcm-geral" aria-pressed="false">GCM</button></div></div>
+    <p class="muted small" id="vdDemoCont">Uma amostra da plataforma: 1 questão por dia, de PM ou de GCM, com gabarito comentado.</p>
+    <div id="vdDemoQ" aria-live="polite"><p class="muted">Carregando…</p></div>
   </section>
 
   <!-- oferta (pré-lançamento ou depois) -->
@@ -72,10 +93,8 @@
           <label>E-mail<input id="fEmail" type="email" autocomplete="email" required></label>
           <label>CPF<input id="fCpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required></label>
           <label>Celular com DDD<input id="fTel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" required></label>
-          <label>Crie uma senha (mín. 8 caracteres)<input id="fSenha" type="password" autocomplete="new-password" minlength="8" required></label>
-          <label>Repita a senha<input id="fSenha2" type="password" autocomplete="new-password" minlength="8" required></label>
         </div>
-        <p class="muted small">Já tem conta no Bizu do Concurseiro X? Use o mesmo e-mail e a senha dela.</p>
+        <p class="muted small">Você não cria senha agora. Depois do pagamento confirmado, você recebe por e-mail o comprovante com o link para criar a senha e entrar na plataforma. Já tem conta? Use o mesmo e-mail.</p>
         <fieldset class="vd-metodo" id="vdMetodo">
           <legend>Forma de pagamento</legend>
           <label><input type="radio" name="metodo" value="pix" checked> <span id="vdMPix">Pix</span></label>
