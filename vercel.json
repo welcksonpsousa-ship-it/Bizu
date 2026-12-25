@@ -4,6 +4,11 @@
       "source": "/apostilas",
       "destination": "/#v=m-pdf",
       "permanent": false
+    },
+    {
+      "source": "/reserva",
+      "destination": "/venda.html",
+      "permanent": false
     }
   ],
   "rewrites": [

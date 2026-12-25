@@ -97,3 +97,4 @@ label.vd-aceite{flex-direction:row;align-items:flex-start;gap:8px;color:var(--te
 .vd-demo-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .vd-demo-cab h2{margin:0}.vd-demo .filtros{margin:0}
 .vd-demo .q-gab{white-space:pre-line}
+.vd-lgpd{margin:0 0 8px}

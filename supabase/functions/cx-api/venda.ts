@@ -14,10 +14,10 @@ export const VENDA = {
   // false: o acesso só começa em 01/01/2027. true: libera na confirmação do pagamento.
   ACESSO_ANTECIPADO: false,
   // Reserva do pré-lançamento (horário de Brasília, UTC−3, sem horário de verão).
-  inicio: '2026-12-26T03:00:00Z',          // 26/12/2026 00:00
+  inicio: '2026-12-25T03:00:00Z',          // 25/12/2026 00:00 (vale desde a publicação)
   fim: '2027-01-01T02:59:59Z',             // 31/12/2026 23:59:59
   // Cobrança: só a partir de 01/01/2027 (antes disso, nenhum pagamento é criado).
-  cobrancaInicio: '2027-01-01T03:00:00Z',  // 01/01/2027 00:00
+  cobrancaInicio: '2027-01-02T03:00:00Z',  // 02/01/2027 00:00 (janela de pagamento: 02 a 10/01/2027)
   // Quem reservou paga pelo preço do pré-lançamento até esta data [DECIDIR o prazo].
   reservaPagarAte: '2027-01-11T02:59:59Z', // 10/01/2027 23:59:59
   // Acesso: começa em 01/01/2027 (ou no pagamento, se for depois) e vai até 31/12/2027 [DECIDIR].
@@ -45,6 +45,7 @@ export const VENDA = {
     nome: '',        // [A PREENCHER] nome completo ou razão social
     documento: '',   // [A PREENCHER] CPF ou CNPJ
     endereco: '',    // [A PREENCHER] endereço físico
+    responsavel: '', // [A PREENCHER] nome do responsável
   },
   descritorFatura: 'BIZUCONCURSEIRO',      // conferir o limite de caracteres no painel do Asaas
   termosVersao: '2026-12-26',
@@ -75,7 +76,7 @@ export function arrependimentoAte(liberacaoIso?: string | null): string {
 // Liberação efetiva de um pedido pago: o que vier depois entre o início do acesso e o pagamento.
 const liberacaoDo = (p: any) => new Date(Math.max(ms(p.acesso_inicio ?? VENDA.acessoInicio), ms(p.pago_em ?? VENDA.acessoInicio))).toISOString();
 export function fornecedorCompleto() {
-  const f = VENDA.fornecedor; return !!(f.nome && f.documento && f.endereco);
+  const f = VENDA.fornecedor; return !!(f.nome && f.documento && f.endereco && f.responsavel);
 }
 export function fase(agora: number): 'antes' | 'prelancamento' | 'depois' {
   if (agora < ms(VENDA.inicio)) return 'antes';
@@ -336,7 +337,7 @@ export function ofertaPublica(agora: number, teste: boolean) {
     cobranca_inicio: VENDA.cobrancaInicio, cobranca_aberta: cobrancaAberta(agora), reserva_pagar_ate: VENDA.reservaPagarAte,
     plano: { ...VENDA.plano }, plano_depois: { ...VENDA.planoDepois },
     acesso_antecipado: VENDA.ACESSO_ANTECIPADO, acesso_inicio: VENDA.acessoInicio, acesso_fim: VENDA.acessoFim,
-    arrependimento_ate: arrependimentoAte(), arrependimento_dias: VENDA.arrependimentoDias,
+    arrependimento_ate: arrependimentoAte(VENDA.cobrancaInicio), arrependimento_dias: VENDA.arrependimentoDias,
     fornecedor: VENDA.fornecedor, fornecedor_completo: fornecedorCompleto(),
     pagamento: pag,
     // reserva: só precisa do fornecedor identificado; compra: também do meio de pagamento funcionando
@@ -397,10 +398,18 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
       if ((count ?? 0) >= 8) return fail('Muitas tentativas a partir desta conexão. Tente de novo em uma hora.', 429);
     }
     // Um pedido em aberto (ou pago) por e-mail: quem já reservou usa o link que recebeu.
-    const { data: ja } = await db.from('cx_vendas_pedidos').select('id,status').ilike('email', email).eq('teste', c.teste).in('status', ['reservado', 'pendente', 'pago', 'reembolso_solicitado']).limit(1);
+    // Um pedido em aberto (ou pago) por e-mail E por CPF: não duplica reserva.
+    const ABERTO_OU_PAGO = ['reservado', 'pendente', 'pago', 'reembolso_solicitado'];
+    const [{ data: porEmail }, { data: porCpf }] = await Promise.all([
+      db.from('cx_vendas_pedidos').select('id,status,email').eq('teste', c.teste).in('status', ABERTO_OU_PAGO).eq('email', email).limit(1),
+      db.from('cx_vendas_pedidos').select('id,status,email').eq('teste', c.teste).in('status', ABERTO_OU_PAGO).eq('cpf', cpf).limit(1),
+    ]);
+    const ja = porEmail?.length ? porEmail : porCpf;
     if (ja?.length) {
       const pago = ['pago', 'reembolso_solicitado'].includes(ja[0].status);
-      return fail(pago ? 'Este e-mail já tem o plano anual. Entre na plataforma com a sua senha.' : 'Este e-mail já tem uma reserva ou um pagamento em aberto. Use o link que enviamos para o seu e-mail.', 409);
+      const qual = String(ja[0].email).toLowerCase() === email ? 'Este e-mail' : 'Este CPF';
+      return fail(pago ? `${qual} já tem o plano anual. Entre na plataforma com a sua senha.`
+        : `${qual} já tem uma reserva. O preço do pré-lançamento (12× de ${reais(VENDA.plano.parcelaCentavos)} ou ${reais(VENDA.plano.pixCentavos)} no Pix) está garantido: o link de pagamento chega por e-mail e vale de ${dataBR(VENDA.cobrancaInicio)} até ${dataBR(VENDA.reservaPagarAte)}.`, 409);
     }
     const comum = { user_id: null, nome, email, cpf, telefone: tel, plano: VENDA.plano.id, teste: c.teste, token: novoToken(), aceite_termos_em: new Date().toISOString(), aceite_versao: VENDA.termosVersao, ip, user_agent: (req.headers.get('user-agent') ?? '').slice(0, 300) };
     if (reserva) {
@@ -552,7 +561,7 @@ export async function rotasAlunoVenda(c: Ctx & { uid: string; admin: boolean }):
     if (!c.admin) return fail('Acesso restrito à administração', 403);
     const [{ data: ps }, { data: evs }, { data: ems }] = await Promise.all([
       // no ambiente de teste a Central mostra os links que iriam por e-mail (reserva/pagamento e criação de senha)
-      db.from('cx_vendas_pedidos').select('id,nome,email,metodo,gateway,status,valor_centavos,parcelas,criado_em,pago_em,protocolo,teste,preco_garantido,senha_definida_em' + (c.teste ? ',token,senha_token' : '')).eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
+      db.from('cx_vendas_pedidos').select('id,nome,email,cpf,telefone,metodo,gateway,status,valor_centavos,parcelas,criado_em,reservado_em,pago_em,protocolo,teste,preco_garantido,senha_definida_em,aceite_termos_em' + (c.teste ? ',token,senha_token' : '')).eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
       db.from('cx_vendas_eventos').select('id,gateway,evento_id,tipo,classe,pedido_id,recebido_em,resultado').order('id', { ascending: false }).limit(50),
       db.from('cx_emails_log').select('id,para,assunto,modelo,status,criado_em').order('id', { ascending: false }).limit(50),
     ]);

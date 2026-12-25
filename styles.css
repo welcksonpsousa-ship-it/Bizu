@@ -1117,3 +1117,7 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
 .gh-gratis-lista a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);text-decoration:none}
 .gh-gratis-lista a:hover,.gh-gratis-lista a:focus-visible{border-color:var(--accent-line);background:var(--accent-soft)}
 .gh-gratis-lista span{font-size:13px;color:var(--text-2)}
+/* faixa da oferta na tela de entrada (pré-lançamento) */
+.gate-oferta{display:block;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(212,167,58,.45);background:rgba(212,167,58,.12);color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.45}
+.gate-oferta strong{color:#e9c86b}.gate-oferta:hover{background:rgba(212,167,58,.2)}
+.gate-oferta[hidden],#espera[hidden]{display:none}

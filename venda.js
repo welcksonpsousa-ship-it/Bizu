@@ -34,7 +34,7 @@
   async function sair(e) { if (e) e.preventDefault(); try { await api('/logout', { method: 'POST' }); } catch (er) { /* segue */ } location.href = '/venda.html' + (agoraParam ? '?agora=' + encodeURIComponent(agoraParam) : ''); }
 
   api('/public/stats').then((s) => {
-    $('vdNumeros').textContent = `${Number(s.questoes).toLocaleString('pt-BR')} questões publicadas, ${s.simulados} simulados e provas, ${s.apostilas} apostilas`;
+    $('vdNumeros').textContent = `${Number(s.questoes).toLocaleString('pt-BR')} questões publicadas (reais de provas anteriores e autorais do Bizu), ${s.simulados} simulados e provas, ${s.apostilas} apostilas`;
   }).catch(() => {});
 
   /* ---------- 1) criar a senha pelo link do comprovante ---------- */
@@ -134,11 +134,11 @@
       ['E-mail', `<a href="mailto:${of.emails.suporte}">${of.emails.suporte}</a> (suporte) · <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> (financeiro)`],
       ['Serviço', 'Plataforma on-line de preparação para os concursos de Soldado PM SP e Guarda Civil Municipal de SP: questões, simulados, apostilas, aulas, cronograma e radar de editais. Plano anual. Sem garantia de aprovação.'],
       ['Preço', reserva ? `Pré-lançamento: ${precoTxt(p)} Reserva sem cobrança; pagamento de ${cob} a ${dataBR(of.reserva_pagar_ate)}.` : precoTxt(pd)],
-      ['Acesso', `Liberado só depois do pagamento confirmado (a partir de ${ini}), válido até ${dataBR(of.acesso_fim)}. A senha é criada pelo link que vai junto com o comprovante de pagamento.`],
-      ['Arrependimento', `${of.arrependimento_dias} dias corridos da liberação do acesso (pagando em ${ini}, até ${dataBR(of.arrependimento_ate)}), por <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou em Minha conta → Desistir da compra.`],
+      ['Acesso', `Liberado só depois do pagamento confirmado (a partir de ${cob}), válido até ${dataBR(of.acesso_fim)}. A senha é criada pelo link que vai junto com o comprovante de pagamento.`],
+      ['Arrependimento', `${of.arrependimento_dias} dias corridos da liberação do acesso (pagando em ${cob}, até ${dataBR(of.arrependimento_ate)}), por <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou em Minha conta → Desistir da compra.`],
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-    $('vdGarantia').innerHTML = `Direito de arrependimento (art. 49 do CDC): você pode desistir em até 7 dias corridos da liberação do acesso — pagando em ${ini}, até ${dataBR(of.arrependimento_ate)} —, sem justificar. Envie e-mail para <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou cancele na área do aluno. Devolvemos integralmente os valores pagos, sem multa e sem desconto de taxas: no cartão, estorno total via administradora; no Pix, devolução pelo mesmo meio.${reserva ? ' Na reserva nada é cobrado: para desistir, basta não pagar ou cancelar pelo link do e-mail.' : ''}`;
-    $('faqAcesso').textContent = `Só depois do pagamento confirmado (a partir de ${ini}). Junto com o comprovante, você recebe por e-mail o link para criar a sua senha e entrar. O acesso vale até ${dataBR(of.acesso_fim)}. Antes disso, só a demonstração (1 questão grátis por dia) fica disponível.`;
+    $('vdGarantia').innerHTML = `Direito de arrependimento (art. 49 do CDC): você pode desistir em até 7 dias corridos da liberação do acesso — pagando em ${cob}, até ${dataBR(of.arrependimento_ate)} —, sem justificar. Envie e-mail para <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou cancele na área do aluno. Devolvemos integralmente os valores pagos, sem multa e sem desconto de taxas: no cartão, estorno total via administradora; no Pix, devolução pelo mesmo meio.${reserva ? ' Na reserva nada é cobrado: para desistir, basta não pagar ou cancelar pelo link do e-mail.' : ''}`;
+    $('faqAcesso').textContent = `Só depois do pagamento confirmado (a partir de ${cob}). Junto com o comprovante, você recebe por e-mail o link para criar a sua senha e entrar. O acesso vale até ${dataBR(of.acesso_fim)}. Antes disso, só a demonstração (1 questão grátis por dia) fica disponível.`;
     $('faqPagar').textContent = reserva
       ? `Agora você só reserva (nada é cobrado). Em ${cob} enviamos para o seu e-mail o link de pagamento: Pix ${reais(p.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${reais(p.parcelaCentavos)} sem juros (total ${reais(p.totalCentavos)}), até ${dataBR(of.reserva_pagar_ate)}. Na fatura do cartão a compra aparece com um nome que identifica o Bizu do Concurseiro.`
       : `Pix ${reais(pd.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${mensal} sem juros (total ${reais(pd.totalCentavos)}). Quem reservou no pré-lançamento paga ${reais(p.parcelaCentavos)}/mês até ${dataBR(of.reserva_pagar_ate)}, pelo link do e-mail.`;
@@ -200,7 +200,7 @@
     $('vdSumario').innerHTML = `<strong>Resumo do contrato</strong><ul>
       <li>Plano anual PM SP Soldado + GCM SP — ${reserva ? `preço do pré-lançamento: 12× de ${reais(p.parcelaCentavos)} no cartão, sem juros (total ${reais(p.totalCentavos)}), ou ${reais(p.pixCentavos)} no Pix` : met === 'pix' ? `${reais(p.pixCentavos)} à vista no Pix` : `12× de ${reais(p.parcelaCentavos)} no cartão, sem juros (total ${reais(p.totalCentavos)})`}.</li>
       ${reserva ? `<li><strong>Reserva sem cobrança: garante só o preço.</strong> A cobrança abre em ${dataBR(OF.cobranca_inicio)}; pague até ${dataBR(OF.reserva_pagar_ate)} pelo link do e-mail. Se não pagar, a reserva perde o efeito, sem custo.</li>` : ''}
-      <li>Acesso à plataforma só depois do pagamento confirmado (a partir de ${dataBR(OF.acesso_inicio)}), válido até ${dataBR(OF.acesso_fim)}. A senha é criada pelo link que vai com o comprovante. Uso pessoal: a conta não pode ser compartilhada.</li>
+      <li>Acesso à plataforma só depois do pagamento confirmado (a partir de ${dataBR(OF.cobranca_inicio)}), válido até ${dataBR(OF.acesso_fim)}. A senha é criada pelo link que vai com o comprovante. Uso pessoal: a conta não pode ser compartilhada.</li>
       <li>Arrependimento em até 7 dias corridos da liberação do acesso, com devolução integral (${OF.emails.financeiro}).</li>
       <li>Sem garantia de aprovação. Suporte: ${OF.emails.suporte}.</li></ul>`;
   }
@@ -239,7 +239,7 @@
         metodo: (document.querySelector('input[name="metodo"]:checked') || {}).value, aceite: true } });
       if (r.reserva) {
         show('vdForm', false); show('vdResultado', true);
-        $('vdResultado').innerHTML = `<h3>Reserva confirmada!</h3><p class="vd-status ok">Nada foi cobrado. A reserva garante só o preço do pré-lançamento. Enviamos para o seu e-mail um link pessoal: por ele, a partir de <strong>${dataBR(r.cobranca_inicio)}</strong>, você paga até <strong>${dataBR(r.pagar_ate)}</strong>. Depois do pagamento chega o comprovante com o link para criar a sua senha e entrar na plataforma.</p>`;
+        $('vdResultado').innerHTML = `<h3>Reserva confirmada!</h3><p class="vd-status ok">Nada foi cobrado. A reserva garante só o preço do pré-lançamento. Preço garantido: <strong>12× de ${reais(OF.plano.parcelaCentavos)}</strong> no cartão ou <strong>${reais(OF.plano.pixCentavos)}</strong> no Pix. O link de pagamento chega por e-mail e vale de <strong>${dataBR(r.cobranca_inicio)} a ${dataBR(r.pagar_ate)}</strong>. Depois do pagamento chega o comprovante com o link para criar a sua senha e entrar na plataforma.</p>`;
       } else cobranca(r, r.link);
     } catch (er) { m.textContent = er.message; b.disabled = false; b.textContent = txt; }
   });

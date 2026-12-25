@@ -113,7 +113,7 @@
               card.querySelector('.q-gab').textContent = (r.correta ? 'Você acertou! ' : 'Você errou. ') + 'Gabarito: ' + 'ABCDE'[r.gabarito] + (r.comentario ? '\n' + r.comentario : '');
               cont({ restam: r.restam, limite: d.limite });
             } catch (e) {
-              card.querySelector('.q-gab').innerHTML = esc(e.message) + (e.status === 429 ? ' <a href="/#espera">Entrar na lista de espera</a>' : '');
+              card.querySelector('.q-gab').innerHTML = esc(e.message) + (e.status === 429 ? ' <a href="/venda.html">Conhecer o plano anual</a>' : '');
               card.querySelectorAll('.q-op').forEach((x) => { x.disabled = e.status === 429; });
             }
           }));

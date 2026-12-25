@@ -172,6 +172,9 @@ function renderPlanos() {
     const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
     const dt = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     const p = of.plano, pd = of.plano_depois, pre = of.fase === 'prelancamento';
+    const esp = $('espera'); if (esp) esp.hidden = true;
+    const go = $('gateOferta');
+    if (go) { go.innerHTML = pre ? `<strong>Reserva até ${dt(of.termina_em)}:</strong> plano anual 12× de ${reais(p.parcelaCentavos)} — sem cobrança agora <span aria-hidden="true">→</span>` : `<strong>Plano anual:</strong> 12× de ${reais(pd.parcelaCentavos)} <span aria-hidden="true">→</span>`; go.hidden = false; }
     box.innerHTML = `<div class="plano-card destaque">
       <div class="plano-nome">${pre ? 'Pré-lançamento — ' : ''}Plano anual PM SP Soldado + GCM SP</div>
       ${pre ? `<div class="plano-preco"><strong>12× de ${reais(p.parcelaCentavos)}</strong> <span class="muted small">no cartão, sem juros · total ${reais(p.totalCentavos)} · ou ${reais(p.pixCentavos)} no Pix</span></div>
@@ -1741,7 +1744,7 @@ async function renderConta() {
           catch (e) { m.textContent = e.message; }
         });
       } else {
-        ab.innerHTML = `<p class="small"><strong>Você ainda não tem uma assinatura ativa.</strong></p><p class="muted small">O acesso é liberado para alunos com e-mail cadastrado ou após a compra — as vendas abrem em janeiro de 2027. Para garantir sua vaga, entre na lista de espera. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'suporte@bizudoconcurseirox.com.br')}.</p>`;
+        ab.innerHTML = `<p class="small"><strong>Você ainda não tem uma assinatura ativa.</strong></p><p class="muted small">O acesso é liberado depois da compra do plano anual. <a href="/venda.html">Conheça o plano e a reserva do pré-lançamento</a>. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'suporte@bizudoconcurseirox.com.br')}.</p>`;
       }
     }
     if (d.email_pendente) $('msgEmail').textContent = 'Troca pendente de confirmação para ' + d.email_pendente + '.';
@@ -2148,7 +2151,12 @@ async function renderAdmVendas() {
     const quando = (x) => x ? new Date(x).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '—';
     box.innerHTML = `<div class="card mb2"><div class="card-title">Pré-lançamento${of.teste ? ' · AMBIENTE DE TESTE' : ''}</div>
       <p class="small">Fase: <strong>${esc(of.fase || '?')}</strong> · pagamento: <strong>${esc(of.pagamento || '?')}</strong> · checkout ${of.checkout_aberto ? '<strong>aberto</strong>' : '<strong>fechado</strong>'}${of.fornecedor_completo ? '' : ' · <span style="color:#f3746a">falta preencher fornecedor (nome, CPF/CNPJ, endereço)</span>'}</p>
-      <p class="small">Pedidos: <strong>${d.resumo.pedidos}</strong> · pagos: <strong>${d.resumo.pagos}</strong> · receita bruta: <strong>${reais(d.resumo.receita_centavos)}</strong></p></div>
+      <p class="small">Reservas abertas: <strong>${d.resumo.reservas}</strong> · pedidos: <strong>${d.resumo.pedidos}</strong> · pagos: <strong>${d.resumo.pagos}</strong> · receita bruta: <strong>${reais(d.resumo.receita_centavos)}</strong></p></div>
+      <div class="card mb2"><div class="card-title">Reservas do pré-lançamento (${d.pedidos.filter((p) => p.preco_garantido).length})</div>
+        <div class="flex gap2 wrap mb2"><button class="btn-ghost btn-sm" type="button" id="vdCsv">Exportar reservas (CSV)</button><span class="muted small">Dados pessoais: uso só para a reserva e o link de pagamento (LGPD).</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data/hora</th><th>Nome</th><th>E-mail</th><th>CPF</th><th>Celular</th><th>Situação</th></tr></thead><tbody>
+        ${d.pedidos.filter((p) => p.preco_garantido).map((p) => `<tr><td>${quando(p.reservado_em || p.criado_em)}</td><td>${esc(p.nome)}</td><td>${esc(p.email)}</td><td>${esc(p.cpf || '')}</td><td>${esc(p.telefone || '')}</td><td>${esc(p.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhuma reserva ainda.</td></tr>'}
+        </tbody></table></div></div>
       <div class="card mb2"><div class="card-title">Pedidos</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Aluno</th><th>Forma</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
       ${d.pedidos.map((p) => `<tr><td>${quando(p.criado_em)}</td><td>${esc(p.nome)}<br><span class="muted small">${esc(p.email)}</span></td><td>${esc(p.metodo)}${p.parcelas > 1 ? ' ' + p.parcelas + '×' : ''} · ${esc(p.gateway)}</td><td>${reais(p.valor_centavos)}</td><td>${esc(p.status)}${p.protocolo ? '<br><span class="muted small">' + esc(p.protocolo) + '</span>' : ''}</td>
         <td>${p.status === 'pendente' && (p.gateway === 'link' || p.gateway === 'manual') ? `<button class="btn-ghost btn-sm" data-vd="marcar_pago" data-id="${p.id}">Confirmar pagamento</button>` : ''}${['pago', 'reembolso_solicitado'].includes(p.status) ? `<button class="btn-ghost btn-sm" data-vd="reembolsar" data-id="${p.id}">Reembolsar</button>` : ''}
@@ -2159,6 +2167,14 @@ async function renderAdmVendas() {
       ${d.eventos.map((e) => `<tr><td>${quando(e.recebido_em)}</td><td>${esc(e.gateway)}</td><td>${esc(e.tipo)}</td><td>${esc(e.resultado || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum evento.</td></tr>'}</tbody></table></div></div>
       <div class="card mb2"><div class="card-title">E-mails transacionais</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Para</th><th>Modelo</th><th>Situação</th></tr></thead><tbody>
       ${d.emails.map((e) => `<tr><td>${quando(e.criado_em)}</td><td>${esc(e.para)}</td><td>${esc(e.modelo)}</td><td>${esc(e.status === 'sem_provedor' ? 'não enviado (falta configurar o envio)' : e.status)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum e-mail.</td></tr>'}</tbody></table></div></div>`;
+    const csv = $('vdCsv');
+    if (csv) csv.addEventListener('click', () => {
+      const cel = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const linhas = [['data_hora', 'nome', 'email', 'cpf', 'celular', 'situacao', 'aceite_termos_em'].join(';')]
+        .concat(d.pedidos.filter((p) => p.preco_garantido).map((p) => [quando(p.reservado_em || p.criado_em), p.nome, p.email, p.cpf, p.telefone, p.status, quando(p.aceite_termos_em)].map(cel).join(';')));
+      const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'reservas-bizu-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
     box.querySelectorAll('[data-vd]').forEach((b) => b.addEventListener('click', async () => {
       const txt = b.dataset.vd === 'reembolsar' ? 'Reembolsar este pedido? O valor é devolvido integralmente e o acesso é cancelado na hora.' : 'Confirmar que este pagamento foi recebido? O acesso do aluno será liberado conforme o plano.';
       if (!(await confirmar(txt))) return;
