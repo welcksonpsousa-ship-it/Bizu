@@ -135,7 +135,7 @@
           ${p.avaliacoes ? `<div class="small">★ ${String(p.avaliacoes.media).replace('.', ',')} de 5 · ${p.avaliacoes.total} ${p.avaliacoes.total === 1 ? 'avaliação' : 'avaliações'} de quem comprou</div>` : ''}
           ${p.vendidos ? `<div class="small muted">${fmtN(p.vendidos)} ${p.vendidos === 1 ? 'vendido' : 'vendidos'}</div>` : ''}
           <div class="acoes">${d.vendas_abertas ? '' : '<a class="btn btn-pri" href="/#espera">Avise-me quando abrir</a>'}</div></article>`;
-      }).join('') : '<div class="card"><strong>Nenhum produto avulso disponível ainda.</strong><p class="muted">Os materiais avulsos entram aqui quando as vendas abrirem. Entre na lista de espera para ser avisado.</p><a class="btn btn-pri" href="/#espera">Entrar na lista de espera</a></div>';
+      }).join('') : '<div class="card"><strong>Nenhum produto avulso disponível ainda.</strong><p class="muted">Os materiais avulsos entram aqui em breve. Enquanto isso, o conteúdo completo está no <a href="/venda.html">plano anual</a>.</p><a class="btn btn-pri" href="/venda.html">Conhecer o plano anual</a></div>';
     }).catch((e) => { $('ljLista').innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
   }
 })();

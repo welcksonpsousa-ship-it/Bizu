@@ -901,7 +901,7 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     if (acesso?.bloqueado && !ROTAS_LIVRES_SEM_ACESSO.includes(path)) {
       const fim = acesso.expira_em ? new Date(acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
       const msg = acesso.mensagem ?? (acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.'
-        : acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.'
+        : acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o suporte. Conheça o plano anual em bizudoconcurseirox.com.br/reserva.'
         : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`);
       return json({ error: true, codigo: 'acesso_expirado', message: msg, acesso: acessoPublico(acesso) }, 403);
     }
