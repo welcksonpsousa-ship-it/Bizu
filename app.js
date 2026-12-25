@@ -265,11 +265,70 @@ function showView(name, arg) {
     materias: renderMaterias, assunto: () => renderAssunto(arg), busca: () => { $('buscaInp').focus(); buscar(); },
     material: () => renderMaterial(name.slice(2)), meuresumo: renderMeuResumo, questoes: renderQuestoes,
     chatx: renderChatX, simulados: renderSimulados, salvas: renderSalvas, revisoes: renderRevisoes, redacao: renderRedacao,
-    desempenho: renderDesempenho, dominio: renderDominio, conta: renderConta, admin: renderAdmin,
+    desempenho: renderDesempenho, dominio: renderDominio, conta: renderConta, comousar: renderComoUsar, admin: renderAdmin,
   }[alvo];
   if (fn) fn();
 }
 $$('.nav-btn[data-v]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.v)));
+
+/* ---------------- COMO USAR O SITE (tutoriais) ---------------- */
+const TUTORIAIS = [
+  { bloco: 'Começando', sub: 'Primeiros passos na plataforma', videos: [
+    ['00', 'Apresentação', 'bjfVGHiewXE'],
+    ['14', 'Primeiro acesso', 'fQbZ72E_Bsc'],
+    ['13', 'Cronograma', 'yiTMdDeT1B8'],
+  ] },
+  { bloco: 'Estudando', sub: 'Os recursos do dia a dia', videos: [
+    ['01', 'Questões', 'zhcpk1qBu3o'],
+    ['02', 'Simulados', 'z2rotyyuBHA'],
+    ['03', 'Flashcards', 'N4n1YQ9zrWA'],
+    ['04', 'Lei Seca', 'qsusp2nMk5U'],
+    ['05', 'Apostilas e aulas', 's1DJSkWO-7g'],
+    ['06', 'Revisões', 'ON5He7gBa5c'],
+    ['07', 'Meu Resumo', '6USZgwgD3ak'],
+    ['12', 'Redação', 'f_bnMbnOqzI'],
+  ] },
+  { bloco: 'Acompanhando', sub: 'Editais, edital verticalizado e evolução', videos: [
+    ['09', 'Radar', '4EYi4IYt-ws'],
+    ['10', 'Edital verticalizado', 'aHDvpyU70to'],
+    ['15', 'Desempenho e meus erros', '65R4SCvMR0E'],
+    ['11', 'Desafio do dia', '7Ds_jLmnUDw'],
+  ] },
+  { bloco: 'Ajuda', sub: 'Dúvidas e acesso', videos: [
+    ['08', 'Chat X', '_tlIj1Oqa2U'],
+    ['16', 'Esqueci a senha', '2BdjUS257qs'],
+  ] },
+];
+function renderComoUsar() {
+  const box = $('tutoriaisLista');
+  if (!box || box.dataset.pronto) return;
+  box.dataset.pronto = '1';
+  box.innerHTML = TUTORIAIS.map((g) => `
+    <section class="tut-bloco" aria-label="${esc(g.bloco)}">
+      <div class="sec-title">${esc(g.bloco)}</div>
+      <div class="sec-sub">${esc(g.sub)}</div>
+      <div class="tut-grid">
+        ${g.videos.map(([n, titulo, id]) => `
+          <article class="tut-card">
+            <button type="button" class="tut-thumb" data-tut="${esc(id)}" aria-label="Assistir: Tutorial ${esc(n)} · ${esc(titulo)}">
+              <span class="tut-num">${esc(n)}</span>
+              <span class="tut-play" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span>
+            </button>
+            <div class="tut-titulo"><span class="tut-titulo-num">Tutorial ${esc(n)}</span>${esc(titulo)}</div>
+          </article>`).join('')}
+      </div>
+    </section>`).join('');
+  // Player só carrega ao clicar (lazy): nenhum iframe do YouTube pesa na abertura da aba.
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tut]');
+    if (!b) return;
+    const titulo = b.getAttribute('aria-label').replace(/^Assistir: /, '');
+    const wrap = document.createElement('div');
+    wrap.className = 'tut-player';
+    wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.tut)}?autoplay=1&rel=0" title="${esc(titulo)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    b.replaceWith(wrap);
+  });
+}
 document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) showView(g.dataset.go); });
 
 /* Menu lateral: recolher (desktop) e gaveta (mobile) */
