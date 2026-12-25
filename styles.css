@@ -1137,3 +1137,18 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
 .leitor-videos .muted,.leitor-videos .ap-vid .muted{color:#4A5A70}
 .leitor-videos .btn-ghost{color:#0F1B33;border-color:#9AA8BC;background:#fff}
 .leitor-videos .ap-vid-pol{background:#E7F3EC;color:#14532D}
+/* ---- Como usar o site (tutoriais) ---- */
+.tut-bloco{margin-bottom:26px}
+.tut-bloco .sec-sub{margin:2px 0 12px;color:var(--text-2);font-size:var(--fs-sm)}
+.tut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tut-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.tut-thumb{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--surface-3),var(--surface-2))}
+.tut-thumb:hover{background:linear-gradient(135deg,var(--primary-soft),var(--surface-2))}
+.tut-num{position:absolute;top:10px;left:12px;font-size:26px;font-weight:800;color:var(--accent-text);letter-spacing:.02em}
+.tut-play{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;box-shadow:var(--shadow-2)}
+.tut-play svg{width:26px;height:26px}
+.tut-titulo{padding:12px 14px;font-weight:600;font-size:var(--fs-base)}
+.tut-titulo-num{display:block;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.tut-player{aspect-ratio:16/9;background:#000}
+.tut-player iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:560px){.tut-grid{grid-template-columns:1fr 1fr;gap:10px}.tut-num{font-size:20px}.tut-play{width:44px;height:44px}.tut-titulo{padding:10px;font-size:var(--fs-sm)}}
