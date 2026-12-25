@@ -100,7 +100,7 @@
           const i = q.enunciado.lastIndexOf('\n\n— — —\n'); const enun = i >= 0 ? q.enunciado.slice(0, i) + '\n\n' + q.enunciado.slice(i + 8) : q.enunciado;
           return `<article class="card" data-q="${esc(q.id)}"><span class="badge">${n + 1} de ${d.questoes.length}</span><span class="badge">${q.tipo === 'real' ? 'Questão real' : 'Questão autoral Bizu'}</span><span class="badge">${esc([q.banca_ref || q.banca, q.ano].filter(Boolean).join(' · '))}</span>
           <div class="q-enun">${esc(enun)}</div>${(q.imagens || []).map((im) => `<img src="${esc(im.url)}" alt="${esc(im.alt || 'Imagem da questão')}" style="max-width:100%;border-radius:8px;margin-bottom:10px">`).join('')}
-          ${q.opcoes.map((o, k) => `<button type="button" class="q-op" data-i="${k}">${'ABCDE'[k]}) ${esc(o)}</button>`).join('')}<div class="q-gab" aria-live="polite"></div></article>`;
+          ${q.opcoes.map((o, k) => `<button type="button" class="q-op" data-i="${k}"${d.restam <= 0 && d.respondidas[q.id] === undefined ? ' disabled' : ''}>${'ABCDE'[k]}) ${esc(o)}</button>`).join('')}<div class="q-gab" aria-live="polite">${d.restam <= 0 && d.respondidas[q.id] === undefined ? 'Você já respondeu a questão grátis de hoje. Volte amanhã — ou garanta o plano anual para ter acesso a tudo.' : ''}</div></article>`;
         }).join('');
         document.querySelectorAll('#dgLista [data-q]').forEach((card) => {
           const respondida = d.respondidas[card.dataset.q];
