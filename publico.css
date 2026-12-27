@@ -98,3 +98,7 @@ label.vd-aceite{flex-direction:row;align-items:flex-start;gap:8px;color:var(--te
 .vd-demo-cab h2{margin:0}.vd-demo .filtros{margin:0}
 .vd-demo .q-gab{white-space:pre-line}
 .vd-lgpd{margin:0 0 8px}
+.vd-gratis{font-weight:700;color:var(--ok);margin:0 0 12px}
+.vd-ajuda{font-size:12.5px;color:var(--text-3)}
+.vd-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.vd-passos{margin:0;padding-left:20px}.vd-passos li{margin:6px 0}

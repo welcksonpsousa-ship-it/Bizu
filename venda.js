@@ -17,6 +17,7 @@
   const LINK = prm.get('r');                        // link pessoal da reserva/pedido (vem no e-mail)
   const SENHA = prm.get('senha');                   // link do comprovante para criar a senha
   let OF = null, desvio = 0, timer = null, PED = null, SESSAO = null;
+  const T0 = Date.now(); // antirrobô: quanto tempo o formulário ficou aberto antes de enviar
   const agora = () => Date.now() + desvio;
   const qsAgora = (pre = '?') => (agoraParam ? pre + 'agora=' + encodeURIComponent(OF ? new Date(agora()).toISOString() : agoraParam) : '');
   // Identificador deste navegador para a questão grátis do dia (1 por dia): guardado no navegador e enviado
@@ -118,11 +119,11 @@
     $('vdPreco').innerHTML = reserva
       ? `<div class="vd-parc">12× de <strong>${reais(p.parcelaCentavos)}</strong></div>
          <div class="muted">no cartão, sem juros · total ${reais(p.totalCentavos)} · ou ${reais(p.pixCentavos)} à vista no Pix</div>
-         <div class="vd-ancora"><strong>Reserve agora, sem pagar nada.</strong> A reserva garante só o preço: a cobrança abre em ${cob} e você mantém esse valor pagando até ${dataBR(of.reserva_pagar_ate)}. Depois do pré-lançamento o plano sobe para <strong>${mensal}/mês</strong>.</div>`
+         <div class="vd-ancora"><strong>Reserva gratuita, sem cobrança agora e sem criar senha.</strong> A reserva garante esse preço: o link de pagamento chega por e-mail em ${cob} e vale até ${dataBR(of.reserva_pagar_ate)}, às 23h59.<br><strong>Sem reserva:</strong> 12× de ${mensal} (total ${reais(pd.totalCentavos)}).</div>`
       : `<div class="vd-parc">12× de <strong>${mensal}</strong></div><div class="muted">no cartão, sem juros · total ${reais(pd.totalCentavos)} · ou ${reais(pd.pixCentavos)} à vista no Pix</div>
          <div class="vd-ancora">Reservou no pré-lançamento? Use o link que enviamos para o seu e-mail: o seu preço de ${reais(p.parcelaCentavos)}/mês vale até ${dataBR(of.reserva_pagar_ate)}.</div>`;
     $('vdInicio').textContent = reserva ? 'Nada é cobrado agora. O acesso à plataforma é liberado só depois do pagamento.' : 'Acesso liberado na confirmação do pagamento.';
-    $('vdCta').textContent = reserva ? 'Reservar minha vaga' : 'Assinar o plano anual';
+    $('vdCta').textContent = reserva ? 'Reservar meu preço' : 'Assinar o plano anual';
     $('vdCta').href = '#comprar';
 
     const f = of.fornecedor, falta = '<em class="vd-falta">a preencher antes da abertura</em>';
@@ -134,15 +135,15 @@
       ['E-mail', `<a href="mailto:${of.emails.suporte}">${of.emails.suporte}</a> (suporte) · <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> (financeiro)`],
       ['Serviço', 'Plataforma on-line de preparação para os concursos de Soldado PM SP e Guarda Civil Municipal de SP: questões, simulados, apostilas, aulas, cronograma e radar de editais. Plano anual. Sem garantia de aprovação.'],
       ['Preço', reserva ? `Pré-lançamento: ${precoTxt(p)} Reserva sem cobrança; pagamento de ${cob} a ${dataBR(of.reserva_pagar_ate)}.` : precoTxt(pd)],
-      ['Acesso', `Liberado só depois do pagamento confirmado (a partir de ${cob}), válido até ${dataBR(of.acesso_fim)}. A senha é criada pelo link que vai junto com o comprovante de pagamento.`],
-      ['Arrependimento', `${of.arrependimento_dias} dias corridos da liberação do acesso (pagando em ${cob}, até ${dataBR(of.arrependimento_ate)}), por <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou em Minha conta → Desistir da compra.`],
+      ['Acesso', `Liberado só depois do pagamento confirmado (a partir de ${cob}), pela conta criada no link que vai junto com o comprovante. Vale ${of.acesso_meses} meses a partir da liberação.`],
+      ['Cancelamento', `Reserva: a qualquer momento antes do pagamento, sem custo, por <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou pelo link do e-mail. Depois do pagamento: arrependimento de ${of.arrependimento_dias} dias corridos (art. 49 do CDC), com a data final exata no comprovante.`],
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-    $('vdGarantia').innerHTML = `Direito de arrependimento (art. 49 do CDC): você pode desistir em até 7 dias corridos da liberação do acesso — pagando em ${cob}, até ${dataBR(of.arrependimento_ate)} —, sem justificar. Envie e-mail para <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> ou cancele na área do aluno. Devolvemos integralmente os valores pagos, sem multa e sem desconto de taxas: no cartão, estorno total via administradora; no Pix, devolução pelo mesmo meio.${reserva ? ' Na reserva nada é cobrado: para desistir, basta não pagar ou cancelar pelo link do e-mail.' : ''}`;
-    $('faqAcesso').textContent = `Só depois do pagamento confirmado (a partir de ${cob}). Junto com o comprovante, você recebe por e-mail o link para criar a sua senha e entrar. O acesso vale até ${dataBR(of.acesso_fim)}. Antes disso, só a demonstração (1 questão grátis por dia) fica disponível.`;
+    $('vdGarantia').innerHTML = `<strong>Reserva não é compra:</strong> reservar em dezembro não cobra nada, não cria senha e não obriga você a pagar. Cancele a qualquer momento antes do pagamento, sem custo, pelo <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a>. Se pagar em janeiro, vale o arrependimento do art. 49 do CDC: desistência em até 7 dias corridos do evento mais recente entre a confirmação do pagamento e a liberação do acesso — a data final exata vai no e-mail do comprovante. Reembolso integral, sem multa e sem desconto de taxas (cartão: estorno total; Pix: devolução pelo mesmo meio).`;
+    $('faqAcesso').textContent = `Depois do pagamento confirmado: junto com o comprovante chega o link para criar a sua senha; criada a conta, o acesso é liberado e vale ${of.acesso_meses} meses. Antes disso, só a demonstração (1 questão grátis por dia).`;
     $('faqPagar').textContent = reserva
       ? `Agora você só reserva (nada é cobrado). Em ${cob} enviamos para o seu e-mail o link de pagamento: Pix ${reais(p.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${reais(p.parcelaCentavos)} sem juros (total ${reais(p.totalCentavos)}), até ${dataBR(of.reserva_pagar_ate)}. Na fatura do cartão a compra aparece com um nome que identifica o Bizu do Concurseiro.`
       : `Pix ${reais(pd.pixCentavos)} à vista (QR Code ou copia e cola) ou cartão em até 12× de ${mensal} sem juros (total ${reais(pd.totalCentavos)}). Quem reservou no pré-lançamento paga ${reais(p.parcelaCentavos)}/mês até ${dataBR(of.reserva_pagar_ate)}, pelo link do e-mail.`;
-    $('faqDesistir').textContent = `Na reserva nada é cobrado: é só não pagar (ou cancelar pelo link do e-mail). Depois de pagar, você pode desistir em até 7 dias corridos da liberação do acesso, sem justificar, em Minha conta → Desistir da compra ou pelo e-mail ${of.emails.financeiro}. Devolvemos o valor integral.`;
+    $('faqDesistir').textContent = `Antes de pagar: escreva para ${of.emails.financeiro} ou use o link do e-mail da reserva — sem custo. Depois de pagar: arrependimento em até 7 dias (data final no comprovante), em Minha conta → Desistir da compra ou pelo mesmo e-mail, com reembolso integral. Suporte: ${of.emails.suporte}.`;
     const pr = reserva || !of.cobranca_aberta ? p : pd;
     $('vdMPix').textContent = `Pix — ${reais(pr.pixCentavos)} à vista`;
     $('vdMCartao').textContent = `Cartão — 12× de ${reais(pr.parcelaCentavos)} sem juros (total ${reais(pr.totalCentavos)})`;
@@ -231,15 +232,23 @@
     e.preventDefault();
     const m = $('fMsg'); m.textContent = '';
     const reserva = OF && OF.modo === 'reserva';
+    if ($('fEmail').value.trim().toLowerCase() !== $('fEmail2').value.trim().toLowerCase()) { m.textContent = 'Os dois e-mails não são iguais. Confira a digitação.'; return; }
     if (!$('fAceite').checked) { m.textContent = `Para ${reserva ? 'reservar' : 'comprar'}, aceite os Termos de uso e a Política de privacidade.`; return; }
     const b = $('fBotao'), txt = b.textContent; b.disabled = true; b.textContent = reserva ? 'Reservando…' : 'Criando o pedido…';
     try {
       const r = await api('/public/venda/checkout' + qsAgora(), { body: {
-        nome: $('fNome').value, email: $('fEmail').value, cpf: $('fCpf').value, telefone: $('fTel').value,
-        metodo: (document.querySelector('input[name="metodo"]:checked') || {}).value, aceite: true } });
+        nome: $('fNome').value, email: $('fEmail').value, email2: $('fEmail2').value, cpf: $('fCpf').value, telefone: $('fTel').value,
+        metodo: (document.querySelector('input[name="metodo"]:checked') || {}).value, aceite: true, marketing: $('fMkt').checked,
+        site: $('fSite').value, dt: Date.now() - T0 } });
       if (r.reserva) {
         show('vdForm', false); show('vdResultado', true);
-        $('vdResultado').innerHTML = `<h3>Reserva confirmada!</h3><p class="vd-status ok">Nada foi cobrado. A reserva garante só o preço do pré-lançamento. Preço garantido: <strong>12× de ${reais(OF.plano.parcelaCentavos)}</strong> no cartão ou <strong>${reais(OF.plano.pixCentavos)}</strong> no Pix. O link de pagamento chega por e-mail e vale de <strong>${dataBR(r.cobranca_inicio)} a ${dataBR(r.pagar_ate)}</strong>. Depois do pagamento chega o comprovante com o link para criar a sua senha e entrar na plataforma.</p>`;
+        $('vdResultado').innerHTML = `<h3>${r.ja_existia ? 'Você já tem uma reserva' : 'Reserva confirmada!'}</h3>
+          ${r.ja_existia ? `<p class="vd-status">${esc(r.mensagem)}</p>` : ''}
+          <div class="vd-status ok">${r.protocolo ? `<strong>Protocolo: ${esc(r.protocolo)}</strong><br>` : ''}
+          Preço garantido: <strong>12× de ${reais(OF.plano.parcelaCentavos)}</strong> no cartão (total ${reais(OF.plano.totalCentavos)}) ou <strong>${reais(OF.plano.pixCentavos)}</strong> no Pix.<br>
+          <strong>Nenhuma cobrança foi feita.</strong></div>
+          <ul class="vd-passos"><li>Em <strong>${dataBR(r.cobranca_inicio)}</strong> enviamos o link de pagamento para o seu e-mail.</li><li>Você paga até <strong>${dataBR(r.pagar_ate)}, às 23h59</strong>, no preço garantido. Não pagou? A reserva expira, sem multa.</li><li>Pagamento confirmado: chega o comprovante com o link para criar a senha e acessar.</li></ul>
+          <p class="muted small">Cancelar: <a href="mailto:${OF.emails.financeiro}">${OF.emails.financeiro}</a>, sem custo. Digitou o e-mail errado? Escreva para <a href="mailto:${OF.emails.suporte}">${OF.emails.suporte}</a> com o protocolo. Confira também a caixa de spam ou promoções.</p>`;
       } else cobranca(r, r.link);
     } catch (er) { m.textContent = er.message; b.disabled = false; b.textContent = txt; }
   });

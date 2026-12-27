@@ -14,7 +14,7 @@ export const VENDA = {
   // false: o acesso só começa em 01/01/2027. true: libera na confirmação do pagamento.
   ACESSO_ANTECIPADO: false,
   // Reserva do pré-lançamento (horário de Brasília, UTC−3, sem horário de verão).
-  inicio: '2026-12-25T03:00:00Z',          // 25/12/2026 00:00 (vale desde a publicação)
+  inicio: '2026-12-26T03:00:00Z',          // 26/12/2026 00:00
   fim: '2027-01-01T02:59:59Z',             // 31/12/2026 23:59:59
   // Cobrança: só a partir de 01/01/2027 (antes disso, nenhum pagamento é criado).
   cobrancaInicio: '2027-01-02T03:00:00Z',  // 02/01/2027 00:00 (janela de pagamento: 02 a 10/01/2027)
@@ -22,7 +22,8 @@ export const VENDA = {
   reservaPagarAte: '2027-01-11T02:59:59Z', // 10/01/2027 23:59:59
   // Acesso: começa em 01/01/2027 (ou no pagamento, se for depois) e vai até 31/12/2027 [DECIDIR].
   acessoInicio: '2027-01-01T03:00:00Z',
-  acessoFim: '2028-01-01T02:59:59Z',
+  acessoFim: '2028-01-11T02:59:59Z',      // referência (último pagamento possível + 12 meses)
+  acessoMeses: 12,                         // o acesso vale 12 meses a partir da liberação
   arrependimentoDias: 7,                   // art. 49 do CDC, contados da liberação do acesso
   // Único plano: anual PM SP Soldado + GCM SP.
   plano: {                                 // preço do pré-lançamento (garantido para quem reservou)
@@ -84,10 +85,14 @@ export function fase(agora: number): 'antes' | 'prelancamento' | 'depois' {
   return 'depois';
 }
 const cobrancaAberta = (agora: number) => agora >= ms(VENDA.cobrancaInicio);
+// Acesso: começa na liberação (pagamento confirmado) e vale 12 meses a partir dela.
 export function periodoAcesso(agora: number) {
   const inicio = VENDA.ACESSO_ANTECIPADO || agora >= ms(VENDA.acessoInicio) ? new Date(agora).toISOString() : VENDA.acessoInicio;
-  return { inicio, fim: VENDA.acessoFim };
+  const f = new Date(inicio); f.setUTCMonth(f.getUTCMonth() + VENDA.acessoMeses);
+  return { inicio, fim: f.toISOString() };
 }
+const mascCpf = (c: unknown) => { const d = so(c); return d.length === 11 ? `***.${d.slice(3, 6)}.${d.slice(6, 9)}-**` : ''; };
+const mascTel = (t: unknown) => { const d = so(t); return d.length >= 10 ? `(${d.slice(0, 2)}) *****-${d.slice(-4)}` : ''; };
 export function cpfValido(c: string) {
   const d = so(c); if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
   for (const t of [9, 10]) {
@@ -201,13 +206,26 @@ const botao = (txt: string, href: string) => `<p><a href="${href}" style="displa
 const nome1 = (p: any) => esc(String(p.nome).split(' ')[0]);
 const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
 
-export async function emailReserva(db: any, p: any) {
+export async function emailReserva(db: any, p: any, reenvio = false) {
   const pr = VENDA.plano;
-  const corpo = `<p>Olá, ${nome1(p)}! Sua vaga no pré-lançamento está reservada.</p>
-<p><strong>Plano:</strong> ${esc(pr.nome)}<br><strong>Preço garantido:</strong> 12× de ${reais(pr.parcelaCentavos)} no cartão, sem juros (total ${reais(pr.totalCentavos)}), ou ${reais(pr.pixCentavos)} à vista no Pix.</p>
-<p><strong>Nada foi cobrado.</strong> A reserva garante só o preço. A cobrança abre em <strong>${dataBR(VENDA.cobrancaInicio)}</strong>: pelo link abaixo você paga até <strong>${dataBR(VENDA.reservaPagarAte)}</strong>. Depois do pagamento você recebe o comprovante com o link para criar a sua senha e entrar na plataforma.</p>
-${botao('Ver minha reserva', linkPedido(p))}<p style="font-size:13px;color:#667085">Desistiu? É só não pagar, ou cancele a reserva pelo mesmo link.</p>`;
-  return enviarEmail(db, p.email, 'Reserva confirmada — Bizu do Concurseiro X', 'reserva', molde('Reserva confirmada', corpo), p.id);
+  const corpo = `<p>Olá, ${nome1(p)}! ${reenvio ? 'Você já tinha uma reserva — reenviamos a confirmação.' : 'Sua reserva no pré-lançamento está confirmada.'}</p>
+<p><strong>Protocolo:</strong> ${esc(p.protocolo ?? '—')}<br><strong>Plano:</strong> ${esc(pr.nome)}<br><strong>Preço garantido:</strong> 12× de ${reais(pr.parcelaCentavos)} no cartão, sem juros (total ${reais(pr.totalCentavos)}), ou ${reais(pr.pixCentavos)} à vista no Pix.</p>
+<p><strong>Nenhuma cobrança foi feita.</strong> A reserva é gratuita, não cria senha e não obriga você a pagar.</p>
+<p><strong>Próximos passos:</strong> em <strong>${dataBR(VENDA.cobrancaInicio)}</strong> enviamos para este e-mail o seu link de pagamento individual. Você paga até <strong>${dataBR(VENDA.reservaPagarAte)}, às 23h59</strong>, no preço garantido. Pagamento confirmado = comprovante + link para criar a senha e acessar. Se não pagar até lá, a reserva expira, sem multa e sem cobrança.</p>
+${botao('Ver minha reserva', linkPedido(p))}
+<p style="font-size:13px;color:#667085">Cancelar: pelo link acima ou por <a href="mailto:${VENDA.emails.financeiro}">${VENDA.emails.financeiro}</a>, sem custo. Digitou o e-mail errado ou quer corrigir algum dado? Escreva para <a href="mailto:${VENDA.emails.suporte}">${VENDA.emails.suporte}</a> informando o protocolo. Não achou nossos e-mails? Confira a caixa de spam ou promoções.</p>`;
+  return enviarEmail(db, p.email, (reenvio ? 'Reenvio: ' : '') + 'Reserva confirmada — protocolo ' + (p.protocolo ?? '') + ' — Bizu do Concurseiro X', 'reserva', molde('Reserva confirmada', corpo), p.id);
+}
+export async function emailLembrete(db: any, p: any) {
+  const corpo = `<p>Olá, ${nome1(p)}! O prazo para pagar a sua reserva pelo preço garantido termina em <strong>${dataBR(VENDA.reservaPagarAte)}, às 23h59</strong>.</p>
+<p>12× de ${reais(VENDA.plano.parcelaCentavos)} no cartão (total ${reais(VENDA.plano.totalCentavos)}) ou ${reais(VENDA.plano.pixCentavos)} no Pix.</p>${botao('Pagar e garantir o preço', linkPedido(p))}
+<p style="font-size:13px;color:#667085">Não quer mais? Não precisa fazer nada: a reserva expira sozinha, sem multa e sem cobrança.</p>`;
+  return enviarEmail(db, p.email, 'Últimos dias para garantir o preço — Bizu do Concurseiro X', 'lembrete', molde('Últimos dias', corpo), p.id);
+}
+export async function emailExpiracao(db: any, p: any) {
+  const corpo = `<p>Olá, ${nome1(p)}. O prazo de pagamento da sua reserva (protocolo ${esc(p.protocolo ?? '—')}) terminou em ${dataBR(VENDA.reservaPagarAte)} e ela expirou.</p>
+<p>Nada foi cobrado e não há nenhuma dívida. Se quiser assinar depois, o plano anual está disponível em <a href="${VENDA.site}/reserva">${VENDA.site.replace('https://', '')}/reserva</a>.</p>`;
+  return enviarEmail(db, p.email, 'Sua reserva expirou (nada foi cobrado) — Bizu do Concurseiro X', 'expiracao', molde('Reserva expirada', corpo), p.id);
 }
 export async function emailCobrancaAberta(db: any, p: any) {
   const pr = VENDA.plano;
@@ -336,7 +354,7 @@ export function ofertaPublica(agora: number, teste: boolean) {
     comeca_em: VENDA.inicio, termina_em: VENDA.fim,
     cobranca_inicio: VENDA.cobrancaInicio, cobranca_aberta: cobrancaAberta(agora), reserva_pagar_ate: VENDA.reservaPagarAte,
     plano: { ...VENDA.plano }, plano_depois: { ...VENDA.planoDepois },
-    acesso_antecipado: VENDA.ACESSO_ANTECIPADO, acesso_inicio: VENDA.acessoInicio, acesso_fim: VENDA.acessoFim,
+    acesso_antecipado: VENDA.ACESSO_ANTECIPADO, acesso_inicio: VENDA.acessoInicio, acesso_fim: VENDA.acessoFim, acesso_meses: VENDA.acessoMeses,
     arrependimento_ate: arrependimentoAte(VENDA.cobrancaInicio), arrependimento_dias: VENDA.arrependimentoDias,
     fornecedor: VENDA.fornecedor, fornecedor_completo: fornecedorCompleto(),
     pagamento: pag,
@@ -386,8 +404,12 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
     const email = String(body.email ?? '').trim().toLowerCase();
     const cpf = so(body.cpf), tel = so(body.telefone);
     const metodo: 'pix' | 'cartao' = body.metodo === 'cartao' ? 'cartao' : 'pix';
+    // antirrobô: campo invisível preenchido ou formulário enviado rápido demais = robô (resposta neutra, nada é gravado)
+    if (String(body.site ?? '').trim() !== '') return json({ ok: true, reserva: true, protocolo: null });
+    const dt = Number(body.dt); if (Number.isFinite(dt) && dt < 2500) return fail('Confira os dados e envie de novo.', 400); // dt = tempo (ms) entre abrir o formulário e enviar
     if (nome.split(' ').length < 2) return fail('Informe o nome completo.');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('E-mail inválido.');
+    if (body.email2 !== undefined && String(body.email2).trim().toLowerCase() !== email) return fail('Os dois e-mails não são iguais. Confira a digitação.');
     if (!cpfValido(cpf)) return fail('CPF inválido.');
     if (tel.length < 10 || tel.length > 11) return fail('Telefone inválido (com DDD).');
     if (body.aceite !== true) return fail(`Para ${reserva ? 'reservar' : 'comprar'}, aceite os Termos de uso e a Política de privacidade.`);
@@ -405,6 +427,14 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
       db.from('cx_vendas_pedidos').select('id,status,email').eq('teste', c.teste).in('status', ABERTO_OU_PAGO).eq('cpf', cpf).limit(1),
     ]);
     const ja = porEmail?.length ? porEmail : porCpf;
+    if (ja?.length && reserva && ja[0].status === 'reservado') {
+      // reserva repetida não duplica: reenvia a confirmação existente (no máximo a cada 10 minutos) e avisa
+      const { data: ex } = await db.from('cx_vendas_pedidos').select('*').eq('id', ja[0].id).single();
+      if (!ex.reenvio_em || Date.now() - ms(ex.reenvio_em) > 600e3) { await db.from('cx_vendas_pedidos').update({ reenvio_em: new Date().toISOString() }).eq('id', ex.id); await emailReserva(db, ex, true); }
+      const mesmoEmail = String(ex.email).toLowerCase() === email;
+      return json({ ok: true, reserva: true, ja_existia: true, protocolo: mesmoEmail ? ex.protocolo : null, cobranca_inicio: VENDA.cobrancaInicio, pagar_ate: VENDA.reservaPagarAte,
+        mensagem: mesmoEmail ? 'Este e-mail já tinha uma reserva: não criamos outra e reenviamos a confirmação.' : 'Este CPF já tem uma reserva com outro e-mail: não criamos outra e reenviamos a confirmação para o e-mail cadastrado nela.' });
+    }
     if (ja?.length) {
       const pago = ['pago', 'reembolso_solicitado'].includes(ja[0].status);
       const qual = String(ja[0].email).toLowerCase() === email ? 'Este e-mail' : 'Este CPF';
@@ -413,10 +443,11 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
     }
     const comum = { user_id: null, nome, email, cpf, telefone: tel, plano: VENDA.plano.id, teste: c.teste, token: novoToken(), aceite_termos_em: new Date().toISOString(), aceite_versao: VENDA.termosVersao, ip, user_agent: (req.headers.get('user-agent') ?? '').slice(0, 300) };
     if (reserva) {
-      const { data: ped, error: pe } = await db.from('cx_vendas_pedidos').insert({ ...comum, status: 'reservado', gateway: 'reserva', metodo: 'pix', valor_centavos: VENDA.plano.totalCentavos, parcelas: 1, preco_garantido: true, reservado_em: new Date().toISOString(), historico: [{ evento: 'reserva', em: new Date().toISOString() }] }).select('*').single();
-      if (pe) return fail('Não foi possível registrar a reserva: ' + pe.message, 500);
+      const mkt = body.marketing === true;
+      const { data: ped, error: pe } = await db.from('cx_vendas_pedidos').insert({ ...comum, status: 'reservado', gateway: 'reserva', metodo: 'pix', valor_centavos: VENDA.plano.totalCentavos, parcelas: 1, preco_garantido: true, reservado_em: new Date().toISOString(), protocolo: protocolo(), marketing: mkt, marketing_em: mkt ? new Date().toISOString() : null, historico: [{ evento: 'reserva', em: new Date().toISOString() }] }).select('*').single();
+      if (pe) return fail('Não foi possível registrar a reserva agora. Tente de novo em instantes.', 500);
       await emailReserva(db, ped);
-      return json({ ok: true, reserva: true, link: ped.token, cobranca_inicio: VENDA.cobrancaInicio, pagar_ate: VENDA.reservaPagarAte });
+      return json({ ok: true, reserva: true, protocolo: ped.protocolo, link: ped.token, cobranca_inicio: VENDA.cobrancaInicio, pagar_ate: VENDA.reservaPagarAte });
     }
     const preco = precoPara(false, agora), gateway = of.pagamento as string;
     const { data: ped, error: pe } = await db.from('cx_vendas_pedidos').insert({ ...comum, status: 'pendente', gateway, metodo: gateway === 'link' ? 'link' : metodo, valor_centavos: metodo === 'pix' ? preco.pixCentavos : preco.totalCentavos, parcelas: metodo === 'cartao' ? preco.parcelas : 1, historico: [{ evento: 'criado', em: new Date().toISOString(), metodo }] }).select('*').single();
@@ -501,8 +532,10 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
   //  • em 01/01: avisa uma vez cada reserva de que a cobrança abriu (com o link de pagamento);
   //  • quando o acesso começa: boas-vindas uma vez para cada compra paga.
   if (path === '/public/venda/cron/liberacao' && (req.method === 'POST' || req.method === 'GET')) {
-    const agora = c.teste ? agoraDe(c) : Date.now(); let avisos = 0, enviados = 0;
-    if (cobrancaAberta(agora)) {
+    const agora = c.teste ? agoraDe(c) : Date.now(); let avisos = 0, enviados = 0, lembretes = 0, expiradas = 0;
+    const pagOk = modoPagamento(c.teste) !== 'indisponivel';
+    // nunca manda link quebrado: sem meio de pagamento funcionando, o aviso "a cobrança abriu" espera
+    if (cobrancaAberta(agora) && pagOk && agora <= ms(VENDA.reservaPagarAte)) {
       const { data: rs } = await db.from('cx_vendas_pedidos').select('*').eq('status', 'reservado').is('aviso_cobranca_em', null).eq('teste', c.teste).limit(500);
       for (const p of rs ?? []) {
         const { data: m } = await db.from('cx_vendas_pedidos').update({ aviso_cobranca_em: new Date().toISOString() }).eq('id', p.id).is('aviso_cobranca_em', null).select('id');
@@ -514,7 +547,23 @@ export async function rotasPublicasVenda(c: Ctx): Promise<Response | null> {
       const { data: m } = await db.from('cx_vendas_pedidos').update({ liberacao_email_em: new Date().toISOString() }).eq('id', p.id).is('liberacao_email_em', null).select('id');
       if (m?.length) { await emailLiberacao(db, p); enviados++; }
     }
-    return json({ ok: true, avisos_cobranca: avisos, enviados });
+    // lembrete 2 dias antes do fim do prazo (uma vez)
+    if (pagOk && agora >= ms(VENDA.reservaPagarAte) - 2 * 86400e3 && agora <= ms(VENDA.reservaPagarAte)) {
+      const { data: ls } = await db.from('cx_vendas_pedidos').select('*').in('status', ['reservado', 'pendente', 'expirado', 'recusado']).eq('preco_garantido', true).is('lembrete_em', null).eq('teste', c.teste).limit(500);
+      for (const p of ls ?? []) {
+        const { data: m } = await db.from('cx_vendas_pedidos').update({ lembrete_em: new Date().toISOString() }).eq('id', p.id).is('lembrete_em', null).select('id');
+        if (m?.length) { await emailLembrete(db, p); lembretes++; }
+      }
+    }
+    // fim do prazo: reserva não paga expira (sem multa, sem cobrança) e a pessoa é avisada uma vez
+    if (agora > ms(VENDA.reservaPagarAte)) {
+      const { data: es } = await db.from('cx_vendas_pedidos').select('*').in('status', ['reservado', 'pendente', 'recusado', 'expirado']).eq('preco_garantido', true).is('expiracao_email_em', null).eq('teste', c.teste).limit(500);
+      for (const p of es ?? []) {
+        const { data: m } = await db.from('cx_vendas_pedidos').update({ status: 'expirado', expiracao_email_em: new Date().toISOString() }).eq('id', p.id).is('expiracao_email_em', null).in('status', ['reservado', 'pendente', 'recusado', 'expirado']).select('id');
+        if (m?.length) { await emailExpiracao(db, p); expiradas++; }
+      }
+    }
+    return json({ ok: true, avisos_cobranca: avisos, enviados, lembretes, expiradas, pagamento: pagOk ? 'ok' : 'indisponivel' });
   }
   return fail('Rota não encontrada', 404);
 }
@@ -561,11 +610,13 @@ export async function rotasAlunoVenda(c: Ctx & { uid: string; admin: boolean }):
     if (!c.admin) return fail('Acesso restrito à administração', 403);
     const [{ data: ps }, { data: evs }, { data: ems }] = await Promise.all([
       // no ambiente de teste a Central mostra os links que iriam por e-mail (reserva/pagamento e criação de senha)
-      db.from('cx_vendas_pedidos').select('id,nome,email,cpf,telefone,metodo,gateway,status,valor_centavos,parcelas,criado_em,reservado_em,pago_em,protocolo,teste,preco_garantido,senha_definida_em,aceite_termos_em' + (c.teste ? ',token,senha_token' : '')).eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
+      db.from('cx_vendas_pedidos').select('id,nome,email,cpf,telefone,metodo,gateway,status,valor_centavos,parcelas,criado_em,reservado_em,pago_em,protocolo,teste,preco_garantido,senha_definida_em,aceite_termos_em,marketing' + (c.teste ? ',token,senha_token' : '')).eq('teste', c.teste).order('criado_em', { ascending: false }).limit(300),
       db.from('cx_vendas_eventos').select('id,gateway,evento_id,tipo,classe,pedido_id,recebido_em,resultado').order('id', { ascending: false }).limit(50),
       db.from('cx_emails_log').select('id,para,assunto,modelo,status,criado_em').order('id', { ascending: false }).limit(50),
     ]);
     const pagos = (ps ?? []).filter((p: any) => p.status === 'pago');
+    // CPF e celular mascarados na Central (LGPD: o administrador não precisa do número inteiro)
+    (ps ?? []).forEach((p: any) => { p.cpf = mascCpf(p.cpf); p.telefone = mascTel(p.telefone); });
     return json({ pedidos: ps ?? [], eventos: evs ?? [], emails: ems ?? [], resumo: { pedidos: ps?.length ?? 0, reservas: (ps ?? []).filter((p: any) => p.status === 'reservado').length, pagos: pagos.length, receita_centavos: pagos.reduce((s: number, p: any) => s + p.valor_centavos, 0) }, oferta: ofertaPublica(agoraDe(c), c.teste) });
   }
   if (path === '/admin/vendas/acao' && req.method === 'POST') {

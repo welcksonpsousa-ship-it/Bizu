@@ -174,12 +174,13 @@ function renderPlanos() {
     const p = of.plano, pd = of.plano_depois, pre = of.fase === 'prelancamento';
     const esp = $('espera'); if (esp) esp.hidden = true;
     const go = $('gateOferta');
-    if (go) { go.innerHTML = pre ? `<strong>Reserva até ${dt(of.termina_em)}:</strong> plano anual 12× de ${reais(p.parcelaCentavos)} — sem cobrança agora <span aria-hidden="true">→</span>` : `<strong>Plano anual:</strong> 12× de ${reais(pd.parcelaCentavos)} <span aria-hidden="true">→</span>`; go.hidden = false; }
+    if (go) { go.innerHTML = pre ? `<strong>Reserva até ${dt(of.termina_em)}:</strong> plano anual 12× de ${reais(p.parcelaCentavos)} ou ${reais(p.pixCentavos)} no Pix — reserva gratuita, sem cobrança agora <span aria-hidden="true">→</span>` : `<strong>Plano anual:</strong> 12× de ${reais(pd.parcelaCentavos)} <span aria-hidden="true">→</span>`; go.hidden = false; }
     box.innerHTML = `<div class="plano-card destaque">
       <div class="plano-nome">${pre ? 'Pré-lançamento — ' : ''}Plano anual PM SP Soldado + GCM SP</div>
-      ${pre ? `<div class="plano-preco"><strong>12× de ${reais(p.parcelaCentavos)}</strong> <span class="muted small">no cartão, sem juros · total ${reais(p.totalCentavos)} · ou ${reais(p.pixCentavos)} no Pix</span></div>
-        <p class="plano-desc">Reserve até ${dt(of.termina_em)}, às 23h59, sem pagar nada agora. A cobrança abre em ${dt(of.cobranca_inicio)}. Depois do pré-lançamento sobe para ${reais(pd.parcelaCentavos)}/mês.</p>
-        <a class="btn-blue" href="/venda.html">Reservar minha vaga</a>`
+      ${pre ? `<div class="plano-preco"><span class="muted small">Com reserva até ${dt(of.termina_em)}:</span> <strong>12× de ${reais(p.parcelaCentavos)}</strong> <span class="muted small">(total ${reais(p.totalCentavos)}) ou ${reais(p.pixCentavos)} no Pix</span></div>
+        <div class="small muted">Sem reserva: 12× de ${reais(pd.parcelaCentavos)} (total ${reais(pd.totalCentavos)})</div>
+        <p class="plano-desc">PM SP Soldado + GCM SP: questões, apostilas, simulados, flashcards, cronograma e Chat X. <strong>Reserva gratuita, sem cobrança agora e sem criar senha.</strong> Link de pagamento por e-mail em ${dt(of.cobranca_inicio)}, pagável até ${dt(of.reserva_pagar_ate)}.</p>
+        <a class="btn-blue" href="/venda.html#comprar">Reservar meu preço</a>`
       : `<div class="plano-preco"><strong>12× de ${reais(pd.parcelaCentavos)}</strong> <span class="muted small">no cartão, sem juros · total ${reais(pd.totalCentavos)}</span></div><p class="plano-desc">Reservou no pré-lançamento? Entre e conclua o pagamento pelo seu preço garantido.</p>
         <a class="btn-blue" href="/venda.html">Ver o plano anual</a>`}
     </div>`;
