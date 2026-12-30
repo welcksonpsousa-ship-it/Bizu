@@ -129,9 +129,9 @@
     const f = of.fornecedor, falta = '<em class="vd-falta">a preencher antes da abertura</em>';
     const precoTxt = (x) => `Total ${reais(x.totalCentavos)}: no cartão, 12 parcelas de ${reais(x.parcelaCentavos)} sem juros; no Pix, ${reais(x.pixCentavos)} à vista.`;
     $('vdDl').innerHTML = [
-      ['Fornecedor', f.nome ? esc(f.nome) : falta],
-      ['CPF/CNPJ', f.documento ? esc(f.documento) : falta],
-      ['Endereço', f.endereco ? esc(f.endereco) : falta],
+      ['Fornecedor', f.nome ? esc(f.nome) + ' (responsável)' : falta],
+      ['CPF/CNPJ', f.documento ? esc(f.documento) + ' <span class="muted small">— número completo na confirmação da reserva e no comprovante</span>' : falta],
+      ['Endereço', f.endereco ? esc(f.endereco) + ' <span class="muted small">— endereço completo na confirmação da reserva e no comprovante, ou a pedido por contato@bizudoconcurseirox.com.br</span>' : falta],
       ['E-mail', `<a href="mailto:${of.emails.suporte}">${of.emails.suporte}</a> (suporte) · <a href="mailto:${of.emails.financeiro}">${of.emails.financeiro}</a> (financeiro)`],
       ['Serviço', 'Plataforma on-line de preparação para os concursos de Soldado PM SP e Guarda Civil Municipal de SP: questões, simulados, apostilas, aulas, cronograma e radar de editais. Plano anual. Sem garantia de aprovação.'],
       ['Preço', reserva ? `Pré-lançamento: ${precoTxt(p)} Reserva sem cobrança; pagamento de ${cob} a ${dataBR(of.reserva_pagar_ate)}.` : precoTxt(pd)],
@@ -166,6 +166,8 @@
   function meuPedido(c) {
     const box = $('vdResultado'); show('vdResultado', true);
     if (c.erro) { box.innerHTML = `<p class="vd-status erro">${esc(c.erro)}</p>`; return; }
+    // quem tem o link pessoal vê os dados completos do fornecedor
+    if (c.fornecedor && c.fornecedor.documento) $('vdDl').insertAdjacentHTML('beforeend', `<dt>Fornecedor (completo)</dt><dd>${esc(c.fornecedor.nome)} · ${esc(c.fornecedor.documento)} · ${esc(c.fornecedor.endereco)}</dd>`);
     const pr = c.preco_atual || OF.plano;
     const cancelar = c.pode_cancelar ? '<div class="vd-acoes"><button class="btn" type="button" id="vdCancReserva">Cancelar a reserva</button></div><p class="small" id="vdResMsg" role="status"></p>' : '';
     if (c.status === 'pago' || c.status === 'reembolso_solicitado') {
@@ -248,6 +250,7 @@
           Preço garantido: <strong>12× de ${reais(OF.plano.parcelaCentavos)}</strong> no cartão (total ${reais(OF.plano.totalCentavos)}) ou <strong>${reais(OF.plano.pixCentavos)}</strong> no Pix.<br>
           <strong>Nenhuma cobrança foi feita.</strong></div>
           <ul class="vd-passos"><li>Em <strong>${dataBR(r.cobranca_inicio)}</strong> enviamos o link de pagamento para o seu e-mail.</li><li>Você paga até <strong>${dataBR(r.pagar_ate)}, às 23h59</strong>, no preço garantido. Não pagou? A reserva expira, sem multa.</li><li>Pagamento confirmado: chega o comprovante com o link para criar a senha e acessar.</li></ul>
+          ${r.fornecedor && r.fornecedor.documento ? `<p class="muted small"><strong>Fornecedor:</strong> ${esc(r.fornecedor.nome)} · ${esc(r.fornecedor.documento)} · ${esc(r.fornecedor.endereco)}</p>` : ''}
           <p class="muted small">Cancelar: <a href="mailto:${OF.emails.financeiro}">${OF.emails.financeiro}</a>, sem custo. Digitou o e-mail errado? Escreva para <a href="mailto:${OF.emails.suporte}">${OF.emails.suporte}</a> com o protocolo. Confira também a caixa de spam ou promoções.</p>`;
       } else cobranca(r, r.link);
     } catch (er) { m.textContent = er.message; b.disabled = false; b.textContent = txt; }

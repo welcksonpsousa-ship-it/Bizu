@@ -138,12 +138,22 @@ footer{color:var(--text-3);font-size:13px;text-align:center;margin-top:30px}
     <p>Suporte aos alunos (acesso, senha, questões, erros no site): <a href="mailto:suporte@bizudoconcurseirox.com.br">suporte@bizudoconcurseirox.com.br</a>.</p>
     <p>Financeiro (cobrança, cancelamento e reembolso): <a href="mailto:financeiro@bizudoconcurseirox.com.br">financeiro@bizudoconcurseirox.com.br</a>.</p>
     <p>Privacidade e dados pessoais (LGPD) — canal do encarregado de dados: <a href="mailto:privacidade@bizudoconcurseirox.com.br">privacidade@bizudoconcurseirox.com.br</a>.</p>
-    <p>Fornecedor e controlador dos dados: Bizu do Concurseiro X — nome/razão social: <strong>[A PREENCHER]</strong> · CPF/CNPJ: <strong>[A PREENCHER]</strong> · endereço: <strong>[A PREENCHER]</strong> · responsável: <strong>[A PREENCHER]</strong>.</p>
+    <p>Fornecedor e controlador dos dados: Bizu do Concurseiro X — <span id="tmFornecedor">responsável identificado na página do plano</span>. O número completo do CPF e o endereço físico completo constam na confirmação da reserva, no comprovante de pagamento e são informados a pedido por <a href="mailto:contato@bizudoconcurseirox.com.br">contato@bizudoconcurseirox.com.br</a>.</p>
     <h3>Cancelamento</h3>
     <p>Para desistir dentro do prazo de arrependimento (7 dias corridos da liberação do acesso), use <strong>Minha conta → Desistir da compra</strong> ou escreva para financeiro@bizudoconcurseirox.com.br: devolução integral e acesso encerrado na hora. Depois desse prazo, use <strong>Minha conta → Cancelar assinatura</strong>: o cancelamento vale a qualquer momento, sem multa, e o acesso continua até o fim do período já pago.</p>
   </section>
 
   <footer>Bizu do Concurseiro X · plataforma independente de estudos<br>Contato: <a href="mailto:contato@bizudoconcurseirox.com.br">contato@bizudoconcurseirox.com.br</a> · Suporte: <a href="mailto:suporte@bizudoconcurseirox.com.br">suporte@bizudoconcurseirox.com.br</a> · Privacidade: <a href="mailto:privacidade@bizudoconcurseirox.com.br">privacidade@bizudoconcurseirox.com.br</a></footer>
 </main>
+<script>
+// Fornecedor (versão pública, parcial) vem do servidor — os dados pessoais não ficam no código do site.
+(function () {
+  var api = /\.vercel\.app$/.test(location.hostname) && !/^bizu-concurseiro-x\.vercel\.app$/.test(location.hostname) ? '/api-teste' : '/api';
+  fetch(api + '/public/venda/oferta', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (o) {
+    var f = o && o.fornecedor; if (!f || !f.nome) return;
+    var el = document.getElementById('tmFornecedor'); if (el) el.textContent = 'responsável: ' + f.nome + ' · ' + f.documento + ' · ' + f.endereco;
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
