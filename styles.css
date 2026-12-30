@@ -1156,3 +1156,6 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
 .gate-oferta{display:block;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(212,167,58,.45);background:rgba(212,167,58,.12);color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.45}
 .gate-oferta strong{color:#e9c86b}.gate-oferta:hover{background:rgba(212,167,58,.2)}
 .gate-oferta[hidden],#espera[hidden]{display:none}
+/* troca de curso: nada do curso anterior aparece enquanto o novo carrega */
+body.troca-curso #mainContent .view.on{visibility:hidden}
+body.troca-curso #mainContent::before{content:"Carregando o curso…";display:block;padding:24px;color:var(--text-2)}

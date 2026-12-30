@@ -292,6 +292,13 @@ async function trocarCurso(id) {
   if (S.curso && S.curso.id === id) return;
   S.curso = S.cursos.find((c) => c.id === id) || S.curso;
   S.crono = undefined;
+  // Troca de curso sem mostrar NADA do curso anterior, nem por instantes: a área principal fica oculta
+  // enquanto troca, e tudo o que é por curso (Painel, Questões, Bizu PDF) é limpo antes de buscar o novo.
+  document.body.classList.add('troca-curso');
+  ['cobContainer', 'painelDesemp', 'painelRevs', 'qContainer', 'matlLista'].forEach((k) => { const el = $(k); if (el) el.innerHTML = ld('Carregando o curso…'); });
+  ['stQ', 'stA', 'stAssuntos', 'stDom', 'stRevP'].forEach((k) => { const el = $(k); if (el) el.textContent = '—'; });
+  ['dsPainelInfo', 'qInfo', 'trDesc'].forEach((k) => { const el = $(k); if (el) el.textContent = ''; });
+  ['qAno', 'qBanca', 'qCargo', 'qNivel'].forEach((k) => { const el = $(k); if (el) el.innerHTML = '<option value="">Carregando…</option>'; });
   // Ao trocar de curso, o filtro de notícias volta para "Meu curso", para a
   // seção nunca ficar presa no filtro (ou nos dados) do curso anterior.
   NOT.filtro = 'curso';
@@ -309,7 +316,7 @@ async function trocarCurso(id) {
   api('/perfil', { body: { curso_id: id } }).catch(() => {});
   S.carregando = Promise.all([carregarEstrutura(), metricas]);
   try { await S.carregando; } finally { S.carregando = null; }
-  showView(S.view.startsWith('assunto') ? 'materias' : S.view);
+  try { showView(S.view.startsWith('assunto') ? 'materias' : S.view); } finally { document.body.classList.remove('troca-curso'); }
   api('/revisoes?' + cq()).then((r) => badgeRev(r.total || 0)).catch(() => badgeRev(0));
 }
 
@@ -2214,12 +2221,12 @@ async function renderAdmVendas() {
       <p class="small">Fase: <strong>${esc(of.fase || '?')}</strong> · pagamento: <strong>${esc(of.pagamento || '?')}</strong> · checkout ${of.checkout_aberto ? '<strong>aberto</strong>' : '<strong>fechado</strong>'}${of.fornecedor_completo ? '' : ' · <span style="color:#f3746a">falta preencher fornecedor (nome, CPF/CNPJ, endereço)</span>'}</p>
       <p class="small">Reservas abertas: <strong>${d.resumo.reservas}</strong> · pedidos: <strong>${d.resumo.pedidos}</strong> · pagos: <strong>${d.resumo.pagos}</strong> · receita bruta: <strong>${reais(d.resumo.receita_centavos)}</strong></p></div>
       <div class="card mb2"><div class="card-title">Reservas do pré-lançamento (${d.pedidos.filter((p) => p.preco_garantido).length})</div>
-        <div class="flex gap2 wrap mb2"><button class="btn-ghost btn-sm" type="button" id="vdCsv">Exportar reservas (CSV)</button><span class="muted small">Dados pessoais: uso só para a reserva e o link de pagamento (LGPD).</span></div>
+        <div class="flex gap2 wrap mb2"><button class="btn-ghost btn-sm" type="button" id="vdCsv">Exportar reservas (CSV)</button><button class="btn-ghost btn-sm" type="button" id="vdConc">Exportar conciliação (CSV)</button><span class="muted small">Dados pessoais: uso só para a reserva e o link de pagamento (LGPD).</span></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data/hora</th><th>Nome</th><th>E-mail</th><th>CPF</th><th>Celular</th><th>Situação</th></tr></thead><tbody>
         ${d.pedidos.filter((p) => p.preco_garantido).map((p) => `<tr><td>${quando(p.reservado_em || p.criado_em)}</td><td>${esc(p.nome)}</td><td>${esc(p.email)}</td><td>${esc(p.cpf || '')}</td><td>${esc(p.telefone || '')}</td><td>${esc(p.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhuma reserva ainda.</td></tr>'}
         </tbody></table></div></div>
       <div class="card mb2"><div class="card-title">Pedidos</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Aluno</th><th>Forma</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${d.pedidos.map((p) => `<tr><td>${quando(p.criado_em)}</td><td>${esc(p.nome)}<br><span class="muted small">${esc(p.email)}</span></td><td>${esc(p.metodo)}${p.parcelas > 1 ? ' ' + p.parcelas + '×' : ''} · ${esc(p.gateway)}</td><td>${reais(p.valor_centavos)}</td><td>${esc(p.status)}${p.protocolo ? '<br><span class="muted small">' + esc(p.protocolo) + '</span>' : ''}</td>
+      ${d.pedidos.map((p) => `<tr><td>${quando(p.criado_em)}</td><td>${esc(p.nome)}<br><span class="muted small">${esc(p.email)}</span></td><td>${esc(p.metodo)}${p.parcelas > 1 ? ' ' + p.parcelas + '×' : ''} · ${esc(p.gateway)}</td><td>${reais(p.valor_centavos)}</td><td>${esc(p.estado || p.status)}${p.protocolo ? '<br><span class="muted small">' + esc(p.protocolo) + '</span>' : ''}${p.conferencia_motivo ? '<br><strong style="color:#f3746a">Conferência manual:</strong> <span class="small">' + esc(p.conferencia_motivo) + '</span>' : ''}</td>
         <td>${p.status === 'pendente' && (p.gateway === 'link' || p.gateway === 'manual') ? `<button class="btn-ghost btn-sm" data-vd="marcar_pago" data-id="${p.id}">Confirmar pagamento</button>` : ''}${['pago', 'reembolso_solicitado'].includes(p.status) ? `<button class="btn-ghost btn-sm" data-vd="reembolsar" data-id="${p.id}">Reembolsar</button>` : ''}
         ${of.teste && p.status === 'pendente' ? `<button class="btn-ghost btn-sm" data-sim="pago" data-id="${p.id}">Simular pago</button><button class="btn-ghost btn-sm" data-sim="recusado" data-id="${p.id}">Simular recusa</button>` : ''}
         ${of.teste && p.token ? `<br><a class="small" href="/venda.html?r=${esc(p.token)}" target="_blank" rel="noopener">Link do e-mail (reserva/pagamento)</a>` : ''}${of.teste && p.senha_token ? `<br><a class="small" href="/venda.html?senha=${esc(p.senha_token)}" target="_blank" rel="noopener">Link do comprovante (criar senha)</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhum pedido ainda.</td></tr>'}
@@ -2235,6 +2242,15 @@ async function renderAdmVendas() {
         .concat(d.pedidos.filter((p) => p.preco_garantido).map((p) => [quando(p.reservado_em || p.criado_em), p.nome, p.email, p.cpf, p.telefone, p.status, quando(p.aceite_termos_em)].map(cel).join(';')));
       const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'reservas-bizu-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    const conc = $('vdConc');
+    if (conc) conc.addEventListener('click', () => {
+      // conciliação: reserva, nome, e-mail, CPF (mascarado), valor, meio, estado, liberação e fim do acesso, conferência
+      const cel = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const linhas = [['protocolo', 'pedido', 'nome', 'email', 'cpf', 'valor', 'meio', 'parcelas', 'estado', 'pago_em', 'liberacao_acesso', 'expiracao_acesso', 'reembolsado_em', 'conferencia_manual'].join(';')]
+        .concat(d.pedidos.map((p) => [p.protocolo, p.id, p.nome, p.email, p.cpf, (p.valor_centavos / 100).toFixed(2).replace('.', ','), p.metodo, p.parcelas, p.estado || p.status, quando(p.pago_em), quando(p.acesso_inicio), quando(p.acesso_fim), quando(p.reembolsado_em), p.conferencia_motivo || ''].map(cel).join(';')));
+      const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'conciliacao-bizu-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     });
     box.querySelectorAll('[data-vd]').forEach((b) => b.addEventListener('click', async () => {
       const txt = b.dataset.vd === 'reembolsar' ? 'Reembolsar este pedido? O valor é devolvido integralmente e o acesso é cancelado na hora.' : 'Confirmar que este pagamento foi recebido? O acesso do aluno será liberado conforme o plano.';

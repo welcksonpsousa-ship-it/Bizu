@@ -20,6 +20,19 @@
   }
   // Números da plataforma: mesma rota da página inicial (e mesma contagem da Central).
   api('/public/stats').then((s) => { $('pubStats').textContent = `${fmtN(s.questoes)} questões publicadas · ${fmtN(s.apostilas)} apostilas · ${fmtN(s.simulados)} simulados e provas`; }).catch(() => { $('pubStats').textContent = ''; });
+  // Preço do plano nos cards das páginas públicas: vem do servidor (mesma fonte da /venda.html) e vira sozinho
+  // depois de 31/12/2026 às 23h59 (horário de Brasília) — nunca fica anunciando o preço da reserva fora da janela.
+  const agP = new URLSearchParams(location.search).get('agora'); // relógio simulado (só o servidor de teste aceita)
+  if ($('pubStats')) api('/public/venda/oferta' + (agP ? '?agora=' + encodeURIComponent(agP) : '')).then((of) => {
+    if (!of || of.fase === 'antes') return;
+    const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+    const p = of.plano, pd = of.plano_depois, pre = of.fase === 'prelancamento';
+    const el = document.createElement('div'); el.className = 'pub-preco';
+    el.innerHTML = pre ? `<strong>Reserva até 31/12: 12× de ${reais(p.parcelaCentavos)}</strong> (total ${reais(p.totalCentavos)}) ou ${reais(p.pixCentavos)} no Pix · sem reserva: 12× de ${reais(pd.parcelaCentavos)} (total ${reais(pd.totalCentavos)})`
+      : `<strong>12× de ${reais(pd.parcelaCentavos)}</strong> (total ${reais(pd.totalCentavos)})`;
+    $('pubStats').after(el);
+    const b = document.querySelector('.card.cta a.btn-pri[href="/venda.html"]'); if (b) b.textContent = pre ? 'Reservar meu preço' : 'Conhecer o plano anual';
+  }).catch(() => {});
   // Logado? o botão "Entrar" vira "Ir para a área do aluno".
   let sessao = null;
   const pSessao = api('/session').then((s) => { sessao = s; const b = $('pubEntrar'); if (b) b.textContent = 'Área do aluno'; return s; }).catch(() => null);

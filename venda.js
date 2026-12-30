@@ -169,29 +169,32 @@
     // quem tem o link pessoal vê os dados completos do fornecedor
     if (c.fornecedor && c.fornecedor.documento) $('vdDl').insertAdjacentHTML('beforeend', `<dt>Fornecedor (completo)</dt><dd>${esc(c.fornecedor.nome)} · ${esc(c.fornecedor.documento)} · ${esc(c.fornecedor.endereco)}</dd>`);
     const pr = c.preco_atual || OF.plano;
+    // o link é pessoal: para pagar ou cancelar, confirma-se o CPF da reserva (link vazado sozinho não basta)
+    const cpfBox = (c.pode_pagar || c.pode_cancelar) ? `<label class="vd-cpfconf">Para continuar, confirme o CPF da reserva<input id="vdCpfConf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>` : '';
     const cancelar = c.pode_cancelar ? '<div class="vd-acoes"><button class="btn" type="button" id="vdCancReserva">Cancelar a reserva</button></div><p class="small" id="vdResMsg" role="status"></p>' : '';
     if (c.status === 'pago' || c.status === 'reembolso_solicitado') {
       box.innerHTML = `<h3>Pagamento confirmado</h3><p>Plano anual até ${dataBR(c.acesso_fim)}. O link para criar a sua senha foi enviado junto com o comprovante, no e-mail ${esc(c.email)}. <a href="/">Ir para a tela de entrada</a></p>`; return;
     }
     if (c.status === 'cancelado' || c.status === 'reembolsado') { box.innerHTML = '<h3>Pedido cancelado</h3><p>Nada está em aberto neste pedido.</p>'; return; }
     if (!c.pode_pagar) {
-      box.innerHTML = `<h3>Olá, ${esc(c.nome.split(' ')[0])}! Sua vaga está reservada.</h3><p>Nada foi cobrado. A reserva garante só o preço: o acesso à plataforma é liberado depois do pagamento. A cobrança abre em <strong>${dataBR(c.cobranca_inicio)}</strong>: volte por este mesmo link e pague até <strong>${dataBR(c.reserva_pagar_ate)}</strong> para manter 12× de ${reais(OF.plano.parcelaCentavos)} (total ${reais(OF.plano.totalCentavos)}).</p>${cancelar}`;
+      box.innerHTML = `<h3>Olá, ${esc(c.nome.split(' ')[0])}! Sua vaga está reservada.</h3><p>Nada foi cobrado. A reserva garante só o preço: o acesso à plataforma é liberado depois do pagamento. A cobrança abre em <strong>${dataBR(c.cobranca_inicio)}</strong>: volte por este mesmo link e pague até <strong>${dataBR(c.reserva_pagar_ate)}</strong> para manter 12× de ${reais(OF.plano.parcelaCentavos)} (total ${reais(OF.plano.totalCentavos)}).</p>${cpfBox}${cancelar}`;
     } else {
       box.innerHTML = `<h3>Concluir o pagamento</h3>
         <p>${c.preco_garantido && Date.parse(c.reserva_pagar_ate) >= agora() ? `Preço garantido da sua reserva até ${dataBR(c.reserva_pagar_ate)}:` : 'Valor do plano anual:'} 12× de <strong>${reais(pr.parcelaCentavos)}</strong> no cartão (total ${reais(pr.totalCentavos)}) ou <strong>${reais(pr.pixCentavos)}</strong> no Pix.</p>
-        <div class="vd-acoes"><button class="btn btn-pri" type="button" data-pagar="pix">Pagar com Pix</button><button class="btn" type="button" data-pagar="cartao">Pagar com cartão (12×)</button></div>
+        ${cpfBox}<div class="vd-acoes"><button class="btn btn-pri" type="button" data-pagar="pix">Pagar com Pix</button><button class="btn" type="button" data-pagar="cartao">Pagar com cartão (12×)</button></div>
         <p class="small" id="vdPagMsg" role="alert"></p>${cancelar}`;
       box.querySelectorAll('[data-pagar]').forEach((b) => b.addEventListener('click', async () => {
         $('vdPagMsg').textContent = 'Gerando a cobrança…';
-        try { cobranca(await api('/public/venda/pagar' + qsAgora(), { body: { r: LINK, metodo: b.dataset.pagar } }), LINK); }
+        try { cobranca(await api('/public/venda/pagar' + qsAgora(), { body: { r: LINK, metodo: b.dataset.pagar, cpf: ($('vdCpfConf') || {}).value || '' } }), LINK); }
         catch (e) { $('vdPagMsg').textContent = e.message; }
       }));
     }
+    const cc = $('vdCpfConf'); if (cc) cc.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); });
     const cr = $('vdCancReserva');
     if (cr) cr.addEventListener('click', async () => {
       // confirmação na própria página (sem caixa do navegador): o primeiro clique pede confirmação
       if (cr.dataset.ok !== '1') { cr.dataset.ok = '1'; cr.textContent = 'Confirmar: cancelar a reserva'; $('vdResMsg').textContent = 'Nada foi cobrado; ao cancelar você perde o preço do pré-lançamento.'; return; }
-      try { const r = await api('/public/venda/cancelar', { body: { r: LINK } }); box.innerHTML = `<h3>Reserva cancelada</h3><p>${esc(r.mensagem)}</p>`; }
+      try { const r = await api('/public/venda/cancelar', { body: { r: LINK, cpf: ($('vdCpfConf') || {}).value || '' } }); box.innerHTML = `<h3>Reserva cancelada</h3><p>${esc(r.mensagem)}</p>`; }
       catch (e) { $('vdResMsg').textContent = e.message; }
     });
   }
