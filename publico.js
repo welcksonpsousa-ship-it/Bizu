@@ -31,7 +31,7 @@
     el.innerHTML = pre ? `<strong>Reserva até 31/12: 12× de ${reais(p.parcelaCentavos)}</strong> (total ${reais(p.totalCentavos)}) ou ${reais(p.pixCentavos)} no Pix · sem reserva: 12× de ${reais(pd.parcelaCentavos)} (total ${reais(pd.totalCentavos)})`
       : `<strong>12× de ${reais(pd.parcelaCentavos)}</strong> (total ${reais(pd.totalCentavos)})`;
     $('pubStats').after(el);
-    const b = document.querySelector('.card.cta a.btn-pri[href="/venda.html"]'); if (b) b.textContent = pre ? 'Reservar meu preço' : 'Conhecer o plano anual';
+    const b = $('pubStats').closest('.card').querySelector('a.btn-pri'); if (b) b.textContent = pre ? 'Reservar meu preço' : 'Conhecer o plano anual';
   }).catch(() => {});
   // Logado? o botão "Entrar" vira "Ir para a área do aluno".
   let sessao = null;
@@ -52,7 +52,7 @@
         const sg = SIGLA[x.curso_id] || ['PM e GCM', ''];
         return `<article class="card item"><span class="badge ${sg[1]}">${sg[0]}</span><span class="badge">${esc(TIPO[x.tipo] || 'Comunicado')}</span>${x.oficial ? '<span class="badge ofc">Fonte oficial</span>' : ''}<span class="muted small">${dataBR(x.publicado_em)}</span>
           <h3>${esc(x.titulo)}</h3>${x.concurso ? `<div class="muted small">${esc(x.concurso)}</div>` : ''}<p class="muted">${esc(x.resumo || '')}</p>
-          <div class="acoes">${x.fonte_url ? `<a class="btn" href="${esc(x.fonte_url)}" target="_blank" rel="noopener noreferrer">Ver na fonte (${esc(x.fonte_nome || 'oficial')})</a>` : ''}<a class="btn btn-pri" href="/#espera">Estudar para ${sg[0] === 'PM e GCM' ? 'PM e GCM' : sg[0]} com o Bizu</a></div></article>`;
+          <div class="acoes">${x.fonte_url ? `<a class="btn" href="${esc(x.fonte_url)}" target="_blank" rel="noopener noreferrer">Ver na fonte (${esc(x.fonte_nome || 'oficial')})</a>` : ''}<a class="btn btn-pri" href="/venda.html">Estudar para ${sg[0] === 'PM e GCM' ? 'PM e GCM' : sg[0]} com o Bizu</a></div></article>`;
       }).join('') : '<p class="muted">Nenhuma publicação oficial para este filtro ainda.</p>';
     };
     api('/public/radar').then((d) => { itens = d.itens; desenhar(''); }).catch((e) => { $('radarLista').innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
