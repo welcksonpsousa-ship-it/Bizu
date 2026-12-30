@@ -9,7 +9,8 @@
    estado vazio até o material ser publicado pela administração.
    ========================================================================== */
 'use strict';
-const API = '/api';
+// Páginas de teste da Vercel (preview) usam a cópia de teste do servidor; o site oficial usa o servidor de produção.
+const API = (/\.vercel\.app$/.test(location.hostname) && !/^bizu-concurseiro-x\.vercel\.app$/.test(location.hostname) ? '/api-teste' : '/api');
 const S = { cursos: [], curso: null, est: [], ass: {}, disc: {}, admin: false, dom: {}, perfil: {}, email: '', view: 'painel' };
 const $ = (id) => document.getElementById(id);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -71,10 +72,17 @@ async function api(path, opts = {}) {
     if (!opts._repetido) { const s = await fetch(API + '/session', { credentials: 'same-origin' }).catch(() => null); if (s && s.ok) { opts._repetido = true; return api(path, opts); } }
     location.reload(); throw new Error('Sessão expirada');
   }
-  if (d.codigo === 'acesso_expirado') { mostrarAcessoBloqueado(d.message); throw new Error(d.message); }
+  if (d.codigo === 'acesso_expirado') {
+    // plano encerrado/cancelado no meio do uso: volta para a aba de demonstração e plano anual
+    if (d.acesso && SEM_PLANO.includes(d.acesso.situacao)) { location.replace('/venda.html'); throw new Error(d.message); }
+    mostrarAcessoBloqueado(d.message); throw new Error(d.message);
+  }
   if (r.status >= 400 || d.error) throw new Error(d.message || 'Erro ' + r.status);
   return d;
 }
+// Quem não tem plano pago não entra na área do aluno: vai para a aba "Plano anual e demonstração" (/venda.html).
+// Só "suspenso" (decisão da administração) e "aguardando" (pago, acesso ainda não começou) mostram o aviso aqui.
+const SEM_PLANO = ['sem_acesso', 'reservado', 'pagamento_pendente', 'expirado', 'cancelado'];
 function mostrarAcessoBloqueado(msg) {
   $('acessoBloqMsg').textContent = msg || 'Seu acesso está encerrado. Procure o administrador.';
   $('acessoBloq').classList.remove('hidden');
@@ -157,6 +165,27 @@ function renderPlanos() {
     <button type="button" class="btn-blue" data-espera="1">Entrar na lista de espera</button>
   </div>`).join('');
   $$('#planosLista [data-espera]').forEach((b) => b.addEventListener('click', () => { const w = $('wlEmail'); if (w) w.focus(); }));
+  // Pré-lançamento: o preço só aparece quando o servidor diz que a oferta está valendo (mesma fonte do checkout).
+  const qsAgora = new URLSearchParams(location.search).get('agora');
+  fetch(API + '/public/venda/oferta' + (qsAgora ? '?agora=' + encodeURIComponent(qsAgora) : ''), { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((of) => {
+    if (!of || of.fase === 'antes') return;
+    const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+    const dt = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const p = of.plano, pd = of.plano_depois, pre = of.fase === 'prelancamento';
+    const esp = $('espera'); if (esp) esp.hidden = true;
+    const go = $('gateOferta');
+    if (go) { go.innerHTML = pre ? `<strong>Reserva até ${dt(of.termina_em)}:</strong> plano anual 12× de ${reais(p.parcelaCentavos)} ou ${reais(p.pixCentavos)} no Pix — reserva gratuita, sem cobrança agora <span aria-hidden="true">→</span>` : `<strong>Plano anual:</strong> 12× de ${reais(pd.parcelaCentavos)} <span aria-hidden="true">→</span>`; go.hidden = false; }
+    box.innerHTML = `<div class="plano-card destaque">
+      <div class="plano-nome">${pre ? 'Pré-lançamento — ' : ''}Plano anual PM SP Soldado + GCM SP</div>
+      ${pre ? `<div class="plano-preco"><span class="muted small">Com reserva até ${dt(of.termina_em)}:</span> <strong>12× de ${reais(p.parcelaCentavos)}</strong> <span class="muted small">(total ${reais(p.totalCentavos)}) ou ${reais(p.pixCentavos)} no Pix</span></div>
+        <div class="small muted">Sem reserva: 12× de ${reais(pd.parcelaCentavos)} (total ${reais(pd.totalCentavos)})</div>
+        <p class="plano-desc">PM SP Soldado + GCM SP: questões, apostilas, simulados, flashcards, cronograma e Chat X. <strong>Reserva gratuita, sem cobrança agora e sem criar senha.</strong> Link de pagamento por e-mail em ${dt(of.cobranca_inicio)}, pagável até ${dt(of.reserva_pagar_ate)}.</p>
+        <a class="btn-blue" href="/venda.html#comprar">Reservar meu preço</a>`
+      : `<div class="plano-preco"><strong>12× de ${reais(pd.parcelaCentavos)}</strong> <span class="muted small">no cartão, sem juros · total ${reais(pd.totalCentavos)}</span></div><p class="plano-desc">Reservou no pré-lançamento? Entre e conclua o pagamento pelo seu preço garantido.</p>
+        <a class="btn-blue" href="/venda.html">Ver o plano anual</a>`}
+    </div>`;
+    $$('#planosLista [data-espera]').forEach((b) => b.addEventListener('click', () => { const w = $('wlEmail'); if (w) w.focus(); }));
+  }).catch(() => {});
 }
 // Lista de espera (nome + e-mail), salva no Supabase.
 $('btnWaitlist').addEventListener('click', async () => {
@@ -183,11 +212,14 @@ $('btnLogout').addEventListener('click', () => { lsSet('cx-sess', '0'); api('/lo
 /* ---------------- INÍCIO ---------------- */
 async function iniciar() {
   const d = await api('/bootstrap');
+  // Só quem pagou entra na área do aluno. Reserva (garante só o preço) ou pagamento ainda não confirmado:
+  // a pessoa vai para a página do plano, onde vê a reserva, paga ou cancela — nada da plataforma aparece.
+  if (d.acesso && SEM_PLANO.includes(d.acesso.situacao)) { location.replace('/venda.html' + location.search); return; }
   $('gate').style.display = 'none'; $('shell').classList.add('on');
   lsSet('cx-sess', '1'); document.documentElement.classList.remove('cx-sess');
   S.cursos = d.cursos || []; S.admin = !!d.admin; S.perfil = d.profile || {}; S.email = d.profile?.email || '';
   S.metrics = d.metrics || {}; S.acesso = d.acesso || null;
-  if (S.acesso && S.acesso.bloqueado) { mostrarAcessoBloqueado(S.acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : S.acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.' : 'Seu acesso ao Bizu do Concurseiro X terminou em ' + new Date(S.acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '. Procure o administrador para renovar. Seus dados e histórico foram preservados.'); return; }
+  if (S.acesso && S.acesso.bloqueado) { mostrarAcessoBloqueado(S.acesso.mensagem ? S.acesso.mensagem : S.acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.' : S.acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o suporte. Conheça o plano anual em bizudoconcurseirox.com.br/reserva.' : 'Seu acesso ao Bizu do Concurseiro X terminou em ' + new Date(S.acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '. Procure o administrador para renovar. Seus dados e histórico foram preservados.'); return; }
   if (S.acesso && S.acesso.trocar_senha) $('bannerSenha').classList.remove('hidden');
   S.curso = S.cursos.find((c) => c.id === d.curso_id) || S.cursos[0] || null;
   if (S.admin) { $('admNavSec').classList.remove('hidden'); $('admNavBtn').classList.remove('hidden'); }
@@ -1757,6 +1789,7 @@ async function renderConta() {
     // Assinatura: plano atual, validade e cancelamento. Sem assinatura ativa,
     // a seção diz isso, em vez de ficar vazia.
     const ab = $('assinaturaBox');
+    renderCompras();
     if (ab) {
       if (ac && ac.expira_em) {
         const canc = ac.cancelamento_solicitado_em;
@@ -1772,12 +1805,48 @@ async function renderConta() {
           catch (e) { m.textContent = e.message; }
         });
       } else {
-        ab.innerHTML = `<p class="small"><strong>Você ainda não tem uma assinatura ativa.</strong></p><p class="muted small">O acesso é liberado para alunos com e-mail cadastrado ou após a compra — as vendas abrem em janeiro de 2027. Para garantir sua vaga, entre na lista de espera. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'suporte@bizudoconcurseirox.com.br')}.</p>`;
+        ab.innerHTML = `<p class="small"><strong>Você ainda não tem uma assinatura ativa.</strong></p><p class="muted small">O acesso é liberado depois da compra do plano anual. <a href="/venda.html">Conheça o plano e a reserva do pré-lançamento</a>. Dúvidas: ${esc((window.BIZU_CONFIG && window.BIZU_CONFIG.contatoEmail) || 'suporte@bizudoconcurseirox.com.br')}.</p>`;
       }
     }
     if (d.email_pendente) $('msgEmail').textContent = 'Troca pendente de confirmação para ' + d.email_pendente + '.';
     dicaTempo(); CONTA.carregado = true; $('v-conta').dataset.ok = '1';
   } catch (e) { $('msgPessoais').textContent = e.message; }
+}
+// Compras do pré-lançamento (Minha conta): pedido, situação, liberação e "Desistir da compra" (art. 49 do CDC).
+async function renderCompras() {
+  const box = $('comprasBox'); if (!box) return;
+  let d; try { d = await api('/venda/minhas-compras'); } catch (e) { box.classList.add('hidden'); return; }
+  const cs = (d.compras || []).filter((c) => c.status !== 'recusado' && c.status !== 'expirado');
+  if (!cs.length) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+  const ST = { reservado: 'Reserva confirmada (nada cobrado)', pendente: 'Aguardando pagamento', pago: 'Pago', reembolso_solicitado: 'Desistência em andamento', reembolsado: 'Cancelada e reembolsada', contestado: 'Contestada no cartão', cancelado: 'Cancelada' };
+  const pg = cs.find((c) => c.status === 'pago'), dentroPrazo = !!(pg && pg.arrependimento_ate && Date.now() <= Date.parse(pg.arrependimento_ate));
+  const rs = cs.find((c) => ['reservado', 'pendente', 'expirado'].includes(c.status));
+  box.innerHTML = `<div class="card-title">Minha compra</div>` + cs.map((c) => `<div class="small" style="margin-bottom:10px">
+      <strong>${esc(d.plano_nome)}</strong><br>
+      ${c.status === 'reservado' ? `Preço garantido: 12× de ${reais(c.preco_atual.parcelaCentavos)} no cartão (total ${reais(c.preco_atual.totalCentavos)}) ou ${reais(c.preco_atual.pixCentavos)} no Pix` : c.metodo === 'cartao' ? `${c.parcelas}× no cartão (total ${reais(c.valor_centavos)})` : `${reais(c.valor_centavos)} ${c.metodo === 'pix' ? 'no Pix' : ''}`} · <strong>${ST[c.status] || esc(c.status)}</strong>
+      ${c.status === 'pago' && c.acesso_inicio ? `<br>Acesso de ${dtBR(c.acesso_inicio)} até ${dtBR(c.acesso_fim)}.` : ''}
+      ${c.status === 'reservado' ? `<br>${c.pode_pagar ? `A cobrança está aberta: pague até <strong>${dtBR(d.reserva_pagar_ate)}</strong> para manter o preço do pré-lançamento.` : `A cobrança abre em <strong>${dtBR(d.cobranca_inicio)}</strong>; pague até ${dtBR(d.reserva_pagar_ate)} para manter o preço.`}` : ''}
+      ${c.status === 'pendente' && c.pix_copia_cola ? `<br>Pix copia e cola: <code style="overflow-wrap:anywhere">${esc(c.pix_copia_cola)}</code>` : ''}
+      ${c.status === 'pendente' && c.invoice_url ? `<br><a href="${esc(c.invoice_url)}" target="_blank" rel="noopener">Abrir a página de pagamento</a>` : ''}
+      ${c.protocolo ? `<br>Protocolo: <strong>${esc(c.protocolo)}</strong>` : ''}
+    </div>`).join('') + (rs ? `<div class="flex gap2 wrap mb2">${rs.pode_pagar ? '<a class="btn-blue btn-sm" href="/venda.html">Concluir o pagamento</a>' : ''}${rs.status === 'reservado' ? '<button type="button" class="btn-ghost btn-sm" id="btnCancReserva">Cancelar a reserva</button>' : ''}</div>` : '') + (pg ? (dentroPrazo
+      ? `<p class="muted small">Direito de arrependimento: você pode desistir até <strong>${dtBR(pg.arrependimento_ate)}</strong> e recebe o valor integral de volta.</p>
+         <div class="flex gap2 wrap"><button type="button" class="btn-ghost btn-sm" id="btnDesistir">Desistir da compra</button><span class="muted small" id="desistirMsg" role="status"></span></div>`
+      : `<p class="muted small">O prazo de arrependimento terminou em ${dtBR(pg.arrependimento_ate)}. Dúvidas sobre cobrança: ${esc(d.emails.financeiro)}.</p>`) : '');
+  const bcr = $('btnCancReserva');
+  if (bcr) bcr.addEventListener('click', async () => {
+    if (!(await confirmar('Cancelar a reserva? Nada foi cobrado; você perde o preço do pré-lançamento.'))) return;
+    try { const r = await api('/venda/cancelar-reserva', { method: 'POST', body: JSON.stringify({}) }); await avisar(r.mensagem); location.reload(); } catch (e) { await avisar(e.message); }
+  });
+  const b = $('btnDesistir');
+  if (b) b.addEventListener('click', async () => {
+    if (!(await confirmar('Desistir da compra? O acesso é encerrado agora e devolvemos o valor integral (no cartão, estorno pela administradora; no Pix, pelo mesmo meio).'))) return;
+    const m = $('desistirMsg'); m.textContent = 'Enviando…'; b.disabled = true;
+    try { const r = await api('/venda/arrependimento', { method: 'POST', body: JSON.stringify({}) }); await avisar(r.mensagem); location.reload(); }
+    catch (e) { m.textContent = e.message; b.disabled = false; }
+  });
 }
 function fmtCel(v) { const d = String(v || '').replace(/\D/g, ''); if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return d; }
 ['cInicio', 'cHorasDia', 'cDiasSemana'].forEach((id) => $(id).addEventListener('input', dicaTempo));
@@ -1844,7 +1913,7 @@ $('btnContaSenha').addEventListener('click', async () => {
 $$('#admTabs .tab').forEach((t) => t.addEventListener('click', () => {
   $$('#admTabs .tab').forEach((x) => x.classList.toggle('on', x === t));
   $$('#v-admin [data-ap]').forEach((p) => p.classList.toggle('hidden', p.dataset.ap !== t.dataset.at));
-  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback, lixeira: renderAdmLixeira, loja: renderAdmLoja })[t.dataset.at]();
+  ({ estrutura: renderAdmEstrutura, cobertura: renderAdmCobertura, banco: renderAdmBanco, simulados: renderAdmSimulados, comentarios: renderAdmComentarios, videos: renderAdmVideos, usuarios: renderAdmUsuarios, acessos: renderAdmAcessos, uso: renderAdmUso, apostilas: renderAdmApostilas, noticias: renderAdmNoticias, ia: renderAdmIA, feedback: renderAdmFeedback, lixeira: renderAdmLixeira, loja: renderAdmLoja, vendas: renderAdmVendas })[t.dataset.at]();
 }));
 async function renderAdmNoticias() {
   const box = $('admNoticias'); box.innerHTML = ld();
@@ -2130,6 +2199,50 @@ async function renderAdmAcessos() {
       if (ac === 'renovar' && !(await confirmar('Renovar o acesso por mais 6 meses?'))) return;
       if (ac === 'suspender' && !(await confirmar('Suspender o acesso desta conta?'))) return;
       try { await api('/admin/acessos', { body: { user_id: uid, acao: ac, meses: 6 } }); renderAdmAcessos(); } catch (e) { $('acMsg').textContent = e.message; }
+    }));
+  } catch (e) { box.innerHTML = emp(e.message); }
+}
+// Central → Vendas do pré-lançamento: pedidos, eventos do gateway e e-mails enviados (mesma base do checkout).
+async function renderAdmVendas() {
+  const box = $('admVendas'); box.innerHTML = ld();
+  try {
+    const d = await api('/admin/vendas');
+    const reais = (c) => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+    const of = d.oferta || {};
+    const quando = (x) => x ? new Date(x).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '—';
+    box.innerHTML = `<div class="card mb2"><div class="card-title">Pré-lançamento${of.teste ? ' · AMBIENTE DE TESTE' : ''}</div>
+      <p class="small">Fase: <strong>${esc(of.fase || '?')}</strong> · pagamento: <strong>${esc(of.pagamento || '?')}</strong> · checkout ${of.checkout_aberto ? '<strong>aberto</strong>' : '<strong>fechado</strong>'}${of.fornecedor_completo ? '' : ' · <span style="color:#f3746a">falta preencher fornecedor (nome, CPF/CNPJ, endereço)</span>'}</p>
+      <p class="small">Reservas abertas: <strong>${d.resumo.reservas}</strong> · pedidos: <strong>${d.resumo.pedidos}</strong> · pagos: <strong>${d.resumo.pagos}</strong> · receita bruta: <strong>${reais(d.resumo.receita_centavos)}</strong></p></div>
+      <div class="card mb2"><div class="card-title">Reservas do pré-lançamento (${d.pedidos.filter((p) => p.preco_garantido).length})</div>
+        <div class="flex gap2 wrap mb2"><button class="btn-ghost btn-sm" type="button" id="vdCsv">Exportar reservas (CSV)</button><span class="muted small">Dados pessoais: uso só para a reserva e o link de pagamento (LGPD).</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data/hora</th><th>Nome</th><th>E-mail</th><th>CPF</th><th>Celular</th><th>Situação</th></tr></thead><tbody>
+        ${d.pedidos.filter((p) => p.preco_garantido).map((p) => `<tr><td>${quando(p.reservado_em || p.criado_em)}</td><td>${esc(p.nome)}</td><td>${esc(p.email)}</td><td>${esc(p.cpf || '')}</td><td>${esc(p.telefone || '')}</td><td>${esc(p.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhuma reserva ainda.</td></tr>'}
+        </tbody></table></div></div>
+      <div class="card mb2"><div class="card-title">Pedidos</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Aluno</th><th>Forma</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
+      ${d.pedidos.map((p) => `<tr><td>${quando(p.criado_em)}</td><td>${esc(p.nome)}<br><span class="muted small">${esc(p.email)}</span></td><td>${esc(p.metodo)}${p.parcelas > 1 ? ' ' + p.parcelas + '×' : ''} · ${esc(p.gateway)}</td><td>${reais(p.valor_centavos)}</td><td>${esc(p.status)}${p.protocolo ? '<br><span class="muted small">' + esc(p.protocolo) + '</span>' : ''}</td>
+        <td>${p.status === 'pendente' && (p.gateway === 'link' || p.gateway === 'manual') ? `<button class="btn-ghost btn-sm" data-vd="marcar_pago" data-id="${p.id}">Confirmar pagamento</button>` : ''}${['pago', 'reembolso_solicitado'].includes(p.status) ? `<button class="btn-ghost btn-sm" data-vd="reembolsar" data-id="${p.id}">Reembolsar</button>` : ''}
+        ${of.teste && p.status === 'pendente' ? `<button class="btn-ghost btn-sm" data-sim="pago" data-id="${p.id}">Simular pago</button><button class="btn-ghost btn-sm" data-sim="recusado" data-id="${p.id}">Simular recusa</button>` : ''}
+        ${of.teste && p.token ? `<br><a class="small" href="/venda.html?r=${esc(p.token)}" target="_blank" rel="noopener">Link do e-mail (reserva/pagamento)</a>` : ''}${of.teste && p.senha_token ? `<br><a class="small" href="/venda.html?senha=${esc(p.senha_token)}" target="_blank" rel="noopener">Link do comprovante (criar senha)</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhum pedido ainda.</td></tr>'}
+      </tbody></table></div><p class="small" id="vdAdmMsg" role="status"></p></div>
+      <div class="card mb2"><div class="card-title">Últimos eventos do gateway</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Origem</th><th>Evento</th><th>Resultado</th></tr></thead><tbody>
+      ${d.eventos.map((e) => `<tr><td>${quando(e.recebido_em)}</td><td>${esc(e.gateway)}</td><td>${esc(e.tipo)}</td><td>${esc(e.resultado || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum evento.</td></tr>'}</tbody></table></div></div>
+      <div class="card mb2"><div class="card-title">E-mails transacionais</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quando</th><th>Para</th><th>Modelo</th><th>Situação</th></tr></thead><tbody>
+      ${d.emails.map((e) => `<tr><td>${quando(e.criado_em)}</td><td>${esc(e.para)}</td><td>${esc(e.modelo)}</td><td>${esc(e.status === 'sem_provedor' ? 'não enviado (falta configurar o envio)' : e.status)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum e-mail.</td></tr>'}</tbody></table></div></div>`;
+    const csv = $('vdCsv');
+    if (csv) csv.addEventListener('click', () => {
+      const cel = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const linhas = [['data_hora', 'nome', 'email', 'cpf', 'celular', 'situacao', 'aceite_termos_em'].join(';')]
+        .concat(d.pedidos.filter((p) => p.preco_garantido).map((p) => [quando(p.reservado_em || p.criado_em), p.nome, p.email, p.cpf, p.telefone, p.status, quando(p.aceite_termos_em)].map(cel).join(';')));
+      const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'reservas-bizu-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    box.querySelectorAll('[data-vd]').forEach((b) => b.addEventListener('click', async () => {
+      const txt = b.dataset.vd === 'reembolsar' ? 'Reembolsar este pedido? O valor é devolvido integralmente e o acesso é cancelado na hora.' : 'Confirmar que este pagamento foi recebido? O acesso do aluno será liberado conforme o plano.';
+      if (!(await confirmar(txt))) return;
+      try { await api('/admin/vendas/acao', { body: { id: b.dataset.id, acao: b.dataset.vd } }); renderAdmVendas(); } catch (e) { $('vdAdmMsg').textContent = e.message; }
+    }));
+    box.querySelectorAll('[data-sim]').forEach((b) => b.addEventListener('click', async () => {
+      try { await api('/venda/teste/evento', { body: { pedido_id: b.dataset.id, classe: b.dataset.sim } }); renderAdmVendas(); } catch (e) { $('vdAdmMsg').textContent = e.message; }
     }));
   } catch (e) { box.innerHTML = emp(e.message); }
 }

@@ -1152,3 +1152,7 @@ html.cx-sess body::before{content:"";position:fixed;left:50%;top:50%;width:34px;
 .tut-player{aspect-ratio:16/9;background:#000}
 .tut-player iframe{width:100%;height:100%;border:0;display:block}
 @media (max-width:560px){.tut-grid{grid-template-columns:1fr 1fr;gap:10px}.tut-num{font-size:20px}.tut-play{width:44px;height:44px}.tut-titulo{padding:10px;font-size:var(--fs-sm)}}
+/* faixa da oferta na tela de entrada (pré-lançamento) */
+.gate-oferta{display:block;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(212,167,58,.45);background:rgba(212,167,58,.12);color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.45}
+.gate-oferta strong{color:#e9c86b}.gate-oferta:hover{background:rgba(212,167,58,.2)}
+.gate-oferta[hidden],#espera[hidden]{display:none}

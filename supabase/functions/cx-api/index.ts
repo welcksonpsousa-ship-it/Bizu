@@ -5,6 +5,7 @@
 // assunto, montagem de simulados e temas de redação), restritas a administradores.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { iaGerar, iaDisponivel, iaStatus, iaTestar, iaUsoAluno, type Anexo } from './ia.ts';
+import { rotasPublicasVenda, rotasAlunoVenda, VENDA } from './venda.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -248,7 +249,7 @@ function nomePublico(p: any) {
   // sobrenome vira inicial (Maria S.); se for número (ex.: "Aluno Beta 01"), mostra inteiro para não ficarem todos iguais
   return ps[0] + (ult ? ' ' + (/^\p{L}/u.test(ult) ? ult[0] + '.' : ult) : '');
 }
-const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 5; const DEGUSTACAO_IP_MAX = 30; // 5 por curso por dia (PM + GCM); teto por conexão para quem apaga cookies
+const KUDOS_DIA = 5; const DESAFIO_N = 5; const DEGUSTACAO_N = 1; const DEGUSTACAO_IP_MAX = 1; // demonstração: 1 questão por dia no total (PM ou GCM), por navegador E por conexão (sem cookie, janela anônima ou outro navegador não ganham outra)
 // Passe de 24 h: estrutura pronta e DESLIGADA. A cobrança só é ligada depois do provedor Pix, preço e CNPJ definidos
 // pelo dono. Quando ligar, a compra paga cria um acesso em cx_acessos com plano 'passe_24h' e expira_em = agora + 24 h
 // (o controle de acesso por prazo já existe e vale para qualquer plano).
@@ -673,15 +674,33 @@ async function carregarAcesso(uid: string) {
   // Sem linha de acesso = sem uso: só entra quem tem prazo ativo (aluno teste ou
   // comprador) ou o admin. Antes, a falta de linha deixava o site aberto para
   // qualquer cadastro — foi assim que o "Criar conta grátis" funcionava.
-  if (!data) return { situacao: 'sem_acesso', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
+  if (!data) {
+    // comprador com pagamento ainda não confirmado: mensagem própria (não é "sem acesso" genérico)
+    const { data: pend } = await db.from('cx_vendas_pedidos').select('status').eq('user_id', uid).in('status', ['reservado', 'pendente']).order('criado_em', { ascending: false }).limit(1);
+    const dBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const vazio = { expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
+    if (pend?.[0]?.status === 'reservado') return { ...vazio, situacao: 'reservado', bloqueado: true,
+      mensagem: Date.now() < Date.parse(VENDA.cobrancaInicio)
+        ? `Reserva confirmada! Nada foi cobrado. A reserva garante só o preço: o acesso à plataforma é liberado depois do pagamento. A cobrança abre em ${dBR(VENDA.cobrancaInicio)}; pague na página do plano até ${dBR(VENDA.reservaPagarAte)}.`
+        : `A cobrança da sua reserva está aberta: pague na página do plano até ${dBR(VENDA.reservaPagarAte)} para manter o preço do pré-lançamento. O acesso libera na confirmação do pagamento.` };
+    if (pend?.length) return { ...vazio, situacao: 'pagamento_pendente', bloqueado: true,
+      mensagem: 'Recebemos o seu pedido, mas o pagamento ainda não foi confirmado. O acesso à plataforma é liberado assim que o pagamento for aprovado. Acompanhe na página do plano.' };
+    return { situacao: 'sem_acesso', bloqueado: true, expira_em: null, ativado_em: null, dias_restantes: null, trocar_senha: false, plano: null, cancelamento_solicitado_em: null };
+  }
   const exp = data.expira_em ? Date.parse(data.expira_em) : null;
   const vencido = exp !== null && exp < Date.now();
-  const bloqueado = data.situacao === 'suspenso' || vencido;
+  const ini = data.ativado_em ? Date.parse(data.ativado_em) : null;
+  const aguardando = data.situacao === 'ativo' && ini !== null && ini > Date.now();
+  const bloqueado = data.situacao === 'suspenso' || vencido || aguardando;
   if (vencido && data.situacao === 'ativo') await db.from('cx_acessos').update({ situacao: 'expirado' }).eq('user_id', uid);
-  const situacao = data.situacao === 'suspenso' ? 'suspenso' : vencido ? 'expirado' : 'ativo';
-  return { ...data, situacao, bloqueado, dias_restantes: exp !== null ? Math.ceil((exp - Date.now()) / 86400000) : null };
+  // compra cancelada (arrependimento/reembolso) fica gravada como suspenso + observação 'compra_cancelada'
+  const situacao = data.situacao === 'suspenso' && data.observacao === 'compra_cancelada' ? 'cancelado' : data.situacao === 'suspenso' ? 'suspenso' : vencido ? 'expirado' : aguardando ? 'aguardando' : 'ativo';
+  const dBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const mensagem = situacao === 'aguardando' ? `Compra confirmada! Seu acesso ao Bizu do Concurseiro X libera em ${dBR(data.ativado_em)} e vale até ${dBR(data.expira_em)}. Veja os detalhes em Minha conta.`
+    : situacao === 'cancelado' ? 'Esta compra foi cancelada e o acesso foi encerrado. Dúvidas: ' + VENDA.emails.financeiro + '.' : undefined;
+  return { ...data, situacao, bloqueado, mensagem, dias_restantes: exp !== null ? Math.ceil((exp - Date.now()) / 86400000) : null };
 }
-const acessoPublico = (a: any) => a ? { situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha, plano: a.plano ?? null, cursos: Array.isArray(a.cursos) && a.cursos.length ? a.cursos : null, cancelamento_solicitado_em: a.cancelamento_solicitado_em ?? null } : null;
+const acessoPublico = (a: any) => a ? { mensagem: a.mensagem ?? null, situacao: a.situacao, ativado_em: a.ativado_em, expira_em: a.expira_em, dias_restantes: a.dias_restantes, bloqueado: a.bloqueado, trocar_senha: a.trocar_senha, plano: a.plano ?? null, cursos: Array.isArray(a.cursos) && a.cursos.length ? a.cursos : null, cancelamento_solicitado_em: a.cancelamento_solicitado_em ?? null } : null;
 const somarMeses = (base: Date, n: number) => { const d = new Date(base.getTime()); const dia = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); const ult = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(dia, ult)); return d; };
 
 // ---------- perfil do aluno ----------
@@ -735,14 +754,22 @@ Deno.serve(async (req) => {
 
 async function handle(req: Request, ck: Ck): Promise<Response> {
   const url = new URL(req.url);
-  const path = url.pathname.replace(/^.*\/cx-api/, '') || '/';
+  // Nome da função vem do primeiro trecho do caminho (o gateway do Supabase roteia por ele; não dá para forjar).
+  // "cx-api-teste" é a cópia de teste do servidor: pagamentos simulados, relógio simulável, nada real.
+  const fn = (url.pathname.match(/^(?:\/functions\/v1)?\/([^/]+)/) ?? [])[1] ?? 'cx-api';
+  const TESTE = fn === 'cx-api-teste';
+  const path = url.pathname.replace(/^(?:\/functions\/v1)?\/cx-api(?:-teste)?(?=\/|$)/, '') || '/';
   const q = url.searchParams;
   let body: any = {};
   if (req.method === 'POST') { try { body = await req.json(); } catch { body = {}; } }
 
   try {
     // ----- públicas -----
-    if (path === '/health') return json({ ok: true, projeto: 'bizu-concurseiro-x' });
+    if (path === '/health') return json({ ok: true, projeto: 'bizu-concurseiro-x', teste: TESTE || undefined });
+    // ----- pré-lançamento: oferta, checkout, webhook do gateway (públicas) -----
+    const vctx = { req, path, body, q, db, teste: TESTE, json, fail, anon, setSession: (s: any) => setSession(ck, s) };
+    const rv = await rotasPublicasVenda(vctx);
+    if (rv) return rv;
     if (path === '/login' && req.method === 'POST') {
       const { data, error } = await anon().auth.signInWithPassword({ email: String(body.email ?? '').trim(), password: String(body.password ?? '') });
       if (error || !data.session) return fail('E-mail ou senha incorretos', 401);
@@ -821,12 +848,14 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         return { ...p, vendidos: v > 0 ? v : null, avaliacoes: n.length ? { media: Math.round((n.reduce((a, b) => a + b, 0) / n.length) * 10) / 10, total: n.length } : null };
       }) });
     }
-    // ----- Degustação diária (visitante sem login): 5 questões por dia; a cota só consome ao RESPONDER -----
+    // ----- Demonstração diária (quem não pagou): 1 questão por dia no total; a cota só consome ao RESPONDER -----
     if (path.startsWith('/public/degustacao')) {
       const c = q.get('curso') ?? body.curso_id ?? 'pm-sp-soldado';
       if (!(await cursoValido(c))) return fail('Curso inválido');
-      let vis = readCookie(req, 'cx_vis');
-      if (!vis || !/^[a-f0-9]{32}$/.test(vis)) { vis = crypto.randomUUID().replace(/-/g, ''); setCookie(ck, 'cx_vis', vis, 60 * 60 * 24 * 365); }
+      // identificador do navegador: cabeçalho x-cx-vis (guardado pelo próprio navegador) ou cookie cx_vis
+      const hVis = (req.headers.get('x-cx-vis') ?? '').toLowerCase();
+      let vis = /^[a-f0-9]{32}$/.test(hVis) ? hVis : readCookie(req, 'cx_vis'); let visNovo = false;
+      if (!vis || !/^[a-f0-9]{32}$/.test(vis)) { vis = crypto.randomUUID().replace(/-/g, ''); visNovo = true; setCookie(ck, 'cx_vis', vis, 60 * 60 * 24 * 365); }
       const dia = hojeISO();
       const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'sem-ip';
       const ipHash = (await sha1('cx-deg|' + dia + '|' + ip)).slice(0, 24); // muda todo dia; o IP não é guardado
@@ -835,8 +864,8 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
         db.from('cx_degustacao').select('questao_id,correta').eq('visitante', vis).eq('dia', dia),
         db.from('cx_degustacao').select('questao_id', { count: 'exact', head: true }).eq('ip_hash', ipHash).eq('dia', dia),
       ]);
-      const doCurso = (feitas ?? []).filter((f: any) => ids.includes(f.questao_id)); // a cota é separada por curso (5 PM + 5 GCM)
-      const usadas = doCurso.length;
+      const doCurso = (feitas ?? []).filter((f: any) => ids.includes(f.questao_id));
+      const usadas = (feitas ?? []).length; // a cota é única no dia (PM e GCM somados)
       const restam = Math.max(0, Math.min(DEGUSTACAO_N - usadas, DEGUSTACAO_IP_MAX - (porIp ?? 0)));
       if (path === '/public/degustacao' && req.method === 'GET') {
         const qs = await lerQuestoes(ids);
@@ -845,8 +874,10 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
       }
       if (path === '/public/degustacao/responder' && req.method === 'POST') {
         if (!uuidOk(body.questao_id) || !ids.includes(body.questao_id)) return fail('Esta questão não faz parte da degustação de hoje.');
+        // só responde quem abriu a questão neste navegador (o cookie vem da abertura): responder "direto", sem cookie, não ganha outra
+        if (visNovo) return fail('Abra a questão do dia nesta página para responder (o navegador precisa aceitar cookies).', 400);
         const ja = doCurso.find((f: any) => f.questao_id === body.questao_id);
-        if (!ja && restam <= 0) return fail('Você já usou as ' + DEGUSTACAO_N + ' questões grátis de hoje. Volte amanhã ou entre na lista de espera.', 429);
+        if (!ja && restam <= 0) return fail('Você já respondeu a questão grátis de hoje. Volte amanhã — ou garanta o plano anual para ter acesso completo.', 429);
         const { data: qt } = await db.from('cx_questoes').select('id,gabarito,comentario').eq('id', body.questao_id).eq('publicado', true).maybeSingle();
         if (!qt) return fail('Questão não encontrada', 404);
         const correta = Number(body.resposta) === qt.gabarito;
@@ -864,11 +895,14 @@ async function handle(req: Request, ck: Ck): Promise<Response> {
     const admin = await ehAdmin(uid);
     // Validade de acesso: aplicada aqui, no backend, a todas as rotas protegidas (admin nunca é bloqueado).
     const acesso = admin ? null : await carregarAcesso(uid);
+    // compras do aluno, arrependimento e vendas na Central: valem também para quem ainda não tem acesso liberado
+    const rva = await rotasAlunoVenda({ ...vctx, uid, admin });
+    if (rva) return rva;
     if (acesso?.bloqueado && !ROTAS_LIVRES_SEM_ACESSO.includes(path)) {
       const fim = acesso.expira_em ? new Date(acesso.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
-      const msg = acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.'
-        : acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o administrador. Para garantir sua vaga, entre na lista de espera.'
-        : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`;
+      const msg = acesso.mensagem ?? (acesso.situacao === 'suspenso' ? 'Seu acesso está suspenso. Procure o administrador do Bizu do Concurseiro X.'
+        : acesso.situacao === 'sem_acesso' ? 'Este e-mail não tem acesso liberado ao Bizu do Concurseiro X. Se você é aluno teste ou já comprou, fale com o suporte. Conheça o plano anual em bizudoconcurseirox.com.br/reserva.'
+        : `Seu acesso ao Bizu do Concurseiro X terminou em ${fim}. Procure o administrador para renovar. Seus dados e histórico foram preservados.`);
       return json({ error: true, codigo: 'acesso_expirado', message: msg, acesso: acessoPublico(acesso) }, 403);
     }
     // Cursos do plano: NULL/vazio = todos. Aluno não acessa curso fora da assinatura (admin vê tudo).

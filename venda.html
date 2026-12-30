@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano anual e demonstração — Bizu do Concurseiro X</title>
+<meta name="description" content="Plano anual PM SP Soldado + GCM SP do Bizu do Concurseiro X: questões, simulados, apostilas, aulas e radar de editais.">
+<meta name="theme-color" content="#0b1017">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/publico.css">
+</head>
+<body data-pagina="venda">
+<div class="topo-faixa" aria-hidden="true"></div>
+<div id="vdTeste" class="vd-teste hidden" role="note">AMBIENTE DE TESTE — pagamentos simulados, nada é cobrado.</div>
+<header class="pub-hdr">
+  <a class="pub-marca" href="/"><img src="/img/logo-192.png" alt="" width="38" height="38">Bizu do Concurseiro X</a>
+  <nav class="pub-nav" aria-label="Páginas"><a href="/radar.html">Radar PM/GCM</a><a href="/edital.html">Edital verticalizado</a><a href="/degustacao.html">Questão do dia</a><a class="entrar" href="/" id="pubEntrar">Entrar</a></nav>
+</header>
+<main id="vdMain">
+  <p class="muted" id="vdCarregando">Carregando…</p>
+  <!-- situação de quem chegou aqui: plano encerrado, conta sem plano, reserva (pelo link do e-mail) ou criação de senha -->
+  <section id="vdConta" class="card vd-conta hidden" aria-live="polite"></section>
+  <section id="vdSenha" class="card hidden">
+    <h2>Crie a sua senha</h2>
+    <p class="muted" id="vdSenhaOla">Pagamento confirmado. Falta só criar a senha para entrar na plataforma.</p>
+    <form id="vdSenhaForm" class="vd-form" novalidate>
+      <div class="vd-grid">
+        <label>Nova senha (mín. 8 caracteres)<input id="sNova" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Repita a senha<input id="sNova2" type="password" autocomplete="new-password" minlength="8" required></label>
+      </div>
+      <button class="btn btn-pri vd-cta" id="sBotao" type="submit">Criar senha e entrar</button>
+      <p class="small" id="sMsg" role="alert" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- antes de 26/12/2026: nada de preço -->
+  <section id="vdAntes" class="hidden">
+    <h1>Pré-lançamento <span>em breve</span></h1>
+    <p class="sub">As condições do pré-lançamento serão divulgadas aqui. Entre na lista de espera e avisamos você.</p>
+    <a class="btn btn-pri" href="/#espera">Entrar na lista de espera</a>
+  </section>
+
+  <!-- demonstração: 1 questão grátis por dia (a mesma cota da página "Questão do dia") -->
+  <section id="vdDemo" class="card vd-demo">
+    <div class="vd-demo-cab"><h2>Questão grátis do dia</h2><div class="filtros" role="group" aria-label="Escolha o curso"><button type="button" data-dc="pm-sp-soldado" aria-pressed="true">PM-SP</button><button type="button" data-dc="gcm-geral" aria-pressed="false">GCM</button></div></div>
+    <p class="muted small" id="vdDemoCont">Uma amostra da plataforma: 1 questão por dia, de PM ou de GCM, com gabarito comentado.</p>
+    <div id="vdDemoQ" aria-live="polite"><p class="muted">Carregando…</p></div>
+  </section>
+
+  <!-- oferta (pré-lançamento ou depois) -->
+  <section id="vdOferta" class="hidden">
+    <div class="vd-hero">
+      <div class="vd-hero-txt">
+        <p class="vd-selo" id="vdSelo">PRÉ-LANÇAMENTO · até 31/12/2026, 23h59</p>
+        <h1>Plano anual <span>PM SP Soldado + GCM SP</span></h1>
+        <p class="sub">Os dois cursos numa assinatura só, com o que já está no ar na plataforma: <span id="vdNumeros">questões reais de provas anteriores e questões autorais, simulados e apostilas</span>, aulas em vídeo e o radar de editais.</p>
+        <div class="vd-preco" id="vdPreco" aria-live="polite"></div>
+        <div class="vd-cont" id="vdContagem" aria-live="off"></div>
+        <div class="vd-acoes">
+          <a class="btn btn-pri vd-cta" id="vdCta" href="#comprar">Reservar meu preço</a>
+          <span class="muted small" id="vdInicio"></span>
+        </div>
+      </div>
+      <ul class="vd-inclui" aria-label="O que está incluído">
+        <li><strong>PM-SP Soldado e GCM Geral</strong> — os dois cursos no mesmo plano</li>
+        <li><strong>Questões reais e autorais</strong> comentadas, por assunto, com revisão espaçada</li>
+        <li><strong>Simulados</strong> e provas anteriores</li>
+        <li><strong>Apostilas</strong>, flashcards e lei seca</li>
+        <li><strong>Aulas em vídeo</strong> ligadas a cada assunto</li>
+        <li><strong>Radar de editais</strong> PM/GCM e edital verticalizado</li>
+        <li><strong>Cronograma</strong>, Chat X e correção de redação (1 por semana)</li>
+      </ul>
+    </div>
+
+    <div class="card vd-linha" id="vdLinha">
+      <h2>Como funciona</h2>
+      <ol class="vd-passos">
+        <li><strong>26 a 31/12/2026 — reserva.</strong> Nome, e-mail, CPF e celular. Sem senha e sem pagar.</li>
+        <li><strong>02/01/2027 — link de pagamento.</strong> Enviamos o seu link individual para o e-mail da reserva.</li>
+        <li><strong>Até 10/01/2027, 23h59 — pagamento.</strong> Pix ou cartão em 12×, no preço garantido. Não pagou? A reserva expira, sem multa.</li>
+        <li><strong>Pagamento confirmado — acesso.</strong> Chega o comprovante com o link para criar a senha e entrar. O acesso vale 12 meses.</li>
+      </ol>
+    </div>
+
+    <div class="card vd-legal" id="vdLegal">
+      <h2>Informações da compra</h2>
+      <dl class="vd-dl" id="vdDl"></dl>
+    </div>
+
+    <div class="card vd-garantia">
+      <h2>Garantia legal: 7 dias para desistir</h2>
+      <p id="vdGarantia"></p>
+    </div>
+
+    <div class="card" id="comprar">
+      <h2 id="vdComprarTit">Reservar</h2>
+      <div id="vdFechado" class="aviso hidden"></div>
+      <form id="vdForm" class="vd-form hidden" novalidate>
+        <p class="vd-gratis" id="vdGratisForm">Reserva gratuita, sem cobrança agora e sem criar senha.</p>
+        <div class="vd-grid">
+          <label>Nome completo<input id="fNome" autocomplete="name" required></label>
+          <label>E-mail<input id="fEmail" type="email" autocomplete="email" required></label>
+          <label>Confirme o e-mail<input id="fEmail2" type="email" autocomplete="off" required></label>
+          <label>CPF<input id="fCpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required><span class="vd-ajuda">Para identificar a sua reserva, evitar duplicidade e emitir a cobrança em janeiro.</span></label>
+          <label>Celular com DDD<input id="fTel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" required><span class="vd-ajuda">Só para falar com você sobre a sua reserva, se for preciso.</span></label>
+        </div>
+        <div class="vd-hp" aria-hidden="true"><label>Deixe em branco<input id="fSite" tabindex="-1" autocomplete="off"></label></div>
+        <p class="muted small">Você não cria senha agora. Depois do pagamento confirmado, você recebe por e-mail o comprovante com o link para criar a senha e entrar na plataforma. Já tem conta? Use o mesmo e-mail.</p>
+        <fieldset class="vd-metodo" id="vdMetodo">
+          <legend>Forma de pagamento</legend>
+          <label><input type="radio" name="metodo" value="pix" checked> <span id="vdMPix">Pix</span></label>
+          <label><input type="radio" name="metodo" value="cartao"> <span id="vdMCartao">Cartão de crédito</span></label>
+        </fieldset>
+        <div class="vd-sumario" id="vdSumario"></div>
+        <p class="muted small vd-lgpd">Seus dados (nome, e-mail, CPF e celular) são usados só para registrar a reserva, garantir o preço e enviar o link de pagamento e o comprovante. Não vendemos nem compartilhamos para publicidade. Detalhes e seus direitos na <a href="/termos.html#privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+        <label class="vd-aceite"><input type="checkbox" id="fMkt"><span>Quero receber novidades e conteúdos do Bizu do Concurseiro X por e-mail (opcional — não muda nada na reserva).</span></label>
+        <label class="vd-aceite"><input type="checkbox" id="fAceite"><span>Li e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos de uso e a Política de privacidade</a>, e autorizo o uso dos meus dados para a reserva e o envio do link de pagamento.</span></label>
+        <button class="btn btn-pri vd-cta" id="fBotao" type="submit">Ir para o pagamento</button>
+        <p class="small" id="fMsg" role="alert" aria-live="polite"></p>
+      </form>
+      <div id="vdResultado" class="hidden" aria-live="polite"></div>
+    </div>
+
+    <div class="card vd-faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>A reserva cobra alguma coisa?</summary><p>Não. A reserva é gratuita, não pede cartão nem Pix e não cria senha. Ela só garante o preço.</p></details>
+      <details><summary>Quando chega o link de pagamento?</summary><p>Em 02/01/2027, no e-mail que você usou na reserva. Confira também a caixa de spam ou promoções.</p></details>
+      <details><summary>Até quando posso pagar?</summary><p>Até 10/01/2027, às 23h59 (horário de Brasília), no preço garantido.</p></details>
+      <details><summary>Não paguei. E aí?</summary><p>A reserva expira sozinha, sem multa, sem dívida e sem nenhuma cobrança depois.</p></details>
+      <details><summary>Quando começo a acessar?</summary><p id="faqAcesso"></p></details>
+      <details><summary>Como cancelo?</summary><p id="faqDesistir"></p></details>
+      <details class="hidden"><summary>Como e quando eu pago?</summary><p id="faqPagar"></p></details>
+      <details><summary>Tenho garantia de aprovação?</summary><p>Não. O Bizu do Concurseiro X é uma plataforma de estudos; a aprovação depende do seu desempenho na prova. Não prometemos aprovação.</p></details>
+      <details><summary>Preciso de ajuda. Com quem falo?</summary><p>Dúvidas sobre o curso e o acesso: <a href="mailto:suporte@bizudoconcurseirox.com.br">suporte@bizudoconcurseirox.com.br</a>. Cobrança, cancelamento e reembolso: <a href="mailto:financeiro@bizudoconcurseirox.com.br">financeiro@bizudoconcurseirox.com.br</a>.</p></details>
+    </div>
+  </section>
+</main>
+<footer><a href="/">Bizu do Concurseiro X</a> · <a href="/termos.html">Termos e privacidade</a><br>Contato: <a href="mailto:contato@bizudoconcurseirox.com.br">contato@bizudoconcurseirox.com.br</a> · Suporte: <a href="mailto:suporte@bizudoconcurseirox.com.br">suporte@bizudoconcurseirox.com.br</a> · Financeiro: <a href="mailto:financeiro@bizudoconcurseirox.com.br">financeiro@bizudoconcurseirox.com.br</a></footer>
+<script src="/venda.js"></script>
+</body>
+</html>

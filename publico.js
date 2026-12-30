@@ -1,13 +1,18 @@
 /* Páginas públicas: Radar PM/GCM, Edital verticalizado, Degustação diária e Loja.
    Tudo vem da API do site (mesma fonte da Central Administrativa); nada é número digitado à mão. */
 (function () {
-  const API = '/api';
+  // Páginas de teste da Vercel (preview) usam a cópia de teste do servidor; o site oficial usa o servidor de produção.
+  const API = (/\.vercel\.app$/.test(location.hostname) && !/^bizu-concurseiro-x\.vercel\.app$/.test(location.hostname) ? '/api-teste' : '/api');
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');
   const dataBR = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR') : '');
+  // Identificador deste navegador para a questão grátis do dia (1 por dia): guardado no navegador e enviado
+  // em cada pedido — funciona mesmo onde o cookie não chega ao servidor.
+  const visId = (() => { try { let v = localStorage.getItem('cx-vis'); if (!/^[a-f0-9]{32}$/.test(v || '')) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^a-f0-9]/g, '').padEnd(32, '0').slice(0, 32); localStorage.setItem('cx-vis', v); } return v; } catch (e) { return null; } })();
   async function api(path, opts) {
     const o = Object.assign({ credentials: 'same-origin', headers: {} }, opts || {});
+    if (visId && path.indexOf('/public/degustacao') === 0) o.headers['x-cx-vis'] = visId;
     if (o.body && typeof o.body !== 'string') { o.body = JSON.stringify(o.body); o.headers['Content-Type'] = 'application/json'; o.method = o.method || 'POST'; }
     const r = await fetch(API + path, o); const d = await r.json().catch(() => ({}));
     if (r.status >= 400 || d.error) { const e = new Error(d.message || 'Erro ' + r.status); e.status = r.status; throw e; }
@@ -83,9 +88,9 @@
   if (pag === 'degustacao') {
     let curso = 'pm-sp-soldado';
     const NOME = { 'pm-sp-soldado': 'PM-SP', 'gcm-geral': 'GCM' }; const rest = {};
-    // Cota separada por curso: 5 de PM-SP + 5 de GCM por dia; os dois contadores ficam sempre visíveis.
-    const cont = (d) => { rest[curso] = d.restam; $('dgCont').textContent = d.restam > 0 ? `${NOME[curso]}: restam ${d.restam} de ${d.limite} questões grátis hoje` : `${NOME[curso]}: você usou as ${d.limite} questões grátis de hoje`; ambos(); };
-    const ambos = () => { $('dgAmbos').textContent = Object.keys(NOME).map((c) => `${NOME[c]}: ${rest[c] === undefined ? '…' : rest[c] + ' de 5'}`).join(' · ') + ' restantes hoje'; };
+    // Demonstração: 1 questão por dia no total (PM ou GCM).
+    const cont = (d) => { rest[curso] = d.restam; $('dgCont').textContent = d.restam > 0 ? 'Você tem 1 questão grátis hoje (PM ou GCM)' : 'Você já respondeu a questão grátis de hoje — volte amanhã'; ambos(); };
+    const ambos = () => { $('dgAmbos').textContent = 'Acesso completo a todas as questões, simulados e apostilas no plano anual.'; };
     Object.keys(NOME).forEach((c) => api('/public/degustacao?curso=' + c).then((d) => { rest[c] = d.restam; ambos(); }).catch(() => {}));
     const carregar = async () => {
       $('dgLista').innerHTML = '<p class="muted">Carregando…</p>';
@@ -95,7 +100,7 @@
           const i = q.enunciado.lastIndexOf('\n\n— — —\n'); const enun = i >= 0 ? q.enunciado.slice(0, i) + '\n\n' + q.enunciado.slice(i + 8) : q.enunciado;
           return `<article class="card" data-q="${esc(q.id)}"><span class="badge">${n + 1} de ${d.questoes.length}</span><span class="badge">${q.tipo === 'real' ? 'Questão real' : 'Questão autoral Bizu'}</span><span class="badge">${esc([q.banca_ref || q.banca, q.ano].filter(Boolean).join(' · '))}</span>
           <div class="q-enun">${esc(enun)}</div>${(q.imagens || []).map((im) => `<img src="${esc(im.url)}" alt="${esc(im.alt || 'Imagem da questão')}" style="max-width:100%;border-radius:8px;margin-bottom:10px">`).join('')}
-          ${q.opcoes.map((o, k) => `<button type="button" class="q-op" data-i="${k}">${'ABCDE'[k]}) ${esc(o)}</button>`).join('')}<div class="q-gab" aria-live="polite"></div></article>`;
+          ${q.opcoes.map((o, k) => `<button type="button" class="q-op" data-i="${k}"${d.restam <= 0 && d.respondidas[q.id] === undefined ? ' disabled' : ''}>${'ABCDE'[k]}) ${esc(o)}</button>`).join('')}<div class="q-gab" aria-live="polite">${d.restam <= 0 && d.respondidas[q.id] === undefined ? 'Você já respondeu a questão grátis de hoje. Volte amanhã — ou garanta o plano anual para ter acesso a tudo.' : ''}</div></article>`;
         }).join('');
         document.querySelectorAll('#dgLista [data-q]').forEach((card) => {
           const respondida = d.respondidas[card.dataset.q];
@@ -108,7 +113,7 @@
               card.querySelector('.q-gab').textContent = (r.correta ? 'Você acertou! ' : 'Você errou. ') + 'Gabarito: ' + 'ABCDE'[r.gabarito] + (r.comentario ? '\n' + r.comentario : '');
               cont({ restam: r.restam, limite: d.limite });
             } catch (e) {
-              card.querySelector('.q-gab').innerHTML = esc(e.message) + (e.status === 429 ? ' <a href="/#espera">Entrar na lista de espera</a>' : '');
+              card.querySelector('.q-gab').innerHTML = esc(e.message) + (e.status === 429 ? ' <a href="/venda.html">Conhecer o plano anual</a>' : '');
               card.querySelectorAll('.q-op').forEach((x) => { x.disabled = e.status === 429; });
             }
           }));
@@ -130,7 +135,7 @@
           ${p.avaliacoes ? `<div class="small">★ ${String(p.avaliacoes.media).replace('.', ',')} de 5 · ${p.avaliacoes.total} ${p.avaliacoes.total === 1 ? 'avaliação' : 'avaliações'} de quem comprou</div>` : ''}
           ${p.vendidos ? `<div class="small muted">${fmtN(p.vendidos)} ${p.vendidos === 1 ? 'vendido' : 'vendidos'}</div>` : ''}
           <div class="acoes">${d.vendas_abertas ? '' : '<a class="btn btn-pri" href="/#espera">Avise-me quando abrir</a>'}</div></article>`;
-      }).join('') : '<div class="card"><strong>Nenhum produto avulso disponível ainda.</strong><p class="muted">Os materiais avulsos entram aqui quando as vendas abrirem. Entre na lista de espera para ser avisado.</p><a class="btn btn-pri" href="/#espera">Entrar na lista de espera</a></div>';
+      }).join('') : '<div class="card"><strong>Nenhum produto avulso disponível ainda.</strong><p class="muted">Os materiais avulsos entram aqui em breve. Enquanto isso, o conteúdo completo está no <a href="/venda.html">plano anual</a>.</p><a class="btn btn-pri" href="/venda.html">Conhecer o plano anual</a></div>';
     }).catch((e) => { $('ljLista').innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
   }
 })();

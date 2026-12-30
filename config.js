@@ -20,10 +20,8 @@ window.BIZU_CONFIG = {
     financeiro: 'financeiro@bizudoconcurseirox.com.br',
     privacidade: 'privacidade@bizudoconcurseirox.com.br',
   },
-  // Responsável legal: PENDENTE — preencher com nome/razão social e CNPJ
-  // antes de abrir as vendas. Enquanto estiver como 'A DEFINIR', os Termos
-  // exibem o aviso de que os dados serão publicados antes das vendas.
-  responsavel: { nome: 'A DEFINIR', documento: 'CNPJ A DEFINIR' },
+  // Responsável legal: os dados ficam no banco (cx_config), fora do código. A versão pública (parcial) vem do
+  // servidor em /public/venda/oferta; CPF e endereço completos vão só para quem reserva ou compra.
 
   // Planos: sem preço exibido até as vendas abrirem (janeiro de 2027).
   // Quando abrir, voltam `preco` (mensalidade em centavos), `periodo`,
