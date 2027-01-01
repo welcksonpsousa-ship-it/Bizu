@@ -105,3 +105,7 @@ label.vd-aceite{flex-direction:row;align-items:flex-start;gap:8px;color:var(--te
 .vd-cpfconf{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--text-2);margin:10px 0;max-width:320px}
 .vd-cpfconf input{font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--border-2);border-radius:10px;padding:10px 12px}
 .pub-preco{margin-top:4px;font-size:14px}
+.vd-lista{max-width:420px;gap:10px}
+.vd-lista label{display:flex;flex-direction:column;gap:4px}
+.vd-lista .vd-aceite{flex-direction:row;align-items:flex-start;gap:8px}
+.vd-lista .vd-aceite input{margin-top:3px}

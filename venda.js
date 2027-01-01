@@ -170,22 +170,35 @@
     if (c.fornecedor && c.fornecedor.documento) $('vdDl').insertAdjacentHTML('beforeend', `<dt>Fornecedor (completo)</dt><dd>${esc(c.fornecedor.nome)} · ${esc(c.fornecedor.documento)} · ${esc(c.fornecedor.endereco)}</dd>`);
     const pr = c.preco_atual || OF.plano;
     // o link é pessoal: para pagar ou cancelar, confirma-se o CPF da reserva (link vazado sozinho não basta)
-    const cpfBox = (c.pode_pagar || c.pode_cancelar) ? `<label class="vd-cpfconf">Para continuar, confirme o CPF da reserva<input id="vdCpfConf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>` : '';
+    const lista = c.origem === 'lista_espera';
+    // lista de espera (primeira vez): confirma o e-mail do registro e informa os dados do pagador
+    const cpfBox = c.precisa_dados && c.pode_pagar
+      ? `<div class="vd-cpfconf vd-lista"><label>E-mail da lista de espera<input id="vdLEmail" type="email" autocomplete="email" placeholder="o mesmo e-mail em que você recebeu este link"></label>
+         <label>Nome completo<input id="vdLNome" autocomplete="name"></label>
+         <label>CPF<input id="vdCpfConf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
+         <label>Celular com DDD<input id="vdLTel" inputmode="tel" autocomplete="tel"></label>
+         <label class="vd-aceite"><input type="checkbox" id="vdLAceite"> Li e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos de uso e a Política de privacidade</a>.</label></div>`
+      : (c.pode_pagar || c.pode_cancelar) ? `<label class="vd-cpfconf">Para continuar, confirme o CPF ${lista ? 'informado no pagamento' : 'da reserva'}<input id="vdCpfConf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>` : '';
     const cancelar = c.pode_cancelar ? '<div class="vd-acoes"><button class="btn" type="button" id="vdCancReserva">Cancelar a reserva</button></div><p class="small" id="vdResMsg" role="status"></p>' : '';
     if (c.status === 'pago' || c.status === 'reembolso_solicitado') {
       box.innerHTML = `<h3>Pagamento confirmado</h3><p>Plano anual até ${dataBR(c.acesso_fim)}. O link para criar a sua senha foi enviado junto com o comprovante, no e-mail ${esc(c.email)}. <a href="/">Ir para a tela de entrada</a></p>`; return;
     }
     if (c.status === 'cancelado' || c.status === 'reembolsado') { box.innerHTML = '<h3>Pedido cancelado</h3><p>Nada está em aberto neste pedido.</p>'; return; }
-    if (!c.pode_pagar) {
+    if (!c.pode_pagar && lista) {
+      box.innerHTML = `<h3>Preço exclusivo da lista de espera</h3><p>12× de <strong>${reais(pr.parcelaCentavos)}</strong> no cartão (total ${reais(pr.totalCentavos)}) ou <strong>${reais(pr.pixCentavos)}</strong> no Pix, até <strong>${dataBR(c.reserva_pagar_ate)}</strong>, às 23h59. O pagamento abre em ${dataBR(c.cobranca_inicio)}: volte por este mesmo link.</p>`;
+    } else if (!c.pode_pagar) {
       box.innerHTML = `<h3>Olá, ${esc(c.nome.split(' ')[0])}! Sua vaga está reservada.</h3><p>Nada foi cobrado. A reserva garante só o preço: o acesso à plataforma é liberado depois do pagamento. A cobrança abre em <strong>${dataBR(c.cobranca_inicio)}</strong>: volte por este mesmo link e pague até <strong>${dataBR(c.reserva_pagar_ate)}</strong> para manter 12× de ${reais(OF.plano.parcelaCentavos)} (total ${reais(OF.plano.totalCentavos)}).</p>${cpfBox}${cancelar}`;
     } else {
       box.innerHTML = `<h3>Concluir o pagamento</h3>
-        <p>${c.preco_garantido && Date.parse(c.reserva_pagar_ate) >= agora() ? `Preço garantido da sua reserva até ${dataBR(c.reserva_pagar_ate)}:` : 'Valor do plano anual:'} 12× de <strong>${reais(pr.parcelaCentavos)}</strong> no cartão (total ${reais(pr.totalCentavos)}) ou <strong>${reais(pr.pixCentavos)}</strong> no Pix.</p>
+        <p>${(c.origem === 'reserva' || lista) && Date.parse(c.reserva_pagar_ate) >= agora() ? `${lista ? 'Preço exclusivo da lista de espera' : 'Preço garantido da sua reserva'} até ${dataBR(c.reserva_pagar_ate)}:` : 'Valor do plano anual:'} 12× de <strong>${reais(pr.parcelaCentavos)}</strong> no cartão (total ${reais(pr.totalCentavos)}) ou <strong>${reais(pr.pixCentavos)}</strong> no Pix.</p>
         ${cpfBox}<div class="vd-acoes"><button class="btn btn-pri" type="button" data-pagar="pix">Pagar com Pix</button><button class="btn" type="button" data-pagar="cartao">Pagar com cartão (12×)</button></div>
         <p class="small" id="vdPagMsg" role="alert"></p>${cancelar}`;
       box.querySelectorAll('[data-pagar]').forEach((b) => b.addEventListener('click', async () => {
         $('vdPagMsg').textContent = 'Gerando a cobrança…';
-        try { cobranca(await api('/public/venda/pagar' + qsAgora(), { body: { r: LINK, metodo: b.dataset.pagar, cpf: ($('vdCpfConf') || {}).value || '' } }), LINK); }
+        const v = (id) => ($(id) || {}).value || '';
+        const corpo = { r: LINK, metodo: b.dataset.pagar, cpf: v('vdCpfConf') };
+        if (c.precisa_dados) Object.assign(corpo, { email: v('vdLEmail'), nome: v('vdLNome'), telefone: v('vdLTel'), aceite: !!($('vdLAceite') || {}).checked });
+        try { cobranca(await api('/public/venda/pagar' + qsAgora(), { body: corpo }), LINK); }
         catch (e) { $('vdPagMsg').textContent = e.message; }
       }));
     }
